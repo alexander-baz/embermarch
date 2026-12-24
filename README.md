@@ -1,6 +1,6 @@
 # Embermarch
 
-An unofficial Lineage 2 fan game: a 3D survivors-like roguelike in the browser. Pick a class, survive the hunt, gear up from D to S grade and bring down Antharas or Baium.
+An unofficial Lineage 2 fan game: a 3D survivors-like roguelike in the browser. Pick a race, take your professions at levels 20 and 40, gear up from D to S grade and bring down Antharas or Baium.
 
 **Play: https://embermarch-d9r.pages.dev/**
 
@@ -10,17 +10,15 @@ An unofficial Lineage 2 fan game: a 3D survivors-like roguelike in the browser. 
 
 ## The game
 
-- **Four classes with no shared skills.** Each has its own six skills, six passives, dash and ultimate.
-  - **Gladiator**: dual swords, heavy armor, sonic skills
-  - **Hawkeye**: bow, snares and poison
-  - **Sorcerer**: fire, frost and wind
-  - **Warlock**: never strikes a blow; cat servitors fight and curses weaken the enemy
+- **Five races and class transfers as in Chronicle 1.** Start as a human, elven, dark elven or orcish fighter or mystic, or as a dwarven fighter. Take the first profession at level 20 and the second at level 40: 58 classes in all, 31 of them second professions.
+- **Skills open at their Chronicle 1 levels.** 160 active skills and 141 passives follow the class skill lists, so a Spellhowler gets Hurricane at 40 and a Gladiator gets sonic skills at 40 and later. Stronger versions replace earlier ones.
 - **Looted gear in grades D, C, B, A and S.** Weapon, armor, necklace, two earrings and two rings, in four rarities, with 16 legendary powers. The weapon and armor you put on change how the hero looks.
 - **Three hunting grounds**: Talking Island, Ruins of Despair and Cruma Tower, each with nine monsters of its own.
 - **Raid bosses**: Queen Ant, Core and Orfen on the way, then Antharas or Baium at the end.
-- **Champions, relics, the Merchant of Mammon, trials and altars** during a run, and dyes from the Symbol Maker between runs, kept in the browser's local storage.
+- **The Merchant of Mammon** comes with new goods every two minutes, from D grade early on to S grade late, and packs up when everything is sold.
+- **Champions, relics, trials and altars** during a run, and dyes from the Symbol Maker between runs, kept in the browser's local storage.
 
-Names are taken from Lineage 2, some of them from later chronicles, and a few are made up to fit. Numbers and rules are this game's own.
+Names are taken from Lineage 2, some of them from later chronicles, and a few are made up to fit. Skill levels follow the Chronicle 1 class skill lists on l2hub.info. Damage, effects and all other numbers are this game's own.
 
 ## Controls
 
@@ -31,6 +29,7 @@ Names are taken from Lineage 2, some of them from later chronicles, and a few ar
 | Ultimate | E |
 | Soulshots on or off | R |
 | Equipment | I |
+| Skill book | K |
 
 Skills fire on their own. A gamepad or a touch stick also works.
 
@@ -49,16 +48,19 @@ Then open http://127.0.0.1:8791. An internet connection is needed for Three.js a
 | File | What it does |
 |---|---|
 | `js/sim.js` | Game rules, separate from rendering |
-| `js/data.js` | Classes, skills, passives, monsters, zones, relics |
+| `js/classes.js` | Races, professions, weapon types and class traits |
+| `js/skills.js`, `js/learn.js` | Active and passive skills, and the level each class learns them at |
+| `js/data.js` | Monsters, bosses, zones, relics, dyes, quests |
 | `js/items.js` | Gear generation and legendary powers |
 | `js/heroes.js`, `js/arms.js` | Hero, armor and weapon models by class and grade |
 | `js/foes.js`, `js/bosses.js` | Monster, servitor and raid boss models |
 | `js/view.js`, `js/fx.js` | Scene, animation and effects |
 | `js/gfx.js`, `js/models.js`, `js/world.js`, `js/post.js` | Geometry, props, terrain and post-processing |
 | `js/main.js`, `js/icons.js`, `js/audio.js` | Interface, icon lookup and sound |
-| `tools/art.js`, `tools/icons.html` | Icon painter: open the page to draw `img/icons.webp` again |
+| `tools/icons.html`, `tools/art.js` | Open the page to draw `img/icons.webp` and `img/faces.webp` again |
+| `tools/relief.js`, `tools/gear.js`, `tools/skill.js` | The painter, the item drawings and the skill drawings |
 
-Models, textures and sound are generated in code. The 196 icons are rendered from the same models by `tools/icons.html` and stored in `img/icons.webp`.
+Models, textures and sound are generated in code. The 493 item and skill icons and 58 class portraits are drawn by `tools/icons.html` in the manner of the old Lineage 2 icons. They are original drawings, not copies of the game's files.
 
 ## Credits
 

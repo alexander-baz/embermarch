@@ -1,3 +1,14 @@
-const KEYS = 'cleave whirl slam rend bash warcry volley pierce rain trap venom ricochet cinder frost storm meteor lance orbs hounds golem wisps raise hex enfeeble cleave+ whirl+ slam+ rend+ bash+ warcry+ volley+ pierce+ rain+ trap+ venom+ ricochet+ cinder+ frost+ storm+ meteor+ lance+ orbs+ hounds+ golem+ wisps+ raise+ hex+ enfeeble+ p_hands p_skin p_drill p_price p_grip p_fury p_eagle p_quick p_feet p_evade p_aim p_hunt p_spell p_mind p_sigil p_veil p_mastery p_attune p_bond p_restless p_tether p_hexcraft p_shroud p_gather silver heal ember tear thread crack coin fang ribbon crown seal oath bone leech shard jar stone quiver palm lens foot mirror quill dagger gaunt bloom torch f_edge f_hide f_boots f_drum f_tome f_purse f_charm f_reroll f_kit f_relic f_wind N_0 N_1 N_2 N_3 N_4 E_0 E_1 E_2 E_3 E_4 R_0 R_1 R_2 R_3 R_4 L_twinmoon L_stillwater L_echo L_bloodpearl L_hours L_ashen u_warrior u_archer u_mage u_summoner dash H_warrior H_archer H_mage H_summoner W_warrior_0 W_warrior_1 W_warrior_2 W_warrior_3 W_warrior_4 W_archer_0 W_archer_1 W_archer_2 W_archer_3 W_archer_4 W_mage_0 W_mage_1 W_mage_2 W_mage_3 W_mage_4 W_summoner_0 W_summoner_1 W_summoner_2 W_summoner_3 W_summoner_4 L_giantsbane L_redharvest L_farwind L_splinter L_stareater L_wintertooth L_crook L_gravebell A_warrior_0 A_warrior_1 A_warrior_2 A_warrior_3 A_warrior_4 A_archer_0 A_archer_1 A_archer_2 A_archer_3 A_archer_4 A_mage_0 A_mage_1 A_mage_2 A_mage_3 A_mage_4 A_summoner_0 A_summoner_1 A_summoner_2 A_summoner_3 A_summoner_4 L_thorns_warrior L_martyr_warrior L_thorns_archer L_martyr_archer L_thorns_mage L_martyr_mage L_thorns_summoner L_martyr_summoner'.split(' '), N = 14, AT = new Map(KEYS.map((k, i) => [k, `${i % N / (N - 1) * 100}% ${(i / N | 0) / (N - 1) * 100}%`]));
-export const ic = (k, cl = '') => `<x-ic class="ic ${cl}" style="background-position:${AT.get(k) || (console.warn("icon", k), "0 0")}"></x-ic>`;
-export const known = k => AT.has(k);
+import { SK, PS } from './skills.js';
+import { CLASSES, WEAPONS, ARMORS, DASH } from './classes.js';
+import { LEGENDS } from './items.js';
+import { RELICS, FORGE } from './data.js';
+const G = [0, 1, 2, 3, 4], all = Object.values(CLASSES);
+export const ICONS = [
+  ...Object.keys(SK).map(k => 's_' + k), ...Object.keys(PS).map(k => 'p_' + k), ...new Set(all.map(c => `u_${c.ult.kind}_${c.ult.e}`)), ...Object.keys(DASH).map(k => 'dash_' + k),
+  ...Object.keys(WEAPONS).flatMap(k => G.map(g => `W_${k}_${g}`)), ...Object.keys(ARMORS).flatMap(k => G.map(g => `A_${k}_${g}`)), ...['N', 'E', 'R'].flatMap(k => G.map(g => `${k}_${g}`)),
+  ...Object.entries(LEGENDS).flatMap(([k, l]) => l.slot === 'armor' ? Object.keys(ARMORS).map(a => `L_${k}_${a}`) : l.for ? l.for.map(w => `L_${k}_${w}`) : ['L_' + k]),
+  ...Object.keys(RELICS), ...Object.keys(FORGE).map(k => 'f_' + k), 'silver', 'heal'
+], FACES = all.map(c => 'H_' + c.id), N = 24, FN = 10;
+const rows = Math.ceil(ICONS.length / N), fr = Math.ceil(FACES.length / FN), AT = new Map([...ICONS.map((k, i) => [k, `${i % N / (N - 1) * 100}% ${(i / N | 0) / (rows - 1) * 100}%`]), ...FACES.map((k, i) => [k, `${i % FN / (FN - 1) * 100}% ${(i / FN | 0) / (fr - 1) * 100}%`])]);
+export const ic = (k, cl = '') => `<x-ic class="ic ${k[1] === '_' && k[0] === 'H' ? 'face ' : ''}${cl}" style="background-position:${AT.get(k) || (console.warn('icon', k), '0 0')}"></x-ic>`;
+export const known = k => AT.has(k), SIZE = { cols: N, rows, faceCols: FN, faceRows: fr };
