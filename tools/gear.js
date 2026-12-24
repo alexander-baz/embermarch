@@ -167,7 +167,95 @@ function robe(p, q, g) {
   if (q.g) p.gem(50, 32, 6.500, 8, q.g).gem(50, 65, 4.500, 4.500, q.g, { n: 6 }); else p.put(gon([[50, 24], [56, 32], [50, 40], [44, 32]]), q.t, { prof: 'ridge', b: 5 });
   if (q.leg === 'martyr') p.put(fill('M47 74H53V80H59V85H53V98H47V85H41V80H47Z'), ['#7a0c0c', '#f04838'], { t: 'cloth', b: 2 });
 }
-export function armor(p, cls, g, leg) { const L = LEGEND[leg], fn = { heavy: plate, light: leather, robe, tunic: robe }[cls], q = L ? { ...L, c: L.a } : { heavy: PLATE, light: LEATHER, robe: ROBE.mage, tunic: ROBE.summoner }[cls][g]; at(6, 5, 0, .88)(() => fn(p, q, L ? 2 : g)); }
+const dressed = (table, x, y, z, lg = 5) => (p, cls, g, leg) => { const L = LEGEND[leg], q = L ? { ...L, c: L.a } : { heavy: PLATE, light: LEATHER, robe: ROBE.mage, tunic: ROBE.summoner }[cls][g]; at(x, y, 0, z)(() => table[cls](p, q, L ? lg : g)); };
+const VOID = '#0a0608', glare = (p, q, y = 60, x = 62) => p.draw(sym(oval(x, y, 4.4, 2.2, .2)), { col: q.g ? q.g[1] : '#ffb868', blur: .5 });
+function plateHelm(p, q, g) {
+  const m = { t: q.mt || 'metal' };
+  if (g === 2) p.put(sym(taper([[84, 38], [101, 28], [100, 2]], [14, 10, .8])), BONE, { t: 'bone', b: 5 });
+  if (g === 3) p.put(sym(all(fill('M82 44C98 36 106 14 98 -8C110 8 112 36 94 56Z'), fill('M80 40C92 28 96 12 88 -4C100 8 100 28 88 46Z'))), q.t, { b: 4, prof: 'ridge' });
+  if (g === 4 || q.leg === 'martyr') p.put(sym(fill('M70 24L74 -6L82 14L96 -8L96 18L108 10C108 34 100 46 88 52Z')), q.t, { b: 5, prof: 'ridge' });
+  if (q.leg === 'thorns') p.put(sym(all(taper([[84, 40], [102, 28], [104, 0]], [13, 9, .8]), taper([[72, 18], [82, 6], [82, -12]], [10, 7, .8]), taper([[86, 60], [102, 58], [110, 44]], [10, 7, .8]))), q.t, { t: 'bone', b: 4 });
+  p.put(sym(fill('M50 66H84L96 92L74 102H50Z')), g ? q.p : q.a, { ...m, b: 6 }); p.stroke(sym(pen('M75 100L94 91', 3)), q.t, 3);
+  p.draw(sym(fill('M50 42H78L80 74L66 94H50Z')), { col: VOID }); if (g > 1) glare(p, q);
+  p.put(sym(fill('M50 6C78 6 92 28 91 56L81 60C73 51 61 47 50 47Z')), q.p, { ...m, b: 15, k: 1.3 }); if (g < 2) p.cutline(sym(pen('M68 10C76 22 80 36 80 52', 1.4)), 1, .55);
+  if (g === 1) { p.put(sym(fill('M50 48C62 48 74 52 84 60L80 80L62 96L50 99Z')), q.p, { ...m, b: 9, k: 1.3 }); p.draw(sym(pen('M57 62L77 66', 4.6)), { col: VOID }); for (const [x, y] of [[58, 76], [58, 83], [64, 74], [64, 81], [70, 75]]) p.draw(sym(oval(x, y, 1.4)), { col: VOID }); p.put(sym(oval(86, 58, 4.5)), q.t, { b: 4 }); p.cutline('M50 52V98', 1.4, .6); }
+  else { p.put(sym(fill('M79 58L91 54C95 72 90 88 79 98L63 101L59 91L72 80Z')), q.p, { ...m, b: 8 }); p.stroke(sym(pen('M79 60L72 80L60 91', 2.8)), q.t, 2.8); p.put(fill('M45 45H55L53.5 74L50 80L46.500 74Z'), q.t, { b: 3, prof: 'ridge' }); }
+  p.stroke(sym(pen('M50 48C62 48 74 52 83 60', 5.500)), q.t, 5.500); p.put(fill(g === 4 || q.leg ? 'M46 44L43 14L50 -10L57 14L54 44Z' : 'M46 46L45.500 5H54.500L54 46Z'), g ? q.t : q.a, { b: 4, prof: 'ridge' });
+  if (!g) p.put(sym(all(oval(60, 48.500, 1.700), oval(70, 51.500, 1.700), oval(66, 20, 1.700), oval(76, 34, 1.700))), q.t, { b: 1.700, line: .7 }); if (q.g) p.gem(50, 38, 6.500, 8, q.g).gem(84, 60, 3.400, 3.400, q.g, { n: 6 }).gem(16, 60, 3.400, 3.400, q.g, { n: 6 });
+  if (q.leg === 'martyr') p.put(fill('M47 6H53V15H61V21H53V32H47V21H39V15H47Z'), q.a, { t: 'cloth', b: 2 });
+}
+function hideHelm(p, q, g) {
+  const m = { t: 'leather', scale: q.scale };
+  if (g === 1) { const S = ['#5c646c', '#dfe6ea']; p.put(cut(sym(fill('M50 6C80 6 92 30 90 58L98 98L72 104L50 100Z')), sym(fill('M50 32C64 32 72 44 71 60L64 80L50 86Z'))), S, { chain: 5.500, b: 10 }); p.draw(sym(fill('M50 32C64 32 72 44 71 60L64 80L50 86Z')), { col: VOID }); p.stroke(sym(pen('M50 31C65 31 73 44 72 60L65 80L50 87', 4)), q.p, 4, { t: 'leather' }); p.put(sym(fill('M50 6C70 6 82 16 87 32L78 34C70 24 60 22 50 22Z')), q.p, { t: 'leather', b: 5 }); p.put(oval(50, 15, 4.500), q.t, { b: 4 }); return; }
+  if (q.fur) p.put(sym(fill('M64 20L74 -10L92 26Z')), ['#5c6a88', '#e8f0ff'], { t: 'cloth', b: 6, fold: [70, 1.500, 1.200] }).put(sym(fill('M72 16L76 0L85 22Z')), ['#6a3038', '#e8a0a0'], { t: 'cloth', b: 3, sh: 0 });
+  if (g === 3) p.put(sym(all(fill('M80 46C96 40 108 20 104 -4C114 18 110 46 90 60Z'), fill('M80 38C92 28 98 14 94 -4C102 10 102 30 88 46Z'))), q.t, { b: 4, prof: 'ridge' });
+  if (g > 3) p.put(sym(all(taper([[78, 28], [96, 14], [96, -10]], [13, 9, .8]), taper([[86, 48], [104, 40], [110, 22]], [10, 7, .8]))), q.t, { t: 'bone', b: 5 });
+  p.put(sym(fill('M50 62H84L90 90L76 102L50 94Z')), q.a, { t: 'cloth', b: 6, fold: [80, .5, 1.400] }); p.draw(sym(fill('M50 42H77L77 74L64 92H50Z')), { col: VOID }); if (g > 1) glare(p, q);
+  const bone = !g; p.put(sym(fill('M50 8C77 8 90 28 89 56L80 60C72 51 61 47 50 47Z')), bone ? BONE : q.p, bone ? { t: 'bone', b: 14, k: 1.300 } : { ...m, b: 14, k: 1.300 }); if (!bone && !q.scale) p.cutline(sym(pen('M66 11C74 22 78 36 78 52', 1.400)), 1, .6);
+  p.put(sym(fill('M78 58L90 53C92 68 90 82 80 94L68 97L64 88L73 78Z')), bone ? BONE : q.p, bone ? { t: 'bone', b: 7 } : { ...m, b: 7 });
+  if (bone) { p.cutline('M50 10L47 22L52 30L49 44M34 16L30 28L34 38M70 14L74 30', 1.200, .7); p.put(fill('M46 45L54 45L52 66L50 72L48 66Z'), BONE, { t: 'bone', b: 3 }); for (const x of [60, 68]) p.put(sym(fill(`M${x - 3} ${48 + (x - 60) * .4}H${x + 3}L${x} ${60 + (x - 60) * .4}Z`)), BONE, { t: 'bone', b: 2 }); p.stroke('M20 58C30 48 40 46 50 46C60 46 70 48 80 58', ['#3a2214', '#9a6a40'], 4, { t: 'leather' }); return; }
+  p.stroke(sym(pen('M50 48C62 48 73 52 82 60', 5)), q.t, 5); p.put(fill(g > 2 ? 'M46 44L43 14L50 -6L57 14L54 44Z' : 'M46 46L46 7H54L54 46Z'), g > 2 ? q.t : q.a, { b: 4, prof: 'ridge' }); p.put(fill('M46.500 46H53.500L52 68L50 73L48 68Z'), q.t, { b: 3, prof: 'ridge' });
+  if (q.fur) p.put(sym(fill('M68 88L80 80L92 70L96 82L90 86L96 94L86 95L84 104L76 98L68 104L64 95Z')), ['#5c6a88', '#e8f0ff'], { t: 'cloth', b: 5, fold: [70, 1.500, 1.200] }); if (q.g) p.gem(50, 34, 6, 8, q.g);
+  if (q.leg === 'martyr') p.put(fill('M47 6H53V14H60V20H53V30H47V20H40V14H47Z'), q.a, { t: 'cloth', b: 2 });
+}
+function circlet(p, q, g) {
+  if (!g) { p.put(sym(fill('M50 20C78 18 96 34 92 56C84 62 66 64 50 64Z')), q.p, { t: 'cloth', b: 14, fold: [30, .3, 1.600] }); p.put(sym(fill('M50 60C64 60 80 58 91 52L90 68C78 76 64 78 50 78Z')), q.t, { t: 'cloth', b: 6 }); p.put(fill('M70 60C78 40 88 18 104 6C104 26 94 48 78 66Z'), ['#5a6a8a', '#f0f4ff'], { t: 'cloth', b: 4, fold: [40, 1.400, .8] }); p.cutline('M74 62C82 44 90 26 101 11', 1.200, .6); p.put(oval(74, 64, 5), GOLD, { b: 4 }); return; }
+  const m = q.t, d = [blend(m[0], '#08040c', .45), blend(m[1], '#20141c', .5)];
+  p.put(cut(oval(50, 58, 43, 24), oval(50, 54, 37, 18)), d, { b: 4 });
+  if (g === 2) p.put(sym(fill('M66 60C82 52 92 34 92 12C104 34 100 60 84 74Z')), m, { b: 5, prof: 'ridge' }); if (g === 3) p.put(sym(all(fill('M62 58C70 44 72 28 66 10C82 24 86 44 78 62Z'), fill('M78 62C90 50 96 34 92 18C106 34 104 58 90 70Z'))), ['#8a2408', '#ffb050'], { b: 5, prof: 'ridge' });
+  if (g > 3) p.put(sym(all(fill('M58 58L62 14L72 44L84 8L86 46L102 22C104 48 98 64 88 74Z'))), m, { b: 6, prof: 'ridge' });
+  if (q.leg === 'thorns') p.put(sym(taper([[84, 62], [106, 48], [108, 16]], [13, 9, .8])), m, { t: 'bone', b: 4 });
+  p.put(cut(sym(fill('M50 62C70 62 86 58 95 48L94 66C84 80 68 86 50 86Z'))), m, { b: 7, k: 1.300 }); p.cutline(sym(pen('M50 69C68 69 82 65 92 57M50 80C66 80 80 75 90 67', 1.200)), 1, .5);
+  p.put(sym(fill(g > 2 ? 'M50 4L58 26L68 40L62 62L56 82L50 94Z' : 'M50 18L58 36L66 48L60 70L50 92Z')), m, { b: 7, prof: 'ridge' }); p.gem(50, 54, 8.500, 13, q.g || ['#145a94', '#c0f0ff']); p.gem(74, 72, 3.800, 4.500, q.g || ['#9a1c04', '#ffa85a'], { n: 6 }).gem(26, 72, 3.800, 4.500, q.g || ['#9a1c04', '#ffa85a'], { n: 6 });
+}
+function hood(p, q, g) {
+  if (!g) { p.put(sym(fill('M50 14C78 14 92 34 91 62L50 66Z')), ['#3e2a16', '#a88050'], { t: 'leather', b: 14, k: 1.300 }); p.cutline('M50 14V62M30 20C24 32 22 46 22 62M70 20C76 32 78 46 78 62', 1.300, .7); p.put(sym(fill('M50 58C66 58 82 56 92 52L93 68C80 76 66 78 50 78Z')), ['#2c1a0e', '#8a5a38'], { t: 'leather', b: 5 }); p.put(sym(fill('M78 70L92 66L90 90L82 98L76 88Z')), ['#3e2a16', '#a88050'], { t: 'leather', b: 5 }); p.put(sym(all(oval(60, 67, 2), oval(70, 66, 2), oval(80, 63, 2))), q.t, { b: 2, line: .7 }); p.put(oval(50, 14, 5), q.t, { b: 4 }); return; }
+  if (g === 3) p.put(sym(fill('M80 40C96 32 106 12 100 -8C112 12 110 42 92 58Z')), q.t, { b: 4, prof: 'ridge' }); if (g > 3) p.put(sym(all(fill('M66 14L74 -10L82 12L98 -6L96 22L108 18C106 36 98 46 88 48Z'))), q.t, { b: 5, prof: 'ridge' });
+  p.put(sym(fill('M50 4C82 6 96 34 93 66L102 100L50 106Z')), q.p, { t: 'cloth', b: 14, fold: [20, .3, 1.800] }); p.draw(sym(fill('M50 28C68 28 77 44 75 64L66 86L50 92Z')), { col: VOID }); if (g > 1) glare(p, q, 58, 61);
+  p.stroke(sym(pen('M50 28C69 28 78 44 76 64L67 86L50 93', 6)), q.c, 6, { t: 'cloth' }); p.stroke(sym(pen('M50 23C73 23 83 42 81 65L72 88L50 97', 2.600)), q.t, 2.600);
+  if (q.fur) p.put(sym(fill('M50 88L60 92L70 84L82 78L98 82L94 90L102 96L90 98L88 106L76 101L66 107L58 102L50 107Z')), ['#5a5258', '#e8dce0'], { t: 'cloth', b: 5, fold: [70, 1.500, 1.200] }); else p.put(sym(fill('M50 90C68 90 84 84 98 86L102 102L50 108Z')), q.c, { t: 'cloth', b: 6, fold: [40, .4, 1] });
+  if (g > 1) { p.put(sym(fill('M50 6L58 16L54 30L50 36Z')), q.t, { b: 4, prof: 'ridge' }); p.gem(50, 20, 4.500, 7, q.g); } p.put(oval(50, 97, 7), q.t, { b: 5 }); p.gem(50, 97, 4, 4, q.g || ['#4a0c84', '#e09aff'], { n: 6 });
+  if (q.leg === 'thorns') p.put(sym(taper([[84, 34], [102, 22], [102, -4]], [12, 8, .8])), q.t, { t: 'bone', b: 4 });
+}
+const pairOf = f => (p, q, g) => { at(33, 42, -15, .86, -1)(() => f(p, q, g, 1)); at(64, 57, 13, 1)(() => f(p, q, g)); };
+const palm = (p, c, m, tips) => { p.put(taper([[13, 10], [25, 0], [28, -15]], [12, 10, 7]), c, { ...m, b: 5 }); [[-14, -31], [-5, -38], [4.500, -37], [13.500, -30]].forEach(([x, y], i) => { p.put(taper([[x * .9, -4], [x, (y - 4) / 2], [x * 1.080, y]], [10, 9.500, 7]), c, { ...m, b: 4.500 }); if (tips) p.put(fill(`M${x - 4.500} ${y * .52}L${x + 4.500} ${y * .52}L${x * 1.040 + 4} ${y * .52 - 7}H${x * 1.040 - 4}Z`), tips, { b: 2.500, line: .8, sh: 0 }); }); p.put(fill('M-19 -8C-20 6 -15 14 -12 22H13C18 14 20 4 19 -8C12 -13 -12 -13 -19 -8Z'), c, { ...m, b: 9 }); };
+const plateGlove = pairOf((p, q, g) => {
+  const m = { t: q.mt || 'metal' }; if (g > 2) p.put(all(fill('M14 22L34 6L26 30L38 24L22 46Z')), q.t, { b: 4, prof: 'ridge' }); if (g === 2 || q.leg === 'thorns') p.put(all(taper([[16, 28], [30, 22], [36, 8]], [9, 6, .8]), taper([[17, 40], [32, 38], [40, 26]], [9, 6, .8])), g === 2 ? BONE : q.t, { t: 'bone', b: 3 });
+  palm(p, q.p, m, g ? q.t : null); p.put(fill('M-17 -9C-10 -13 10 -13 17 -9L14 6C6 10 -6 10 -14 6Z'), g ? q.t : q.p, { ...m, b: 4 }); p.cutline('M-14 -1C-5 3 5 3 14 -1', 1.200, .5);
+  p.put(fill('M-13 18H14L23 48C10 54 -10 54 -22 48Z'), q.p, { ...m, b: 10, k: 1.300 }); p.stroke('M-21 47C-10 52 10 52 22 47', q.t, 5); p.stroke('M-13 20H14', q.t, 4); if (g) p.cutline('M0 24V46', 1.200, .5); else p.put(all(oval(-9, 30, 1.800), oval(9, 30, 1.800), oval(-12, 40, 1.800), oval(12, 40, 1.800)), q.t, { b: 1.700, line: .7 });
+  if (q.g) p.gem(0, -2, 5.500, 6, q.g).gem(0, 34, 4.500, 7, q.g, { n: 6 }); else if (g) p.put(gon([[0, 26], [5, 34], [0, 42], [-5, 34]]), q.t, { prof: 'ridge', b: 4 }); if (q.leg === 'martyr') p.put(fill('M-2.500 22H2.500V44H-2.500ZM-8 28H8V33H-8Z'), q.a, { t: 'cloth', b: 2 });
+});
+const hideGlove = pairOf((p, q, g) => {
+  const m = { t: 'leather', scale: q.scale }; if (g > 3) p.put(all(taper([[16, 28], [32, 22], [38, 6]], [9, 6, .8]), taper([[17, 40], [32, 38], [40, 26]], [9, 6, .8])), q.t, { t: 'bone', b: 3 }); if (g === 3) p.put(fill('M14 24C28 20 36 8 36 -6C44 14 36 36 20 44Z'), q.t, { b: 4, prof: 'ridge' });
+  palm(p, q.p, m); p.cutline('M-9 -6L-10 10M0 -8V10M9 -6L10 10', 1.200, .6); p.put(fill('M-13 18H14L20 48C10 53 -10 53 -19 48Z'), q.p, { ...m, b: 9 });
+  if (q.fur) p.put(fill('M-22 40L-14 44L-10 38L-4 44L2 38L8 44L14 38L23 42L25 54L16 52L10 58L3 53L-4 58L-10 53L-18 57L-24 51Z'), ['#5c6a88', '#e8f0ff'], { t: 'cloth', b: 5, fold: [70, 1.500, 1.200] }); else p.stroke('M-18 47C-9 51 9 51 19 47', q.t, 4.500);
+  p.stroke('M-13 20H14', g ? q.t : ['#2c1a0e', '#7a5030'], 5, { t: g ? 'metal' : 'leather' }); for (let y = 27; y < 42; y += 7) p.stroke(`M-6 ${y}L6 ${y + 4}M6 ${y}L-6 ${y + 4}`, ['#6a4a24', '#ecd4a0'], 1.500, { sh: 0, line: .7 }); if (g) p.put(fill('M-14 -10C-6 -13 6 -13 14 -10L11 0C4 3 -4 3 -11 0Z'), q.t, { b: 3 }); if (q.g) p.gem(0, -5, 4.500, 4.500, q.g);
+});
+const clothGlove = pairOf((p, q, g) => {
+  if (g > 3) p.put(fill('M14 24L32 4L28 26L42 18L24 46Z'), q.t, { t: q.leg === 'thorns' ? 'bone' : 'metal', b: 4, prof: 'ridge' }); palm(p, q.c, { t: 'cloth', fold: [0, .5, .8] }); p.put(fill('M-13 16H14L27 50C10 58 -12 58 -27 50Z'), q.p, { t: 'cloth', b: 8, fold: [4, .6, 1.600] }); p.stroke('M-26 49C-11 56 10 56 26 49', q.t, 4.500); p.stroke('M-13 18H14', q.t, 4);
+  if (q.fur) p.put(fill('M-28 42L-18 46L-12 40L-4 47L4 41L12 47L18 40L29 44L31 56L20 55L12 61L3 56L-5 61L-13 56L-22 60L-30 53Z'), ['#5a5258', '#e8dce0'], { t: 'cloth', b: 5, fold: [70, 1.500, 1.200] }); if (g) p.put(fill('M0 -12L9 -2L0 10L-9 -2Z'), q.t, { b: 3, prof: 'ridge' }); if (q.g) p.gem(0, -1.500, 5, 6, q.g); if (g > 2) p.put(fill('M0 22L6 32L0 46L-6 32Z'), q.t, { b: 3, prof: 'ridge' });
+});
+const pairBoot = f => (p, q, g) => { at(35, 41, -5, .88)(() => f(p, q, g)); at(60, 56, 3, 1)(() => f(p, q, g)); };
+const BOOT = 'M-15 -42H13L12 2C14 13 24 18 35 25C40 29 40 35 38 40H-16C-19 30 -17 14 -15 2Z', SOLE = 'M-18 37H39C41 40 41 43 39 45H4L2 41H-6L-7 46H-18Z';
+const plateBoot = pairBoot((p, q, g) => {
+  const m = { t: q.mt || 'metal' }; if (g > 2) p.put(all(fill('M-12 -30L-36 -48L-30 -28L-42 -30L-16 -8Z')), q.t, { b: 4, prof: 'ridge' }); p.put(fill(SOLE), ['#1c120c', '#6a4c34'], { t: 'leather', b: 3 }); p.put(fill(BOOT), q.p, { ...m, b: 12, k: 1.300 });
+  for (const y of [8, 17, 26]) p.cutline(`M${-16} ${y + 6}C-4 ${y + 2} 6 ${y - 4} ${12 + (y - 8) * .7} ${y - 6}`, 1.500, .65); p.put(fill('M22 20C32 22 40 30 38 40H18C16 32 18 24 22 20Z'), g ? q.t : q.p, { ...m, b: 5 });
+  p.put(fill('M4 -48C14 -44 19 -32 15 -20C10 -14 2 -14 -3 -20C-6 -32 -4 -44 4 -48Z'), g ? q.t : q.p, { b: 6, ...(g ? {} : m) }); p.stroke('M-16 -41H-2', q.t, 5); p.stroke('M-16 0C-8 3 4 2 12 -2', q.t, 4); if (!g) p.put(all(oval(-10, -28, 1.800), oval(-10, -14, 1.800), oval(4, -10, 1.800)), q.t, { b: 1.700, line: .7 });
+  if (g === 2 || q.leg === 'thorns') p.put(all(taper([[8, -34], [22, -42], [26, -58]], [9, 6, .8]), taper([[-14, 28], [-26, 26], [-34, 16]], [7, 5, .8])), g === 2 ? BONE : q.t, { t: 'bone', b: 3 }); if (q.g) p.gem(5, -32, 5, 7, q.g).gem(0, -8, 3.500, 3.500, q.g, { n: 6 }); if (q.leg === 'martyr') p.put(fill('M-9 -26H-5V-6H-9ZM-13 -21H-1V-17H-13Z'), q.a, { t: 'cloth', b: 2 });
+});
+const hideBoot = pairBoot((p, q, g) => {
+  const m = { t: 'leather', scale: q.scale }; if (g > 2) p.put(g === 3 ? fill('M-12 -28C-28 -30 -38 -44 -36 -58C-24 -52 -12 -48 -8 -40Z') : all(taper([[-12, -26], [-28, -32], [-34, -50]], [9, 7, .8]), taper([[-14, 28], [-26, 26], [-34, 14]], [7, 5, .8])), q.t, { t: g === 3 ? 'metal' : 'bone', b: 4 });
+  p.put(fill(SOLE), ['#1c120c', '#6a4c34'], { t: 'leather', b: 3 }); p.put(fill(BOOT), q.p, { ...m, b: 11 }); p.put(fill('M-17 26C-6 30 -2 34 -2 40H-17Z'), ['#2c1a0e', '#7a5030'], { t: 'leather', b: 4 }); for (let y = -28; y < 8; y += 8) p.stroke(`M0 ${y}L11 ${y + 4}M11 ${y}L0 ${y + 4}`, ['#6a4a24', '#ecd4a0'], 1.500, { sh: 0, line: .7 });
+  if (q.fur) p.put(fill('M-20 -48L-12 -44L-6 -50L0 -44L8 -50L18 -46L17 -34L10 -36L5 -30L-2 -35L-9 -30L-14 -35L-21 -33Z'), ['#5c6a88', '#e8f0ff'], { t: 'cloth', b: 5, fold: [70, 1.500, 1.200] }); else p.put(fill('M-18 -48H16L14 -34C4 -30 -8 -30 -17 -34Z'), g ? q.t : q.a, { t: g ? 'metal' : 'leather', b: 5 });
+  p.stroke('M-17 6C-6 10 6 8 13 4', g ? q.t : ['#2c1a0e', '#7a5030'], 4.500, { t: g ? 'metal' : 'leather' }); if (g) p.put(fill('M24 20C33 23 40 31 38 40H22C19 33 20 25 24 20Z'), q.t, { b: 4 }); if (q.g) p.gem(-1, -40, 4.500, 4.500, q.g);
+});
+const clothBoot = pairBoot((p, q, g) => {
+  if (g > 3) p.put(fill('M-10 -26L-34 -52L-30 -30L-44 -34L-15 -4Z'), q.t, { t: q.leg === 'thorns' ? 'bone' : 'metal', b: 4, prof: 'ridge' }); p.put(fill('M-16 36H40C42 39 42 42 40 43H-16Z'), ['#1c120c', '#6a4c34'], { t: 'leather', b: 2.500 }); p.put(fill('M-14 -34H12L11 6C14 16 26 20 36 22C46 20 48 26 44 32C42 38 40 40 36 40H-15C-18 30 -16 14 -14 4Z'), q.c, { t: 'cloth', b: 10, fold: [80, .35, 1.300] });
+  p.put(fill('M-20 -48C-8 -44 8 -44 18 -48L15 -24C6 -16 -8 -16 -17 -24Z'), q.p, { t: 'cloth', b: 6, fold: [6, .6, 1.200] }); p.stroke('M-17 -24C-8 -17 6 -17 15 -24', q.t, 3.500); if (q.fur) p.put(fill('M-23 -52L-14 -47L-7 -54L0 -48L8 -54L21 -50L19 -38L11 -40L5 -34L-2 -39L-9 -34L-15 -39L-23 -37Z'), ['#5a5258', '#e8dce0'], { t: 'cloth', b: 5, fold: [70, 1.500, 1.200] }); else p.stroke('M-20 -47C-8 -43 8 -43 18 -47', q.t, 4.500);
+  p.stroke('M-16 10C-4 14 8 12 13 8', q.t, 4); if (g) p.put(fill('M22 22C32 22 40 26 42 34C34 40 26 38 20 34Z'), q.t, { b: 3 }); if (g > 1) p.put(fill('M-1 -20L6 -8L-1 6L-8 -8Z'), q.t, { b: 3, prof: 'ridge' }); if (q.g) p.gem(-1, -8, 3.800, 6, q.g, { n: 6 });
+});
+export const WEAR = { armor: dressed({ heavy: plate, light: leather, robe, tunic: robe }, 6, 5, .88, 2), helm: dressed({ heavy: plateHelm, light: hideHelm, robe: circlet, tunic: hood }, 11, 12, .78), gloves: dressed({ heavy: plateGlove, light: hideGlove, robe: clothGlove, tunic: clothGlove }, 10, 5, .82), boots: dressed({ heavy: plateBoot, light: hideBoot, robe: clothBoot, tunic: clothBoot }, 7, 6, .88) };
+export const armor = WEAR.armor;
 
 const JM = [['#5a6a60', '#e0eee4'], ['#5c6880', '#f4f8ff'], ['#1c1c26', '#8c8ca8'], ['#7a3c0c', '#ffc870'], ['#94681a', '#fff2b0']], JG = [['#0c6a34', '#a0ffc0'], ['#145a94', '#c0f0ff'], ['#4a0c84', '#e09aff'], ['#9a1c04', '#ffa85a'], ['#a87404', '#fff48a']];
 const band2 = (p, m, w = 13) => { p.put(cut(oval(50, 60, 33, 32), oval(50, 57, 25, 22)), m, { b: w / 2, k: 1.500 }); p.put(cut(oval(50, 57, 25.500, 22.500), oval(50, 62.500, 23.500, 21)), blendR(m), { b: 3, line: .5, sh: 0 }); };

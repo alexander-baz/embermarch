@@ -1,13 +1,13 @@
 import { SK, PS } from './skills.js';
 import { CLASSES, WEAPONS, ARMORS, DASH } from './classes.js';
 import { LEGENDS } from './items.js';
-import { RELICS, FORGE } from './data.js';
+import { FORGE } from './data.js';
 const G = [0, 1, 2, 3, 4], all = Object.values(CLASSES);
 export const ICONS = [
   ...Object.keys(SK).map(k => 's_' + k), ...Object.keys(PS).map(k => 'p_' + k), ...new Set(all.map(c => `u_${c.ult.kind}_${c.ult.e}`)), ...Object.keys(DASH).map(k => 'dash_' + k),
-  ...Object.keys(WEAPONS).flatMap(k => G.map(g => `W_${k}_${g}`)), ...Object.keys(ARMORS).flatMap(k => G.map(g => `A_${k}_${g}`)), ...['N', 'E', 'R'].flatMap(k => G.map(g => `${k}_${g}`)),
-  ...Object.entries(LEGENDS).flatMap(([k, l]) => l.slot === 'armor' ? Object.keys(ARMORS).map(a => `L_${k}_${a}`) : l.for ? l.for.map(w => `L_${k}_${w}`) : ['L_' + k]),
-  ...Object.keys(RELICS), ...Object.keys(FORGE).map(k => 'f_' + k), 'silver', 'heal'
+  ...Object.keys(WEAPONS).flatMap(k => G.map(g => `W_${k}_${g}`)), ...['A', 'C', 'G', 'B'].flatMap(s => Object.keys(ARMORS).flatMap(k => G.map(g => `${s}_${k}_${g}`))), ...['N', 'E', 'R'].flatMap(k => G.map(g => `${k}_${g}`)),
+  ...Object.entries(LEGENDS).flatMap(([k, l]) => l.look ? Object.keys(ARMORS).map(a => `L_${k}_${a}`) : l.for ? l.for.map(w => `L_${k}_${w}`) : ['L_' + k]),
+  ...Object.keys(FORGE).map(k => 'f_' + k), 'silver', 'heal', 'shots', 'quest'
 ], FACES = all.map(c => 'H_' + c.id), N = 24, FN = 10;
 const rows = Math.ceil(ICONS.length / N), fr = Math.ceil(FACES.length / FN), AT = new Map([...ICONS.map((k, i) => [k, `${i % N / (N - 1) * 100}% ${(i / N | 0) / (rows - 1) * 100}%`]), ...FACES.map((k, i) => [k, `${i % FN / (FN - 1) * 100}% ${(i / FN | 0) / (fr - 1) * 100}%`])]);
 export const ic = (k, cl = '') => `<x-ic class="ic ${k[1] === '_' && k[0] === 'H' ? 'face ' : ''}${cl}" style="background-position:${AT.get(k) || (console.warn('icon', k), '0 0')}"></x-ic>`;
