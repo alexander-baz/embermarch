@@ -52,7 +52,7 @@ const on = {
 };
 let busy = false;
 async function start() {
-  initAudio(); if (busy) return; busy = true; const ok = (hasBody(seen) || await fetched(seen)) && await view.casting.then(() => true, () => lost()); busy = false; if (!ok) return; save.hero = peek = seen; tip = ''; store(); view.setHero(seen, { w: 0, a: 0 }); view.reset(); sim = new Sim(seen, zone(), save.forge, save.vig, fx, on); state = 'play'; queue = []; lastSlots = lastRel = ''; close(); $('log').innerHTML = ''; $('boss').hidden = true; document.body.classList.remove('menu', 'cine'); $('hud').hidden = false; document.activeElement?.blur();
+  initAudio(); if (busy) return; busy = true; const ok = (hasBody(seen) || await fetched(seen)) && await Promise.all([view.casting, view.summon(seen)]).then(() => true, () => lost()); busy = false; if (!ok) return; save.hero = peek = seen; tip = ''; store(); view.setHero(seen, { w: 0, a: 0 }); view.reset(); sim = new Sim(seen, zone(), save.forge, save.vig, fx, on); state = 'play'; queue = []; lastSlots = lastRel = ''; close(); $('log').innerHTML = ''; $('boss').hidden = true; document.body.classList.remove('menu', 'cine'); $('hud').hidden = false; document.activeElement?.blur();
   dressHud(); on.log('Welcome to the World of Lineage II.'); on.log('You have entered ' + zone().name + '.'); banner(zone().name); if (save.forge.depot) ask(() => chest(2, 'Dwarven warehouse', 'Choose what you left in storage.'));
 }
 function dressHud() { const h = sim.hero; $('ult').style.setProperty('--c', hex(h.color)); $('ult').children[1].innerHTML = ic(uIcon(h)); $('dash').children[1].innerHTML = ic('dash_' + h.dash); $('ult').title = h.ult.name; $('dash').title = DASH[h.dash].name; }
