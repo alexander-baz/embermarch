@@ -1,6 +1,7 @@
 import { details, THREE, U, P, both, build, charMat, grp, fur, skin, bon, scl, clo, sto, woo, met, glo, box, rbox, ball, cone, cyl, torus, lathe, tube, plate, rock, leaves } from '../js/gfx.js';
 import { sword, axe, mace, bow, horn, HP, STEEL, GOLD, HIDE } from '../js/arms.js';
-import { ALLY, FOE } from '../js/foes.js';
+import { FOE, ready } from '../js/foes.js';
+import { ALLY } from '../js/pets.js';
 import { skill, passive, ultimate, dashing } from './skill.js';
 import { portrait, loadBody, bodyOf } from '../js/heroes.js';
 import { CLASSES, BASES } from '../js/classes.js';
@@ -48,9 +49,9 @@ const FORGE = {
   depot: () => extraGeo.chest(), wind: () => scroll(['#8a8060', '#fffbe8'], '#5ab0ff')
 };
 
-const shot = (src, o) => { const c = solid(src, o), d = cv(); d.getContext('2d').drawImage(c, 0, 0); return d; };
+export const shot = (src, o) => { const c = solid(src, o), d = cv(); d.getContext('2d').drawImage(c, 0, 0); return d; };
 export const pets = {}; for (const k of ['panther', 'kat', 'shadow', 'boxer', 'mirage', 'mew', 'silhouette', 'mechanic', 'siege', 'corrupted']) Object.defineProperty(pets, k, { get: () => shot(ALLY[k](), { r: [.08, -.5, 0], crop: { panther: [.14, .62, .46], shadow: [.14, .62, .46], mirage: [.12, .74, .3], boxer: [.02, .76, .34], siege: [0, .72, .42] }[k] || [.02, .7, .4] }) });
-Object.defineProperty(pets, 'reanimated', { get: () => shot(FOE.zombie(), { r: [.02, -.5, 0], crop: [0, .78, .3] }) });
+Object.defineProperty(pets, 'reanimated', { get: () => shot(FOE.zombie(), { r: [-.3, 0, 0], crop: [.06, .84, .19] }) });
 const TINT = { human: ['#1a0c08', '#8a5230'], elf: ['#04140e', '#2c7a5c'], dark: ['#0a0616', '#4a3a86'], orc: ['#140a04', '#7a4a1c'], dwarf: ['#160a08', '#8a4a4a'] };
 function face(id) { const c = CLASSES[id], n = 128, o = cv(n), x = o.getContext('2d'), g = x.createRadialGradient(n * .5, n * .4, 6, n * .5, n * .5, n * .78), T = TINT[c.race]; g.addColorStop(0, T[1]); g.addColorStop(1, T[0]); x.fillStyle = g; x.fillRect(0, 0, n, n); const m = portrait(id, c.tier ? c.tier * 2 - 1 + Object.values(CLASSES).filter(q => q.race === c.race && q.tier === c.tier).indexOf(c) % 2 : 0, c.tier === 2 ? 4 : -1), s = solid(m, { ex: .6, emis: .05, r: [.02, .42, 0], eye: { o: m.userData.head, ...m.userData.face } }); x.shadowColor = '#000000c0'; x.shadowBlur = 6; x.imageSmoothingQuality = 'high'; x.drawImage(s, 0, 0, n, n); x.shadowColor = '#0000'; for (const [i, q] of [[0, '#000000'], [1, '#c8a868'], [2, '#5a4420'], [3, '#00000080']]) { x.strokeStyle = q; x.strokeRect(i + .5, i + .5, n - 1 - i * 2, n - 1 - i * 2); } return o; }
 const JEWEL = { N: 1, E: 1, R: 1 }, WORN = { A: 'armor', C: 'helm', G: 'gloves', B: 'boots' };
@@ -66,4 +67,4 @@ export const art = k => pic(k).toDataURL('image/png');
 export const KEYS = { skills: ICONS.filter(k => k[0] === 's' && k[1] === '_'), passives: ICONS.filter(k => k[0] === 'p' && k[1] === '_'), ults: ICONS.filter(k => /^(u|dash)_/.test(k)), arms: ICONS.filter(k => /^W_|^L_(giants|redh|far|spl|star|wint|crook|grave)/.test(k)), armor: ICONS.filter(k => /^A_|^L_(thorns|martyr)/.test(k)), helms: ICONS.filter(k => /^C_|^L_(dread|council)/.test(k)), gloves: ICONS.filter(k => /^G_|^L_(twice|mercy)/.test(k)), boots: ICONS.filter(k => /^B_|^L_(throng|rebirth)/.test(k)), jewels: ICONS.filter(k => /^[NER]_|^L_(twin|still|echo|blood|hours|ashen)/.test(k)), things: ICONS.filter(k => THING[k] || /^f_/.test(k)), heads: FACES }; export const ALL = ICONS;
 const sheet = (keys, n, cell) => { const c = cv(1); c.width = n * cell; c.height = Math.ceil(keys.length / n) * cell; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; keys.forEach((k, i) => x.drawImage(pic(k), i % n * cell, (i / n | 0) * cell, cell, cell)); return c; };
 export const atlas = () => ({ icons: sheet(ICONS, COLS, 64).toDataURL('image/webp', .74), faces: sheet(FACES, FN, 128).toDataURL('image/webp', .84), count: ICONS.length, heads: FACES.length });
-export const prepare = () => Promise.all([details, ...BASES.map(b => loadBody(bodyOf(b)))]);
+export const prepare = () => Promise.all([details, ready(['zombie']), ...BASES.map(b => loadBody(bodyOf(b)))]);

@@ -34,14 +34,18 @@ mat3 rX(float a){float s=sin(a),c=cos(a);return mat3(1.,0.,0.,0.,c,s,0.,-s,c);}
 mat3 rY(float a){float s=sin(a),c=cos(a);return mat3(c,0.,-s,0.,1.,0.,s,0.,c);}
 mat3 rZ(float a){float s=sin(a),c=cos(a);return mat3(c,s,0.,-s,c,0.,0.,0.,1.);}`;
 const LIMB = `
-attribute vec4 aLimb; attribute vec4 iAnim; ${ROT}
-mat3 limbM(){float t=aLimb.w,p=iAnim.x,m=iAnim.y,k=iAnim.z;
- if(t<.5)return mat3(1.); if(t<1.5)return rX(sin(p)*.8*m); if(t<2.5)return rX(-sin(p)*.8*m);
- if(t<3.5)return rX(-sin(p)*.4*m-k*1.9); if(t<4.5)return rX(sin(p)*.4*m-k*.7);
- if(t<5.5)return rZ(sin(p*1.7)*.75+.1); if(t<6.5)return rZ(-sin(p*1.7)*.75-.1);
- if(t<7.5)return rX(sin(p*2.)*.07*m+k*.45); if(t<8.5)return rY(sin(p*.5)*.5);
- return rX(.12+.3*m+sin(p*.9)*.1);}
-vec3 limbP(vec3 v){return limbM()*(v-aLimb.xyz)+aLimb.xyz;}`;
+attribute vec4 aLimb; attribute vec4 aLimb2; attribute vec4 iAnim; ${ROT}
+float bendA(){float t=aLimb.w,p=iAnim.x,m=iAnim.y,k=iAnim.z,w=aLimb2.w;
+ if(t<.5||t>4.5)return 0.; if(t<1.5)return max(0.,sin(p-.9))*1.15*m*w; if(t<2.5)return max(0.,-sin(p-.9))*1.15*m*w;
+ if(t<3.5)return(k*.55-m*.2)*w; return(k*.2-m*.2)*w;}
+mat3 limbM(){float t=aLimb.w,p=iAnim.x,m=iAnim.y,k=iAnim.z,w=aLimb2.z;
+ if(t<.5)return mat3(1.); if(t<1.5)return rX((sin(p)*.62-.08)*m*w); if(t<2.5)return rX((-sin(p)*.62-.08)*m*w);
+ if(t<3.5)return rX((-sin(p)*.36*m-k*1.7)*w); if(t<4.5)return rX((sin(p)*.36*m-k*.6)*w);
+ if(t<5.5)return rZ((sin(p*1.7)*.75+.1)*w); if(t<6.5)return rZ((-sin(p*1.7)*.75-.1)*w);
+ if(t<7.5)return rX((sin(p*2.)*.06*m+k*.35)*w); if(t<8.5)return rY(sin(p*.5)*.5*w);
+ return rX((.12+.3*m+sin(p*.9)*.1)*w);}
+vec3 limbP(vec3 v){float b=bendA();if(b!=0.){vec3 o=vec3(0.,aLimb2.xy);v=rX(b)*(v-o)+o;}return limbM()*(v-aLimb.xyz)+aLimb.xyz;}
+vec3 limbN(vec3 n){return limbM()*(rX(bendA())*n);}`;
 
 const SURF = `
 vec4 tg(vec2 u,vec2 a,vec2 b,vec2 m){return textureGrad(uNoise,u*m,a*m,b*m);}
@@ -72,7 +76,7 @@ export function charMat(inst, { rough = .74, fade = false, emis = 1, ts = 1 } = 
       attribute vec3 aMat; varying vec3 vMat; varying vec3 vOn; varying vec4 vFx; varying float vDis; varying vec3 vObj; varying float vWy; varying float vDz;
       ${inst ? LIMB + 'attribute vec4 iFx;' : 'uniform vec4 uFx; uniform float uDis;'}`)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
-      ${inst ? 'objectNormal=limbM()*objectNormal;' : ''}`)
+      ${inst ? 'objectNormal=limbN(objectNormal);' : ''}`)
       .replace('#include <begin_vertex>', `vec3 transformed=${inst ? 'limbP(position)' : 'position'}; vMat=aMat; vObj=position; vOn=normal;
       ${inst ? 'vFx=iFx; vDis=iAnim.w;' : 'vFx=uFx; vDis=uDis;'}`)
       .replace('#include <project_vertex>', `#include <project_vertex>
@@ -125,7 +129,7 @@ export const grp = (parts, p = [0, 0, 0], r = [0, 0, 0], s = 1, l) => {
 };
 let rs = 1; const rnd = () => (rs = rs * 16807 % 2147483647) / 2147483647;
 export function build(parts, { ao = .5, jitter = .07, base = null, top = null } = {}) {
-  const pos = [], nor = [], col = [], mat = [], limb = []; rs = 4242;
+  const pos = [], nor = [], col = [], mat = [], limb = [], limb2 = []; rs = 4242;
   for (const q of parts.flat()) {
     const src = q.g, sm = q.sm ?? src.userData.sm, n = src.index ? src.toNonIndexed() : src.clone();
     if (!sm) n.computeVertexNormals();
@@ -139,14 +143,14 @@ export function build(parts, { ao = .5, jitter = .07, base = null, top = null } 
       for (let k = 0; k < 3; k++) {
         const i = t + (flip ? [0, 2, 1][k] : k); pos.push(a.getX(i), a.getY(i), a.getZ(i)); nor.push(b.getX(i), b.getY(i), b.getZ(i));
         CC.copy(CA); if (dual) CC.lerp(CB, (ly[i * 3 + 1] - y0) / yh); const s = j * (.8 + .2 * b.getY(i)); col.push(CC.r * s, CC.g * s, CC.b * s);
-        mat.push(q.glow || 0, q.metal || 0, q.k ?? (q.metal ? 8 : 0)); limb.push(...L);
+        mat.push(q.glow || 0, q.metal || 0, q.k ?? (q.metal ? 8 : 0)); limb.push(...L); limb2.push(q.b?.[0] ?? 0, q.b?.[1] ?? 0, 1, q.b ? 1 : 0);
       }
     }
   }
   let lo = base ?? 1e9, hi = top ?? -1e9; if (base === null || top === null) for (let i = 1; i < pos.length; i += 3) { lo = Math.min(lo, pos[i]); hi = Math.max(hi, pos[i]); }
   if (ao) for (let i = 0; i < pos.length / 3; i++) { const g = mat[i * 3], t = Math.min(1, Math.max(0, (pos[i * 3 + 1] - lo) / ((hi - lo) * .75 || 1))), k = g ? 1 : 1 - ao * (1 - t) * (1 - t * .4); col[i * 3] *= k; col[i * 3 + 1] *= k; col[i * 3 + 2] *= k; }
   const out = new THREE.BufferGeometry(), at = (n, d, s) => out.setAttribute(n, new THREE.Float32BufferAttribute(d, s));
-  at('position', pos, 3); at('normal', nor, 3); at('color', col, 3); at('aMat', mat, 3); at('aLimb', limb, 4);
+  at('position', pos, 3); at('normal', nor, 3); at('color', col, 3); at('aMat', mat, 3); at('aLimb', limb, 4); at('aLimb2', limb2, 4);
   return out;
 }
 
@@ -166,3 +170,7 @@ export const leaves = (n = 90, size = .3, seed = 1, flat = .8) => memo('le' + [n
   for (let i = 0; i < n; i++) { const y = R() * 1.7 - .7, a = R() * 6.283, r = Math.sqrt(Math.max(0, 1 - y * y)), k = .38 + R() * .14; v.set(Math.cos(a) * r, y, Math.sin(a) * r); u.set(R() - .5, R() - .5, R() - .5).cross(v).normalize(); w.crossVectors(v, u); const c = v.clone().multiplyScalar(k), z = size * (.6 + R() * .8), q = (A, B, lift) => c.clone().addScaledVector(u, A * z).addScaledVector(w, B * z).addScaledVector(v, lift * z); const A = q(-1, 0, 0), B = q(0, -.45, .3), C = q(1, 0, 0), D = q(0, .45, .3); for (const t of [A, B, C, A, C, D]) { p.push(t.x, t.y * flat, t.z); nn.push(v.x, v.y, v.z); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); return smooth(g);
 });
+const stones = {};
+export const stone = (seed = 1, blocky = 0, d = 4) => stones[[seed, blocky, d]] ||= (() => {
+  const g = new THREE.IcosahedronGeometry(.5, d), a = g.attributes.position, v = new THREE.Vector3(); let s = seed * 7919 + 13; const R = () => (s = s * 16807 % 2147483647) / 2147483647, N = Array.from({ length: 15 }, () => { const y = R() * 2 - 1, t = R() * 6.283, r = Math.sqrt(1 - y * y); return [new THREE.Vector3(Math.cos(t) * r, y, Math.sin(t) * r), .33 + R() * .11]; }); if (blocky) { N.forEach(q => q[1] += .06); for (const [x, y, z] of [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) for (const s of [1, -1]) N.push([new THREE.Vector3(x * s + (R() - .5) * .3, y * s + (R() - .5) * .3, z * s + (R() - .5) * .3).normalize(), .3 + R() * .05]); }
+  for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i); for (const [n, k] of N) { const q = v.dot(n) - k; if (q > 0) v.addScaledVector(n, -q * .92); } const j = 1 + .03 * (Math.sin(v.x * 23 + seed) * Math.cos(v.z * 19) + Math.sin(v.y * 27 + seed * 2)); a.setXYZ(i, v.x * j * 1.12, v.y * j * 1.12, v.z * j * 1.12); } g.userData.sm = d > 2; return g; })();

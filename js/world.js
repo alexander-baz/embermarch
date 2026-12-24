@@ -1,4 +1,4 @@
-import { THREE, U, tex, P, both, build, charMat, box, rbox, ball, cone, cyl, torus, lathe, tube, plate, leaves, sto, woo } from './gfx.js';
+import { THREE, U, tex, P, both, build, charMat, box, rbox, ball, cone, cyl, torus, lathe, tube, plate, leaves, stone, sto, woo } from './gfx.js';
 const HP = Math.PI / 2;
 
 const COMMON = `
@@ -69,10 +69,6 @@ function tuft(blades, h, w, colr, curve = .28) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); return g;
 }
 const flower = (cols) => { const parts = [P(cyl(3), '#4c6b2c', [0, .2, 0], [.02, .4, .02])]; for (let i = 0; i < 5; i++) parts.push(P(plate([[0, 0], [.045, .07], [0, .14], [-.045, .07]], .004), cols, [0, .4, 0], 1, [HP * .75, i * 1.2566, 0])); parts.push(P(ball(0), '#ffe08a', [0, .42, 0], .055)); return build(parts, { ao: 0 }); };
-
-const stones = {}, stone = (seed = 1, amt = .2, d = 4) => stones[seed + '/' + d] ||= (() => {
-  const g = new THREE.IcosahedronGeometry(.5, d), a = g.attributes.position, v = new THREE.Vector3(); let s = seed * 7919 + 13; const R = () => (s = s * 16807 % 2147483647) / 2147483647, N = Array.from({ length: 15 }, () => { const y = R() * 2 - 1, t = R() * 6.283, r = Math.sqrt(1 - y * y); return [new THREE.Vector3(Math.cos(t) * r, y, Math.sin(t) * r), .33 + R() * .11]; });
-  for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i); for (const [n, k] of N) { const q = v.dot(n) - k; if (q > 0) v.addScaledVector(n, -q * .92); } const j = 1 + .03 * (Math.sin(v.x * 23 + seed) * Math.cos(v.z * 19) + Math.sin(v.y * 27 + seed * 2)); a.setXYZ(i, v.x * j * 1.12, v.y * j * 1.12, v.z * j * 1.12); } g.userData.sm = d > 2; return g; })();
 
 const PROPS = {
   oak: { r: .8, h: 1, g: () => build([woo(tube([[0, 0, 0], [.1, 1.2, .05], [-.05, 2.3, 0], [.15, 3.4, .1]], .42, .2, 8, 8), ['#3a2a1e', '#7a5c40']), both(woo(tube([[0, 0, 0], [.6, .7, .2], [1.3, 1.1, .1]], .18, .05), '#5e4531', [0, 2.2, 0]), woo(tube([[0, .1, 0], [.5, -.05, .2], [.95, -.18, .3]], .22, .04), '#3a2a1e', [.1, .1, 0])), P(leaves(230, .27, 2), ['#2c4417', '#9fb23f'], [0, 4.4, 0], [3.4, 2.4, 3.3]), P(leaves(120, .3, 3), ['#35521b', '#b8bf4a'], [1.35, 3.9, .5], [2, 1.5, 1.9]), P(leaves(120, .3, 4), ['#2c4417', '#8ea53a'], [-1.3, 3.75, -.2], [2.1, 1.6, 2]), P(ball(1), '#2a3d18', [0, 4.2, 0], [2.7, 1.8, 2.6])], { top: 3 }) },
