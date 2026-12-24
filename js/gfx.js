@@ -38,17 +38,35 @@ mat3 limbM(){float t=aLimb.w,p=iAnim.x,m=iAnim.y,k=iAnim.z;
  return rX(.12+.3*m+sin(p*.9)*.1);}
 vec3 limbP(vec3 v){return limbM()*(v-aLimb.xyz)+aLimb.xyz;}`;
 
-export function charMat(inst, { rough = .74, fade = false, emis = 1 } = {}) {
+const SURF = `
+vec4 tg(vec2 u,vec2 a,vec2 b,vec2 m){return textureGrad(uNoise,u*m,a*m,b*m);}
+uniform float uTs;vec4 surf(float k,vec3 o,vec3 n){o*=uTs;
+ vec3 an=abs(n),dx=dFdx(o),dy=dFdy(o);vec2 u,a,b;
+ if(an.x>an.y&&an.x>an.z){u=o.zy;a=dx.zy;b=dy.zy;}else if(an.y>an.z){u=o.xz;a=dx.xz;b=dy.xz;}else{u=o.xy;a=dx.xy;b=dy.xy;}
+ float h=.5,t=1.,r=0.,s=0.;
+ if(k<.5){float q=tg(u,a,b,vec2(.7)).r;h=q;t=.88+.24*q;s=.012;}
+ else if(k<1.5){float q=tg(u,a,b,vec2(.62,.1)).a,w=tg(u,a,b,vec2(1.3,.5)).r;h=q*.65+w*.5;t=.5+h*.95;r=.12;s=.05;}
+ else if(k<2.5){float q=tg(u,a,b,vec2(1.1)).b,w=tg(u,a,b,vec2(1.2)).r,z=tg(u,a,b,vec2(.5)).a;h=smoothstep(0.,.3,q)*.25+z*.25+w*.5;t=(.9+.12*smoothstep(0.,.2,q))*(.68+.6*w)*(.93+.14*z);r=-.12;s=.03;}
+ else if(k<3.5){float q=tg(u,a,b,vec2(.42,.1)).a,w=tg(u,a,b,vec2(1.4)).g;h=q;t=(.62+.5*smoothstep(.2,.62,q))*(.74+.5*w);r=-.1;s=.028;}
+ else if(k<4.5){vec2 p=u*vec2(7.,6.);float o=floor(p.y),y=fract(p.y),d=length(vec2(fract(p.x+.5*mod(o,2.))-.5,1.-y)*vec2(1.05,1.));if(d>.68)d=length(vec2(fract(p.x+.5*mod(o+1.,2.))-.5,y)*vec2(1.05,1.));float fw=clamp(1.-(length(a)+length(b))*5.,0.,1.),w=tg(u,a,b,vec2(.7)).r;float e=smoothstep(.6,.68,d);h=mix(.5,d*(1.-e),fw);t=mix(1.,(.62+.72*d)*(1.-.5*e),fw)*(.72+.5*w);r=-.2;s=.045;}
+ else if(k<5.5){float q=tg(u,a,b,vec2(.7)).b,w=tg(u,a,b,vec2(.5,2.2)).r;h=smoothstep(0.,.5,q)*.4+w*.6;t=.62+.55*w+.18*smoothstep(.25,.0,q);r=-.36;s=.026;}
+ else if(k<6.5){float q=tg(u,a,b,vec2(.5,.13)).a,z=tg(u,a,b,vec2(.13,.5)).a,w=tg(u,a,b,vec2(1.6,.3)).r;h=w*.75+(q+z)*.2;t=(.66+.5*w)*(.82+.2*(q+z));r=.14;s=.055;}
+ else if(k<7.5){float q=tg(u,a,b,vec2(.5)).b,w=tg(u,a,b,vec2(.9)).r,z=tg(u,a,b,vec2(.35)).a;h=smoothstep(0.,.16,q)*.5+w*.4+z*.2;t=(.45+.55*smoothstep(0.,.13,q))*(.7+.55*w)*(.85+.3*z);r=.1;s=.06;}
+ else if(k<8.5){float w=tg(u,a,b,vec2(.8)).r,z=tg(u,a,b,vec2(.6)).b;h=w;t=(.84+.3*w)*(.9+.1*smoothstep(0.,.08,z));r=(w-.5)*.3;s=.006;}
+ else{float q=tg(u,a,b,vec2(.55,.045)).a,w=tg(u,a,b,vec2(1.8,.35)).r;h=q*.7+w*.3;t=.58+.5*q+.28*w;r=.08;s=.03;}
+ return vec4(h,t,r,s);}`;
+
+export function charMat(inst, { rough = .74, fade = false, emis = 1, ts = 1 } = {}) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: 0 });
-  const own = { uFx: { value: new THREE.Vector4(0, 0, 0, 0) }, uDis: { value: 0 }, uEmis: { value: emis } }; m.userData.u = own;
+  const own = { uFx: { value: new THREE.Vector4(0, 0, 0, 0) }, uDis: { value: 0 }, uEmis: { value: emis }, uTs: { value: ts } }; m.userData.u = own;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, own, { uTime: U.uTime, uNoise: U.uNoise, uRim: U.uRim, uHeroPx: U.uHeroPx });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute vec2 aMat; varying vec2 vMat; varying vec4 vFx; varying float vDis; varying vec3 vObj; varying float vWy; varying float vDz;
+      attribute vec3 aMat; varying vec3 vMat; varying vec3 vOn; varying vec4 vFx; varying float vDis; varying vec3 vObj; varying float vWy; varying float vDz;
       ${inst ? LIMB + 'attribute vec4 iFx;' : 'uniform vec4 uFx; uniform float uDis;'}`)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
       ${inst ? 'objectNormal=limbM()*objectNormal;' : ''}`)
-      .replace('#include <begin_vertex>', `vec3 transformed=${inst ? 'limbP(position)' : 'position'}; vMat=aMat; vObj=position;
+      .replace('#include <begin_vertex>', `vec3 transformed=${inst ? 'limbP(position)' : 'position'}; vMat=aMat; vObj=position; vOn=normal;
       ${inst ? 'vFx=iFx; vDis=iAnim.w;' : 'vFx=uFx; vDis=uDis;'}`)
       .replace('#include <project_vertex>', `#include <project_vertex>
       vec4 wq=vec4(transformed,1.);
@@ -57,18 +75,21 @@ export function charMat(inst, { rough = .74, fade = false, emis = 1 } = {}) {
       #endif
       vWy=(modelMatrix*wq).y; vDz=-mvPosition.z;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec2 vMat; varying vec4 vFx; varying float vDis; varying vec3 vObj; varying float vWy; varying float vDz;
-      uniform sampler2D uNoise; uniform vec3 uRim; uniform float uTime; uniform vec4 uHeroPx; uniform float uEmis;`)
+      varying vec3 vMat; varying vec3 vOn; varying vec4 vFx; varying float vDis; varying vec3 vObj; varying float vWy; varying float vDz;
+      uniform sampler2D uNoise; uniform vec3 uRim; uniform float uTime; uniform vec4 uHeroPx; uniform float uEmis; ${SURF}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       ${fade ? `if(vWy>1.1&&vDz<uHeroPx.w-1.2){float q=length((gl_FragCoord.xy-uHeroPx.xy)*vec2(1.,.8))/uHeroPx.z;float a=smoothstep(.55,1.15,q)*.85+.15;if(fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>a)discard;}` : ''}
       float dn=texture2D(uNoise,vObj.xy*.31+vObj.zz*.19).r*.75+texture2D(uNoise,vObj.zy*.6).a*.25;
       if(vDis>0.&&dn<vDis*1.05)discard;
+      vec4 sf=surf(vMat.z,vObj,vOn); if(vMat.x<.05)diffuseColor.rgb*=sf.y;
       float lum=dot(diffuseColor.rgb,vec3(.3,.6,.1));
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.74,1.)*(.35+lum*1.3),vFx.y*.8);`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(roughness,.34,vMat.y),.2,vFx.y*.6);')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(mix(mix(roughness,.3,vMat.y)+sf.z,.2,vFx.y*.6),.08,1.);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vMat.y*.88;')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      if(vMat.x<.05){vec3 qx=dFdx(-vViewPosition),qy=dFdy(-vViewPosition),r1=cross(qy,normal),r2=cross(normal,qx);float dt=dot(qx,r1);float fc=smoothstep(.08,.5,abs(dot(normal,normalize(vViewPosition))));vec2 hd=clamp(vec2(dFdx(sf.x),dFdy(sf.x)),-.22,.22)*sf.w*fc;normal=normalize(abs(dt)*normal-sign(dt)*(hd.x*r1+hd.y*r2));}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      float fr=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+      float fr=1.-clamp(dot(nonPerturbedNormal,normalize(vViewPosition)),0.,1.);
       totalEmissiveRadiance+=vColor.rgb*vMat.x*uEmis+uRim*pow(fr,3.2)*(.5+vFx.w*2.2)*(1.-vMat.x*.2);
       totalEmissiveRadiance+=vec3(1.5,1.25,1.)*vFx.x;
       totalEmissiveRadiance+=vec3(2.4,.62,.08)*vFx.z*smoothstep(.35,.9,texture2D(uNoise,vObj.xy*.5+vec2(0.,-uTime*.7)).r)*1.4;
@@ -87,6 +108,14 @@ const M = new THREE.Matrix4(), FL = new THREE.Matrix4().makeScale(-1, 1, 1), Q =
 const SW = { 1: 2, 2: 1, 3: 4, 4: 3, 5: 6, 6: 5 };
 export const P = (g, c, p = [0, 0, 0], s = 1, r = [0, 0, 0], o = {}) => ({ g, c, p, s: typeof s === 'number' ? [s, s, s] : s, r, ...o });
 export const both = (...a) => a.flat().flatMap(q => [q, { ...q, mx: true }]);
+const kind = k => (g, c, p, s, r, o) => P(g, c, p, s, r, { k, ...o });
+export const fur = kind(1), skin = kind(2), bon = kind(3), scl = kind(4), chi = kind(5), clo = kind(6), sto = kind(7), woo = kind(9);
+export const met = (g, c, p, s, r, o) => P(g, c, p, s, r, { metal: 1, ...o }), glo = (g, c, p, s, n = 3, r, o) => P(g, c, p, s, r, { glow: n, ...o });
+export const on = (l, ...a) => a.flat(3).map(q => ({ ...q, l }));
+export const grp = (parts, p = [0, 0, 0], r = [0, 0, 0], s = 1, l) => {
+  const m = new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)), new THREE.Vector3(...(typeof s === 'number' ? [s, s, s] : s)));
+  return parts.flat(3).map(q => { const t = m.clone(); if (q.mx) t.multiply(FL); if (q.m) t.multiply(q.m); return { ...q, m: t, mx: false, ...(l ? { l } : {}) }; });
+};
 let rs = 1; const rnd = () => (rs = rs * 16807 % 2147483647) / 2147483647;
 export function build(parts, { ao = .5, jitter = .07, base = null, top = null } = {}) {
   const pos = [], nor = [], col = [], mat = [], limb = []; rs = 4242;
@@ -94,7 +123,7 @@ export function build(parts, { ao = .5, jitter = .07, base = null, top = null } 
     const src = q.g, sm = q.sm ?? src.userData.sm, n = src.index ? src.toNonIndexed() : src.clone();
     if (!sm) n.computeVertexNormals();
     n.computeBoundingBox(); const y0 = n.boundingBox.min.y, yh = n.boundingBox.max.y - y0 || 1, ly = n.attributes.position.array.slice();
-    M.compose(V.set(...q.p), Q.setFromEuler(E.set(...q.r)), W.set(...q.s)); if (q.mx) M.premultiply(FL);
+    M.compose(V.set(...q.p), Q.setFromEuler(E.set(...q.r)), W.set(...q.s)); if (q.m) M.premultiply(q.m); if (q.mx) M.premultiply(FL);
     n.applyMatrix4(M); const flip = M.determinant() < 0, a = n.attributes.position, b = n.attributes.normal, dual = Array.isArray(q.c);
     CA.set(dual ? q.c[0] : q.c); if (dual) CB.set(q.c[1]);
     const L = q.l ? [q.mx ? -q.l[1] : q.l[1], q.l[2], q.l[3], q.mx ? SW[q.l[0]] || q.l[0] : q.l[0]] : [0, 0, 0, 0];
@@ -103,14 +132,14 @@ export function build(parts, { ao = .5, jitter = .07, base = null, top = null } 
       for (let k = 0; k < 3; k++) {
         const i = t + (flip ? [0, 2, 1][k] : k); pos.push(a.getX(i), a.getY(i), a.getZ(i)); nor.push(b.getX(i), b.getY(i), b.getZ(i));
         CC.copy(CA); if (dual) CC.lerp(CB, (ly[i * 3 + 1] - y0) / yh); const s = j * (.8 + .2 * b.getY(i)); col.push(CC.r * s, CC.g * s, CC.b * s);
-        mat.push(q.glow || 0, q.metal || 0); limb.push(...L);
+        mat.push(q.glow || 0, q.metal || 0, q.k ?? (q.metal ? 8 : 0)); limb.push(...L);
       }
     }
   }
   let lo = base ?? 1e9, hi = top ?? -1e9; if (base === null || top === null) for (let i = 1; i < pos.length; i += 3) { lo = Math.min(lo, pos[i]); hi = Math.max(hi, pos[i]); }
-  if (ao) for (let i = 0; i < pos.length / 3; i++) { const g = mat[i * 2], t = Math.min(1, Math.max(0, (pos[i * 3 + 1] - lo) / ((hi - lo) * .75 || 1))), k = g ? 1 : 1 - ao * (1 - t) * (1 - t * .4); col[i * 3] *= k; col[i * 3 + 1] *= k; col[i * 3 + 2] *= k; }
+  if (ao) for (let i = 0; i < pos.length / 3; i++) { const g = mat[i * 3], t = Math.min(1, Math.max(0, (pos[i * 3 + 1] - lo) / ((hi - lo) * .75 || 1))), k = g ? 1 : 1 - ao * (1 - t) * (1 - t * .4); col[i * 3] *= k; col[i * 3 + 1] *= k; col[i * 3 + 2] *= k; }
   const out = new THREE.BufferGeometry(), at = (n, d, s) => out.setAttribute(n, new THREE.Float32BufferAttribute(d, s));
-  at('position', pos, 3); at('normal', nor, 3); at('color', col, 3); at('aMat', mat, 2); at('aLimb', limb, 4);
+  at('position', pos, 3); at('normal', nor, 3); at('color', col, 3); at('aMat', mat, 3); at('aLimb', limb, 4);
   return out;
 }
 

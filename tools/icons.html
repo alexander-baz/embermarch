@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Icon atlas</title>
+<style>body{margin:16px;background:#141b2c;color:#e6dcc3;font:16px sans-serif}img{max-width:100%}a{color:#e8c87a}</style>
+<p id="state">Drawing icons</p>
+<img id="sheet" alt="Icon atlas">
+<script type="module">
+import { atlas } from './art.js';
+const a = await atlas(); window.baked = a;
+sheet.src = a.url; state.innerHTML = a.keys.length + ' icons. <a download="icons.webp" href="' + a.url + '">Save icons.webp</a>, then copy this list to js/icons.js: ' + a.keys.join(' ');
+</script>
