@@ -1,0 +1,132 @@
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+export { THREE };
+
+function noiseTex() {
+  const N = 256, out = new Uint8Array(N * N * 4), ch = [0, 1, 2, 3].map(() => new Float32Array(N * N));
+  const h = (x, y, s) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1442695041) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
+  const f = t => t * t * (3 - 2 * t);
+  const vn = (x, y, p, s) => { const X = x / N * p, Y = y / N * p, i = Math.floor(X), j = Math.floor(Y), u = f(X - i), v = f(Y - j), a = h(i % p, j % p, s), b = h((i + 1) % p, j % p, s), c = h(i % p, (j + 1) % p, s), d = h((i + 1) % p, (j + 1) % p, s); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
+  const K = 14;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x; let a = 0, b = 0;
+    for (let o = 0, p = 5, w = 1; o < 5; o++, p *= 2, w *= .5) { a += vn(x, y, p, 1 + o) * w; b += vn(x, y, p, 20 + o) * w; }
+    ch[0][i] = a; ch[1][i] = b; ch[3][i] = vn(x, y, 64, 50) * .5 + vn(x, y, 128, 51) * .5;
+    const X = x / N * K, Y = y / N * K, ci = Math.floor(X), cj = Math.floor(Y); let d1 = 9, d2 = 9;
+    for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) { const gi = ci + u, gj = cj + v, wi = (gi + K) % K, wj = (gj + K) % K, dx = gi + h(wi, wj, 71) - X, dy = gj + h(wi, wj, 72) - Y, d = Math.hypot(dx, dy); if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
+    ch[2][i] = d2 - d1;
+  }
+  ch.forEach((c, k) => { let lo = 1e9, hi = -1e9; for (const v of c) { if (v < lo) lo = v; if (v > hi) hi = v; } for (let i = 0; i < c.length; i++) out[i * 4 + k] = (c[i] - lo) / (hi - lo) * 255; });
+  const t = new THREE.DataTexture(out, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+  return t;
+}
+export const U = {
+  uTime: { value: 0 }, uNoise: { value: noiseTex() }, uRim: { value: new THREE.Color(1, .8, .6) }, uHero: { value: new THREE.Vector3() }, uHeroPx: { value: new THREE.Vector4(0, 0, 1, 20) }, uCenter: { value: new THREE.Vector2() },
+  uG0: { value: new THREE.Color() }, uG1: { value: new THREE.Color() }, uG2: { value: new THREE.Color() }, uG3: { value: new THREE.Color() }, uMode: { value: 0 }, uWet: { value: 0 }, uBlast: { value: new THREE.Vector4(0, 0, 0, 0) }
+};
+
+const ROT = `
+mat3 rX(float a){float s=sin(a),c=cos(a);return mat3(1.,0.,0.,0.,c,s,0.,-s,c);}
+mat3 rY(float a){float s=sin(a),c=cos(a);return mat3(c,0.,-s,0.,1.,0.,s,0.,c);}
+mat3 rZ(float a){float s=sin(a),c=cos(a);return mat3(c,s,0.,-s,c,0.,0.,0.,1.);}`;
+const LIMB = `
+attribute vec4 aLimb; attribute vec4 iAnim; ${ROT}
+mat3 limbM(){float t=aLimb.w,p=iAnim.x,m=iAnim.y,k=iAnim.z;
+ if(t<.5)return mat3(1.); if(t<1.5)return rX(sin(p)*.8*m); if(t<2.5)return rX(-sin(p)*.8*m);
+ if(t<3.5)return rX(-sin(p)*.4*m-k*1.9); if(t<4.5)return rX(sin(p)*.4*m-k*.7);
+ if(t<5.5)return rZ(sin(p*1.7)*.75+.1); if(t<6.5)return rZ(-sin(p*1.7)*.75-.1);
+ if(t<7.5)return rX(sin(p*2.)*.07*m+k*.45); if(t<8.5)return rY(sin(p*.5)*.5);
+ return rX(.12+.3*m+sin(p*.9)*.1);}
+vec3 limbP(vec3 v){return limbM()*(v-aLimb.xyz)+aLimb.xyz;}`;
+
+export function charMat(inst, { rough = .74, fade = false, emis = 1 } = {}) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: 0 });
+  const own = { uFx: { value: new THREE.Vector4(0, 0, 0, 0) }, uDis: { value: 0 }, uEmis: { value: emis } }; m.userData.u = own;
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, own, { uTime: U.uTime, uNoise: U.uNoise, uRim: U.uRim, uHeroPx: U.uHeroPx });
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
+      attribute vec2 aMat; varying vec2 vMat; varying vec4 vFx; varying float vDis; varying vec3 vObj; varying float vWy; varying float vDz;
+      ${inst ? LIMB + 'attribute vec4 iFx;' : 'uniform vec4 uFx; uniform float uDis;'}`)
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+      ${inst ? 'objectNormal=limbM()*objectNormal;' : ''}`)
+      .replace('#include <begin_vertex>', `vec3 transformed=${inst ? 'limbP(position)' : 'position'}; vMat=aMat; vObj=position;
+      ${inst ? 'vFx=iFx; vDis=iAnim.w;' : 'vFx=uFx; vDis=uDis;'}`)
+      .replace('#include <project_vertex>', `#include <project_vertex>
+      vec4 wq=vec4(transformed,1.);
+      #ifdef USE_INSTANCING
+      wq=instanceMatrix*wq;
+      #endif
+      vWy=(modelMatrix*wq).y; vDz=-mvPosition.z;`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec2 vMat; varying vec4 vFx; varying float vDis; varying vec3 vObj; varying float vWy; varying float vDz;
+      uniform sampler2D uNoise; uniform vec3 uRim; uniform float uTime; uniform vec4 uHeroPx; uniform float uEmis;`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      ${fade ? `if(vWy>1.1&&vDz<uHeroPx.w-1.2){float q=length((gl_FragCoord.xy-uHeroPx.xy)*vec2(1.,.8))/uHeroPx.z;float a=smoothstep(.55,1.15,q)*.85+.15;if(fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>a)discard;}` : ''}
+      float dn=texture2D(uNoise,vObj.xy*.31+vObj.zz*.19).r*.75+texture2D(uNoise,vObj.zy*.6).a*.25;
+      if(vDis>0.&&dn<vDis*1.05)discard;
+      float lum=dot(diffuseColor.rgb,vec3(.3,.6,.1));
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.74,1.)*(.35+lum*1.3),vFx.y*.8);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(roughness,.34,vMat.y),.2,vFx.y*.6);')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vMat.y*.88;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      float fr=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+      totalEmissiveRadiance+=vColor.rgb*vMat.x*uEmis+uRim*pow(fr,3.2)*(.5+vFx.w*2.2)*(1.-vMat.x*.2);
+      totalEmissiveRadiance+=vec3(1.5,1.25,1.)*vFx.x;
+      totalEmissiveRadiance+=vec3(2.4,.62,.08)*vFx.z*smoothstep(.35,.9,texture2D(uNoise,vObj.xy*.5+vec2(0.,-uTime*.7)).r)*1.4;
+      if(vDis>0.)totalEmissiveRadiance+=vec3(5.,1.5,.25)*(1.-smoothstep(0.,.1,dn-vDis*1.05));`);
+  };
+  m.customProgramCacheKey = () => 'char' + inst + fade;
+  return m;
+}
+export function charDepth() {
+  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + LIMB).replace('#include <begin_vertex>', 'vec3 transformed=limbP(position); if(iAnim.w>.35)transformed*=0.;'); };
+  return m;
+}
+
+const M = new THREE.Matrix4(), FL = new THREE.Matrix4().makeScale(-1, 1, 1), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), W = new THREE.Vector3(), CA = new THREE.Color(), CB = new THREE.Color(), CC = new THREE.Color();
+const SW = { 1: 2, 2: 1, 3: 4, 4: 3, 5: 6, 6: 5 };
+export const P = (g, c, p = [0, 0, 0], s = 1, r = [0, 0, 0], o = {}) => ({ g, c, p, s: typeof s === 'number' ? [s, s, s] : s, r, ...o });
+export const both = (...a) => a.flat().flatMap(q => [q, { ...q, mx: true }]);
+let rs = 1; const rnd = () => (rs = rs * 16807 % 2147483647) / 2147483647;
+export function build(parts, { ao = .5, jitter = .07, base = null, top = null } = {}) {
+  const pos = [], nor = [], col = [], mat = [], limb = []; rs = 4242;
+  for (const q of parts.flat()) {
+    const src = q.g, sm = q.sm ?? src.userData.sm, n = src.index ? src.toNonIndexed() : src.clone();
+    if (!sm) n.computeVertexNormals();
+    n.computeBoundingBox(); const y0 = n.boundingBox.min.y, yh = n.boundingBox.max.y - y0 || 1, ly = n.attributes.position.array.slice();
+    M.compose(V.set(...q.p), Q.setFromEuler(E.set(...q.r)), W.set(...q.s)); if (q.mx) M.premultiply(FL);
+    n.applyMatrix4(M); const flip = M.determinant() < 0, a = n.attributes.position, b = n.attributes.normal, dual = Array.isArray(q.c);
+    CA.set(dual ? q.c[0] : q.c); if (dual) CB.set(q.c[1]);
+    const L = q.l ? [q.mx ? -q.l[1] : q.l[1], q.l[2], q.l[3], q.mx ? SW[q.l[0]] || q.l[0] : q.l[0]] : [0, 0, 0, 0];
+    for (let t = 0; t < a.count; t += 3) {
+      const j = 1 + (rnd() - .5) * 2 * (sm ? jitter * .3 : jitter);
+      for (let k = 0; k < 3; k++) {
+        const i = t + (flip ? [0, 2, 1][k] : k); pos.push(a.getX(i), a.getY(i), a.getZ(i)); nor.push(b.getX(i), b.getY(i), b.getZ(i));
+        CC.copy(CA); if (dual) CC.lerp(CB, (ly[i * 3 + 1] - y0) / yh); const s = j * (.8 + .2 * b.getY(i)); col.push(CC.r * s, CC.g * s, CC.b * s);
+        mat.push(q.glow || 0, q.metal || 0); limb.push(...L);
+      }
+    }
+  }
+  let lo = base ?? 1e9, hi = top ?? -1e9; if (base === null || top === null) for (let i = 1; i < pos.length; i += 3) { lo = Math.min(lo, pos[i]); hi = Math.max(hi, pos[i]); }
+  if (ao) for (let i = 0; i < pos.length / 3; i++) { const g = mat[i * 2], t = Math.min(1, Math.max(0, (pos[i * 3 + 1] - lo) / ((hi - lo) * .75 || 1))), k = g ? 1 : 1 - ao * (1 - t) * (1 - t * .4); col[i * 3] *= k; col[i * 3 + 1] *= k; col[i * 3 + 2] *= k; }
+  const out = new THREE.BufferGeometry(), at = (n, d, s) => out.setAttribute(n, new THREE.Float32BufferAttribute(d, s));
+  at('position', pos, 3); at('normal', nor, 3); at('color', col, 3); at('aMat', mat, 2); at('aLimb', limb, 4);
+  return out;
+}
+
+const cache = {}, memo = (k, f) => cache[k] || (cache[k] = f()), smooth = g => { g.userData.sm = true; return g; };
+export const box = () => memo('box', () => new THREE.BoxGeometry(1, 1, 1));
+export const rbox = (r = .16) => memo('rb' + r, () => { const g = new THREE.BoxGeometry(1, 1, 1, 3, 3, 3), a = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < a.count; i++) { const v = [a.getX(i), a.getY(i), a.getZ(i)].map(q => Math.abs(q) < .3 ? Math.sign(q) * (.5 - r) : q), c = v.map(q => Math.max(-.5 + r, Math.min(.5 - r, q))), d = v.map((q, k) => q - c[k]), l = Math.hypot(...d) || 1; a.setXYZ(i, ...c.map((q, k) => q + d[k] / l * r)); n.setXYZ(i, ...d.map(q => q / l)); } return smooth(g); });
+export const ball = (d = 1) => memo('ball' + d, () => { const g = new THREE.IcosahedronGeometry(.5, d); g.userData.sm = d > 0; return g; });
+export const cone = (n = 6, sm = false) => memo('cone' + n + sm, () => { const g = new THREE.ConeGeometry(.5, 1, n); g.userData.sm = sm; return g; });
+export const cyl = (n = 8, a = .5, b = .5, sm = true) => memo('cyl' + [n, a, b, sm], () => { const g = new THREE.CylinderGeometry(a, b, 1, n); g.userData.sm = sm; return g; });
+export const torus = (r = .1, n = 14, arc = 6.2832) => memo('tor' + [r, n, arc], () => smooth(new THREE.TorusGeometry(.5, r, 6, n, arc)));
+export const lathe = (pts, n = 12, sm = true) => memo('la' + pts + n + sm, () => { const g = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), n); g.userData.sm = sm; return g; });
+export const tube = (pts, r0, r1 = r0 * .2, rs2 = 6, ts = 8) => memo('tu' + pts + [r0, r1, rs2, ts], () => { const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), g = new THREE.TubeGeometry(c, ts, 1, rs2), a = g.attributes.position; for (let i = 0; i <= ts; i++) { const o = c.getPointAt(i / ts), r = r0 + (r1 - r0) * i / ts; for (let j = 0; j <= rs2; j++) { const k = i * (rs2 + 1) + j; a.setXYZ(k, o.x + (a.getX(k) - o.x) * r, o.y + (a.getY(k) - o.y) * r, o.z + (a.getZ(k) - o.z) * r); } } return smooth(g); });
+export const plate = (pts, d = .05, bev = 0) => memo('pl' + pts + d + bev, () => { const s = new THREE.Shape(pts.map(p => new THREE.Vector2(...p))), g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: bev > 0, bevelSize: bev, bevelThickness: bev, bevelSegments: 1 }); g.translate(0, 0, -d / 2); return g; });
+export const rock = (seed = 1, amt = .3, d = 1) => memo('ro' + [seed, amt, d], () => { const g = new THREE.IcosahedronGeometry(.5, d), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i), z = a.getZ(i), k = 1 + amt * (Math.sin(x * 9.1 + seed * 3.7) * Math.cos(z * 8.3 + seed) + Math.sin(y * 7.7 + seed * 1.9) * .6); a.setXYZ(i, x * k, y * k, z * k); } g.userData.sm = false; return g; });
+export const leaves = (n = 90, size = .3, seed = 1, flat = .8) => memo('le' + [n, size, seed, flat], () => {
+  let s = seed * 7919 % 2147483647; const R = () => (s = s * 16807 % 2147483647) / 2147483647, p = [], nn = [], v = new THREE.Vector3(), u = new THREE.Vector3(), w = new THREE.Vector3();
+  for (let i = 0; i < n; i++) { const y = R() * 1.7 - .7, a = R() * 6.283, r = Math.sqrt(Math.max(0, 1 - y * y)), k = .38 + R() * .14; v.set(Math.cos(a) * r, y, Math.sin(a) * r); u.set(R() - .5, R() - .5, R() - .5).cross(v).normalize(); w.crossVectors(v, u); const c = v.clone().multiplyScalar(k), z = size * (.6 + R() * .8), q = (A, B, lift) => c.clone().addScaledVector(u, A * z).addScaledVector(w, B * z).addScaledVector(v, lift * z); const A = q(-1, 0, 0), B = q(0, -.45, .3), C = q(1, 0, 0), D = q(0, .45, .3); for (const t of [A, B, C, A, C, D]) { p.push(t.x, t.y * flat, t.z); nn.push(v.x, v.y, v.z); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); return smooth(g);
+});
