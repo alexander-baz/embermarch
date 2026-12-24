@@ -6,7 +6,8 @@
 <p id="state">Drawing icons</p>
 <img id="icons" alt="Icon atlas"><img id="faces" alt="Portrait atlas">
 <script type="module">
-import { atlas } from './art.js';
+import { atlas, prepare } from './art.js';
+await prepare();
 const a = atlas(); window.baked = a; icons.src = a.icons; faces.src = a.faces;
 state.innerHTML = `${a.count} icons, ${a.heads} portraits. Save <a download="icons.webp" href="${a.icons}">icons.webp</a> and <a download="faces.webp" href="${a.faces}">faces.webp</a> to img/.`;
 </script>

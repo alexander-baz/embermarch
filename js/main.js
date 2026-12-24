@@ -5,6 +5,8 @@ import { SLOTS, KIND, SUIT, GRADES, LEGENDS, PERKS, BAG, line, effect, suitOf, s
 import { ic } from './icons.js';
 import { initAudio, setMuted, setVols, setMusic, sfx } from './audio.js';
 import { Sim } from './sim.js';
+import { details } from './gfx.js';
+import { loadBody, hasBody, bodyOf } from './heroes.js';
 import { View } from './view.js';
 
 const $ = id => document.getElementById(id), hex = c => typeof c === 'string' ? c : '#' + c.toString(16).padStart(6, '0'), RC = ['#c9d3c4', '#5cc4ff', '#d583ff', '#ffb52e'], RN = ['Common', 'Rare', 'Epic', 'Legendary'];
@@ -31,9 +33,10 @@ function menu() {
   $('vigil').hidden = !mx; $('vigil').innerHTML = `<button data-v="-1" aria-label="Easier" ${save.vig ? '' : 'disabled'}>−</button><span>${VIGILS[save.vig]}${save.vig ? ': foes +' + save.vig * 24 + '%, adena +' + save.vig * 25 + '%' : ''}</span><button data-v="1" aria-label="Harder" ${save.vig < mx ? '' : 'disabled'}>+</button>`;
   $('purse').textContent = Math.floor(save.silver); view.setZone(z);
 }
-const look = (id, w) => { peek = id; tip = ''; view.setHero(id, { w, a: w }); const c = CLASSES[id].color; view.fx.ring(0, 0, 2.6, c, 1.2, 3); view.fx.burst(0, .2, 0, c, 34, 3, { up: 2.2, grav: -1, life: 1.2, hdr: 2.4, size: .07 }); menu(); };
-$('heroes').onclick = e => { const b = e.target.closest('button'); if (!b) return; initAudio(); sfx('ui'); seen = save.hero = b.dataset.h; store(); look(seen, 1); $('heroes').querySelector('[aria-checked=true]').focus({ preventScroll: true }); };
-$('about').onclick = e => { const b = e.target.closest('button'); if (!b) return; initAudio(); sfx('ui'); if (b.dataset.p) { look(b.dataset.p, [1, 2, 4][CLASSES[b.dataset.p].tier]); $('about').querySelector('[aria-pressed=true]').focus({ preventScroll: true }); } };
+const fetched = async id => { try { await loadBody(bodyOf(id)); return true; } catch { $('load')?.remove(); $('menu').innerHTML = '<p id="fail">Some game files did not load. Check the connection and reload the page.</p>'; return false; } };
+const look = async (id, w) => { if (!hasBody(id) && !await fetched(id)) return; if (state !== 'menu') return; peek = id; tip = ''; view.setHero(id, { w, a: w }); const c = CLASSES[id].color; view.fx.ring(0, 0, 2.6, c, 1.2, 3); view.fx.burst(0, .2, 0, c, 34, 3, { up: 2.2, grav: -1, life: 1.2, hdr: 2.4, size: .07 }); menu(); };
+$('heroes').onclick = e => { const b = e.target.closest('button'); if (!b) return; initAudio(); sfx('ui'); seen = save.hero = b.dataset.h; store(); look(seen, 1).then(() => $('heroes').querySelector('[aria-checked=true]')?.focus({ preventScroll: true })); };
+$('about').onclick = e => { const b = e.target.closest('button'); if (!b) return; initAudio(); sfx('ui'); if (b.dataset.p) { look(b.dataset.p, [1, 2, 4][CLASSES[b.dataset.p].tier]).then(() => $('about').querySelector('[aria-pressed=true]')?.focus({ preventScroll: true })); } };
 const told = e => { const k = e.target.closest?.('[data-s]')?.dataset.s, t = $('tip'); if (k && t) t.innerHTML = `<b>${sName(k)}</b> ${SK[k] ? 'Active' : 'Passive'}. ${sText(k)}`; }; for (const n of ['pointerover', 'focusin', 'pointerdown']) { $('about').addEventListener(n, told); $('sheet').addEventListener(n, told); }
 $('zones').onclick = e => { const b = e.target.closest('button'); if (!b) return; initAudio(); sfx('ui'); save.zone = b.dataset.z; store(); menu(); $('zones').querySelector('[aria-checked=true]').focus(); }; $('vigil').onclick = e => { const b = e.target.closest('button'); if (!b) return; save.vig += +b.dataset.v; store(); sfx('ui'); menu(); };
 $('start').onclick = () => start(); $('nav').onclick = e => { const b = e.target.closest('button'); if (!b) return; initAudio(); sfx('ui'); ({ forge, deeds, settings, help })[b.dataset.open](); };
@@ -46,8 +49,8 @@ const on = {
   level() { ask(levelUp); }, chest(t) { ask(() => chest(t)); }, gear(it, worn) { sfx(it.q > 1 ? 'epic' : 'pick'); view.levelUp(sim.x, sim.z, RC[it.q]); on.log(`${it.name}${worn ? ' is on' : ' is in your inventory'}.`, 'q' + it.q); }, sold(it) { on.log(`Inventory full: sold ${it.name} for ${it.price}.`); }, shop(p) { ask(() => shop(p)); }, ult(h) { banner(h.ult.name); }, promote(l) { ask(() => transfer(l)); }, job(c) { save.jobs[c.id] = 1; if (Object.keys(save.jobs).filter(k => CLASSES[k]?.tier === 2).length >= 9) on.deed('jobs9'); store(); view.promote(c.id); dressHud(); banner(c.name); sfx('ult'); on.log(`You are now ${/^[AEIOU]/.test(c.name) ? 'an' : 'a'} ${c.name}.`, 'good'); }, poi(k, g) { on.log({ font: 'A Fountain of Eva has appeared nearby.', trial: 'A trial circle has opened nearby.', merchant: `The Merchant of Mammon is here with ${GRADES[g || 0].name} grade goods.`, altar: 'An Altar of Shilen calls nearby.' }[k]); },
   deed(k) { if (save.deeds[k]) return; save.deeds[k] = 1; save.silver += DEEDS[k].gain; store(); on.log(`Quest: ${DEEDS[k].name}. +${DEEDS[k].gain} adena.`, 'good'); }, end(w) { setTimeout(() => ending(w), w ? 700 : 1700); }
 };
-function start() {
-  initAudio(); save.hero = peek = seen; tip = ''; store(); view.setHero(seen, { w: 0, a: 0 }); view.reset(); sim = new Sim(seen, zone(), save.forge, save.vig, fx, on); state = 'play'; queue = []; lastSlots = lastRel = ''; close(); $('log').innerHTML = ''; $('boss').hidden = true; document.body.classList.remove('menu', 'cine'); $('hud').hidden = false; document.activeElement?.blur();
+async function start() {
+  initAudio(); if (!hasBody(seen) && !await fetched(seen)) return; save.hero = peek = seen; tip = ''; store(); view.setHero(seen, { w: 0, a: 0 }); view.reset(); sim = new Sim(seen, zone(), save.forge, save.vig, fx, on); state = 'play'; queue = []; lastSlots = lastRel = ''; close(); $('log').innerHTML = ''; $('boss').hidden = true; document.body.classList.remove('menu', 'cine'); $('hud').hidden = false; document.activeElement?.blur();
   dressHud(); on.log('Welcome to the World of Lineage II.'); on.log('You have entered ' + zone().name + '.'); banner(zone().name); if (save.forge.depot) ask(() => chest(2, 'Dwarven warehouse', 'Choose what you left in storage.'));
 }
 function dressHud() { const h = sim.hero; $('ult').style.setProperty('--c', hex(h.color)); $('ult').children[1].innerHTML = ic(uIcon(h)); $('dash').children[1].innerHTML = ic('dash_' + h.dash); $('ult').title = h.ult.name; $('dash').title = DASH[h.dash].name; }
@@ -155,5 +158,5 @@ function frame(now) {
   view.draw(sim, state === 'play' ? dt * ts : state === 'cine' || !sim ? dt : state === 'end' ? dt * .5 : dt * .03, !sim ? 'menu' : state === 'cine' ? 'cine' : 'play'); if (sim) { hud(); setMusic(sim.finalDone ? 'dawn' : sim.boss ? 'boss' : 'fight', Math.min(1, sim.foes.length / 230 + sim.t / 1400)); } else setMusic('menu');
   if (set.q < 0 && raw < .2 && document.hasFocus()) { frames++; if (raw > .024) slowN++; if (frames > 150) { if (slowN > 70 && auto > 0) { auto--; quality(); } frames = slowN = 0; } }
 }
-view.opts.shake = set.shake; view.opts.nums = set.nums; setVols(set); setMuted(save.muted); quality(); $('chg').innerHTML = ic('shots') + '<span></span>'; $('bag').innerHTML = ic('f_purse') + '<span>Inventory</span>'; view.setZone(zone()); view.setHero(seen, { w: 1, a: 1 }); menu(); requestAnimationFrame(() => requestAnimationFrame(() => { view.warm(); frame(performance.now()); $('load').classList.add('off'); setTimeout(() => $('load').remove(), 900); }));
+view.opts.shake = set.shake; view.opts.nums = set.nums; setVols(set); setMuted(save.muted); quality(); $('chg').innerHTML = ic('shots') + '<span></span>'; $('bag').innerHTML = ic('f_purse') + '<span>Inventory</span>'; view.setZone(zone()); await Promise.all([details, fetched(seen), view.world.ready]); view.setHero(seen, { w: 1, a: 1 }); menu(); for (const b of BASES) loadBody(bodyOf(b)).catch(() => {}); requestAnimationFrame(() => requestAnimationFrame(() => { view.warm(); frame(performance.now()); $('load').classList.add('off'); setTimeout(() => $('load').remove(), 900); }));
 window.embermarch = { get sim() { return sim; }, get state() { return state; }, view, start, setBot(f) { bot = f; }, get quality() { return view.q; } };

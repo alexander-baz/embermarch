@@ -19,10 +19,15 @@ function noiseTex() {
   const t = new THREE.DataTexture(out, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
   return t;
 }
+const files = [], loader = new THREE.TextureLoader();
+export const tex = (f, srgb) => { const u = new URL('../img/ground/' + f + '.webp', import.meta.url).href; let ok; const wait = new Promise(r => ok = r); files.push(wait); const t = loader.load(u, ok, undefined, () => ok(console.error('No texture ' + f))); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.userData.wait = wait; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
 export const U = {
+  uDetA: { value: tex('detail-a') }, uDetB: { value: tex('detail-b') },
   uTime: { value: 0 }, uNoise: { value: noiseTex() }, uRim: { value: new THREE.Color(1, .8, .6) }, uHero: { value: new THREE.Vector3() }, uHeroPx: { value: new THREE.Vector4(0, 0, 1, 20) }, uCenter: { value: new THREE.Vector2() },
   uG0: { value: new THREE.Color() }, uG1: { value: new THREE.Color() }, uG2: { value: new THREE.Color() }, uG3: { value: new THREE.Color() }, uMode: { value: 0 }, uWet: { value: 0 }, uBlast: { value: new THREE.Vector4(0, 0, 0, 0) }
 };
+
+export const details = Promise.all(files.splice(0));
 
 const ROT = `
 mat3 rX(float a){float s=sin(a),c=cos(a);return mat3(1.,0.,0.,0.,c,s,0.,-s,c);}
@@ -40,27 +45,29 @@ vec3 limbP(vec3 v){return limbM()*(v-aLimb.xyz)+aLimb.xyz;}`;
 
 const SURF = `
 vec4 tg(vec2 u,vec2 a,vec2 b,vec2 m){return textureGrad(uNoise,u*m,a*m,b*m);}
+uniform sampler2D uDetA,uDetB;vec3 da(vec2 u,vec2 a,vec2 b,float m){return textureGrad(uDetA,u*m,a*m,b*m).rgb;}vec3 db(vec2 u,vec2 a,vec2 b,float m){return textureGrad(uDetB,u*m,a*m,b*m).rgb;}
 uniform float uTs;vec4 surf(float k,vec3 o,vec3 n){o*=uTs;
  vec3 an=abs(n),dx=dFdx(o),dy=dFdy(o);vec2 u,a,b;
  if(an.x>an.y&&an.x>an.z){u=o.zy;a=dx.zy;b=dy.zy;}else if(an.y>an.z){u=o.xz;a=dx.xz;b=dy.xz;}else{u=o.xy;a=dx.xy;b=dy.xy;}
- float h=.5,t=1.,r=0.,s=0.;
+ float h=.5,t=1.,r=0.,s=0.;float mx=max(an.x,max(an.y,an.z)),mn=min(an.x,min(an.y,an.z)),sw=smoothstep(.0,.12,mx-(an.x+an.y+an.z-mx-mn));
  if(k<.5){float q=tg(u,a,b,vec2(.7)).r;h=q;t=.88+.24*q;s=.012;}
  else if(k<1.5){float q=tg(u,a,b,vec2(.62,.1)).a,w=tg(u,a,b,vec2(1.3,.5)).r;h=q*.65+w*.5;t=.5+h*.95;r=.12;s=.05;}
- else if(k<2.5){float q=tg(u,a,b,vec2(1.1)).b,w=tg(u,a,b,vec2(1.2)).r,z=tg(u,a,b,vec2(.5)).a;h=smoothstep(0.,.3,q)*.25+z*.25+w*.5;t=(.9+.12*smoothstep(0.,.2,q))*(.68+.6*w)*(.93+.14*z);r=-.12;s=.03;}
+ else if(k<2.5){float q=da(u,a,b,.9).g,w=tg(u,a,b,vec2(.7)).r;h=q*.6+w*.4;t=(.76+.36*q)*(.7+.54*w);r=-.08-.14*(w-.5);s=.012;}
  else if(k<3.5){float q=tg(u,a,b,vec2(.42,.1)).a,w=tg(u,a,b,vec2(1.4)).g;h=q;t=(.62+.5*smoothstep(.2,.62,q))*(.74+.5*w);r=-.1;s=.028;}
  else if(k<4.5){vec2 p=u*vec2(7.,6.);float o=floor(p.y),y=fract(p.y),d=length(vec2(fract(p.x+.5*mod(o,2.))-.5,1.-y)*vec2(1.05,1.));if(d>.68)d=length(vec2(fract(p.x+.5*mod(o+1.,2.))-.5,y)*vec2(1.05,1.));float fw=clamp(1.-(length(a)+length(b))*5.,0.,1.),w=tg(u,a,b,vec2(.7)).r;float e=smoothstep(.6,.68,d);h=mix(.5,d*(1.-e),fw);t=mix(1.,(.62+.72*d)*(1.-.5*e),fw)*(.72+.5*w);r=-.2;s=.045;}
  else if(k<5.5){float q=tg(u,a,b,vec2(.7)).b,w=tg(u,a,b,vec2(.5,2.2)).r;h=smoothstep(0.,.5,q)*.4+w*.6;t=.62+.55*w+.18*smoothstep(.25,.0,q);r=-.36;s=.026;}
- else if(k<6.5){float q=tg(u,a,b,vec2(.5,.13)).a,z=tg(u,a,b,vec2(.13,.5)).a,w=tg(u,a,b,vec2(1.6,.3)).r;h=w*.75+(q+z)*.2;t=(.66+.5*w)*(.82+.2*(q+z));r=.14;s=.055;}
- else if(k<7.5){float q=tg(u,a,b,vec2(.5)).b,w=tg(u,a,b,vec2(.9)).r,z=tg(u,a,b,vec2(.35)).a;h=smoothstep(0.,.16,q)*.5+w*.4+z*.2;t=(.45+.55*smoothstep(0.,.13,q))*(.7+.55*w)*(.85+.3*z);r=.1;s=.06;}
- else if(k<8.5){float w=tg(u,a,b,vec2(.8)).r,z=tg(u,a,b,vec2(.6)).b;h=w;t=(.84+.3*w)*(.9+.1*smoothstep(0.,.08,z));r=(w-.5)*.3;s=.006;}
- else{float q=tg(u,a,b,vec2(.55,.045)).a,w=tg(u,a,b,vec2(1.8,.35)).r;h=q*.7+w*.3;t=.58+.5*q+.28*w;r=.08;s=.03;}
- return vec4(h,t,r,s);}`;
+ else if(k<6.5){float q=da(u,a,b,.8).b,w=tg(u,a,b,vec2(.45,.2)).r;h=q;t=(.74+.42*q)*(.72+.5*w);r=.16;s=.014;}
+ else if(k<7.5){float q=da(u,a,b,.34).r,w=tg(u,a,b,vec2(.21)).g,z=da(u,a,b,1.3).r;h=q*.7+z*.3;t=(.4+.95*q)*(.72+.5*w)*(.8+.4*z);r=.12;s=.09;}
+ else if(k<8.5){float q=db(u,a,b,.55).r,w=tg(u,a,b,vec2(.5)).r;h=w*.7+q*.3;t=(.84+.16*q)*(.8+.34*w);r=.18-.2*w-.08*q;s=.0014;}
+ else if(k>9.5){h=.5;t=.95+.1*tg(u,a,b,vec2(.7)).r;r=.12;}
+ else{float q=db(u,a,b,.5).g,w=tg(u,a,b,vec2(1.8,.35)).r;h=q;t=(.45+.9*q)*(.8+.35*w);r=.1;s=.06;}
+ float far=clamp((length(a)+length(b))*14.-.35,0.,1.);return vec4(h,mix(t,1.,far*.35),r,s*(1.-far)*sw);}`;
 
 export function charMat(inst, { rough = .74, fade = false, emis = 1, ts = 1 } = {}) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: 0 });
   const own = { uFx: { value: new THREE.Vector4(0, 0, 0, 0) }, uDis: { value: 0 }, uEmis: { value: emis }, uTs: { value: ts } }; m.userData.u = own;
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, own, { uTime: U.uTime, uNoise: U.uNoise, uRim: U.uRim, uHeroPx: U.uHeroPx });
+    Object.assign(s.uniforms, own, { uTime: U.uTime, uNoise: U.uNoise, uDetA: U.uDetA, uDetB: U.uDetB, uRim: U.uRim, uHeroPx: U.uHeroPx });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       attribute vec3 aMat; varying vec3 vMat; varying vec3 vOn; varying vec4 vFx; varying float vDis; varying vec3 vObj; varying float vWy; varying float vDz;
       ${inst ? LIMB + 'attribute vec4 iFx;' : 'uniform vec4 uFx; uniform float uDis;'}`)
@@ -89,8 +96,8 @@ export function charMat(inst, { rough = .74, fade = false, emis = 1, ts = 1 } = 
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       if(vMat.x<.05){vec3 qx=dFdx(-vViewPosition),qy=dFdy(-vViewPosition),r1=cross(qy,normal),r2=cross(normal,qx);float dt=dot(qx,r1);float fc=smoothstep(.08,.5,abs(dot(normal,normalize(vViewPosition))));vec2 hd=clamp(vec2(dFdx(sf.x),dFdy(sf.x)),-.22,.22)*sf.w*fc;normal=normalize(abs(dt)*normal-sign(dt)*(hd.x*r1+hd.y*r2));}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      float fr=1.-clamp(dot(nonPerturbedNormal,normalize(vViewPosition)),0.,1.);
-      totalEmissiveRadiance+=vColor.rgb*vMat.x*uEmis+uRim*pow(fr,3.2)*(.5+vFx.w*2.2)*(1.-vMat.x*.2);
+      float fr=1.-clamp(abs(dot(nonPerturbedNormal,normalize(vViewPosition))),0.,1.);
+      totalEmissiveRadiance+=vColor.rgb*vMat.x*uEmis+uRim*pow(fr,3.2)*((diffuseColor.rgb*1.4+.05)*.7+vFx.w*2.2)*(1.-vMat.x*.2);
       totalEmissiveRadiance+=vec3(1.5,1.25,1.)*vFx.x;
       totalEmissiveRadiance+=vec3(2.4,.62,.08)*vFx.z*smoothstep(.35,.9,texture2D(uNoise,vObj.xy*.5+vec2(0.,-uTime*.7)).r)*1.4;
       if(vDis>0.)totalEmissiveRadiance+=vec3(5.,1.5,.25)*(1.-smoothstep(0.,.1,dn-vDis*1.05));`);

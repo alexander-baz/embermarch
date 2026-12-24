@@ -6,7 +6,7 @@ An unofficial Lineage 2 fan game: a 3D survivors-like roguelike in the browser. 
 
 ![Embermarch menu](og.jpg)
 
-> Unofficial, non-commercial fan project. Not affiliated with or endorsed by NCSOFT. Lineage II and its names belong to NCSOFT Corporation. All art, models and sounds here are original; no files from the Lineage II client are used.
+> Unofficial, non-commercial fan project. Not affiliated with or endorsed by NCSOFT. Lineage II and its names belong to NCSOFT Corporation. No files from the Lineage II client are used: the art, models and sounds are made for this game, on top of public domain (CC0) human bodies and ground materials.
 
 ## The game
 
@@ -53,16 +53,22 @@ Then open http://127.0.0.1:8791. An internet connection is needed for Three.js a
 | `js/skills.js`, `js/learn.js` | Active and passive skills, and the level each class learns them at |
 | `js/data.js` | Monsters, bosses, zones, dyes, quests |
 | `js/items.js` | Gear generation, item effects, set bonuses and legendary powers |
-| `js/heroes.js`, `js/arms.js` | Hero, armor and weapon models by class and grade |
+| `js/heroes.js`, `js/arms.js` | Hair, armor and weapon models by class and grade |
+| `js/rig.js` | Body loader, skeleton and the armor that is shaped from the body surface |
 | `js/foes.js`, `js/bosses.js` | Monster, servitor and raid boss models |
 | `js/view.js`, `js/fx.js` | Scene, animation and effects |
 | `js/gfx.js`, `js/models.js`, `js/world.js`, `js/post.js` | Geometry, props, terrain and post-processing |
 | `js/main.js`, `js/icons.js`, `js/audio.js` | Interface, icon lookup and sound |
 | `tools/icons.html`, `tools/art.js` | Open the page to draw `img/icons.webp` and `img/faces.webp` again |
+| `tools/body.mjs` | Builds `img/bodies/` (nine race bodies) from the MakeHuman base mesh and targets |
+| `tools/textures.mjs` | Packs the Poly Haven materials into `img/ground/` |
 | `tools/relief.js`, `tools/gear.js`, `tools/skill.js` | The painter, the item drawings and the skill drawings |
 
-Models, textures and sound are generated in code. The 554 item and skill icons and 58 class portraits are drawn by `tools/icons.html` in the manner of the old Lineage 2 icons. They are original drawings, not copies of the game's files.
+Armor, weapons, monsters, props and sound are generated in code; bodies and ground materials come from the CC0 sources below. The 554 item and skill icons and 58 class portraits are drawn by `tools/icons.html` in the manner of the old Lineage 2 icons. They are original drawings, not copies of the game's files.
 
 ## Credits
 
-[Three.js](https://threejs.org/) (MIT). Fonts: Alegreya Sans and Marcellus SC from Google Fonts.
+- [Three.js](https://threejs.org/) (MIT).
+- Fonts: Alegreya Sans and Marcellus SC from Google Fonts.
+- Hero bodies: the [MakeHuman](https://github.com/makehumancommunity/makehuman) base mesh and body targets (CC0), reshaped for each race.
+- Ground and material textures from [Poly Haven](https://polyhaven.com/) (CC0): leafy_grass, brown_mud_dry, mossy_cobblestone, grass_path_3, brown_mud_rocks_01, rock_tile_floor, brown_mud_03, sparse_grass, large_sandstone_blocks_01, rock_boulder_dry, brown_leather, rough_linen, rusty_metal_04, bark_brown_02, hessian_230.
