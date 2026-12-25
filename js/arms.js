@@ -11,7 +11,8 @@ export function sword({ len = 1.25, w = .075, c = STEEL, guard = GOLD, wrap = HI
   if (style === 3) g.push(both(met(plate([[0, -.02], [.14, -.1], [.42, .02], [.52, .26], [.32, .14], [.12, .16], [0, .2]], .06, .014), guard, [0, .02, 0])), both(met(plate([[0, 0], [.16, .1], [.12, .3], [.04, .2]], .035, .008), c, [w * .7, .16, 0]), met(plate([[0, 0], [.12, .08], [.08, .26]], .03), c, [w * .8, len * .5, 0])), met(ball(1), guard, [0, .07, 0], [.2, .24, .16]));
   if (rune) g.push(glo(box(), rune, [0, len * .46, 0], [w * .34, len * .66, w * .68], 1.6));
   if (gem) g.push(glo(rock(2, .08, 0), gem, [0, .06, .06], [.1, .12, .08], 2.6), glo(rock(2, .08, 0), gem, [0, .06, -.06], [.1, .12, .08], 2.6));
-  return [b, g, grip(hilt, wrap, guard)];
+  const k = Math.min(1, .28 + len * .6);
+  return [b, k < 1 ? grp(g.flat(9), [0, 0, 0], [0, 0, 0], k) : g, grip(hilt, wrap, guard)];
 }
 export const axe = ({ c = IRON, len = 1.1, two = false, haft = ['#3a2517', '#7a5232'] } = {}) => [woo(cyl(7), haft, [0, len * .28, 0], [.07, len, .07]), ...(two ? [1, -1] : [1]).map(s => met(plate([[0, .16], [.13, .2], [.36, .36], [.42, .02], [.34, -.3], [.13, -.15], [0, -.12]], .05, .018), c, [0, len * .66, 0], [s, 1, 1])), met(cone(5), c, [0, len * .84, 0], [.09, .24, .09]), P(torus(.2, 8), '#2c1c14', [0, .05, 0], .09, [HP, 0, 0]), met(cyl(7), c, [0, len * .66, 0], [.12, .24, .12])];
 export const mace = ({ c = IRON, len = .95, spikes = 8, haft = ['#3a2517', '#7a5232'], r = .17 } = {}) => [woo(cyl(7), haft, [0, len * .3, 0], [.07, len, .07]), met(ball(1), c, [0, len * .84, 0], r * 2), ...Array.from({ length: spikes }, (_, i) => { const a = i * 2.4, y = 1 - 2 * (i + .5) / spikes, k = Math.sqrt(1 - y * y); return met(cone(5), c, [Math.cos(a) * k * r * 1.2, len * .84 + y * r * 1.2, Math.sin(a) * k * r * 1.2], [.07, .15, .07], [Math.acos(y) * Math.sin(a), 0, -Math.acos(y) * Math.cos(a)]); })];

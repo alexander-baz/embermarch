@@ -1,4 +1,4 @@
-export const COL = { steel: 0xd8e4ee, sonic: 0xffb45a, force: 0x6ae0ff, fire: 0xff7a33, ice: 0x8fdcff, water: 0x4fa8ff, wind: 0x9ff5d0, dark: 0xa070ff, holy: 0xfff0a8, blood: 0xff4a5a, poison: 0x8ce03a, earth: 0xd8a050, arrow: 0xb8f07a, aura: 0xc8d8ff, shilen: 0xc060e0, flame: 0xff8a2c, thunder: 0xbfd0ff, life: 0x7ff5a0, rage: 0xffb030, bronze: 0xc89a5a };
+export const COL = { steel: 0xd8e4ee, sonic: 0x8fbcff, force: 0x6ae0ff, fire: 0xff7a33, ice: 0x8fdcff, water: 0x4fa8ff, wind: 0x9ff5d0, dark: 0xa070ff, holy: 0xfff0a8, blood: 0xff4a5a, poison: 0x8ce03a, earth: 0xd8a050, arrow: 0xb8f07a, aura: 0xc8d8ff, shilen: 0xc060e0, flame: 0xff8a2c, thunder: 0xbfd0ff, life: 0x7ff5a0, rage: 0xffb030, bronze: 0xc89a5a };
 const S = {}, add = (id, name, kind, e, text, o = {}, from) => { S[id] = { id, name, kind, e, color: COL[e], text, from, ...o }; };
 
 add('power_strike', 'Power Strike', 'arc', 'steel', 'A heavy blow at the foes in front of you.', { dmg: 32, r: 3.4, h: .85, cd: 2.1, kb: 9 });
