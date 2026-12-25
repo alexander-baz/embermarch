@@ -8,6 +8,12 @@ An unofficial Lineage 2 fan game: a 3D survivors-like roguelike in the browser. 
 
 > Unofficial, non-commercial fan project. Not affiliated with or endorsed by NCSOFT. Lineage II and its names belong to NCSOFT Corporation. No files from the Lineage II client are used: the art, models and sounds are made for this game, on top of public domain (CC0) human bodies, motion clips and textures.
 
+| Talking Island | Ruins of Despair |
+|---|---|
+| ![A Paladin fights in the village](docs/talking-island.jpg) | ![A Spellsinger against the undead](docs/ruins-of-despair.jpg) |
+| **Cruma Tower** | **Dragon Valley, Antharas** |
+| ![A Bladedancer below the tower](docs/cruma-tower.jpg) | ![An Overlord and a Bishop against Antharas](docs/antharas.jpg) |
+
 ## The game
 
 - **Five races and class transfers as in Chronicle 1.** Start as a human, elven, dark elven or orcish fighter or mystic, or as a dwarven fighter, male or female. Take the first profession at level 20 and the second at level 40: 58 classes in all, 31 of them second professions.
