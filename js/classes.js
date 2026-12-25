@@ -98,7 +98,7 @@ add('artisan', 'warsmith', 'Warsmith', 'dwarf', 'blunt', 'heavy', Q('Golem Reinf
 
 C.elven_wizard.name = 'Elven Wizard'; C.scavenger.arch = C.bounty_hunter.arch = 'dwarf';
 for (const c of Object.values(C)) {
-  const a = A[c.arch], r = R[c.race]; c.hp = a.hp * r.hp; c.up = a.up * r.hp; c.speed = a.speed + r.sp; c.mods = { ...a.mods }; if (r.dmg) c.mods.dmg = (c.mods.dmg || 0) + r.dmg; if (c.id === 'shillien_elder') c.mods.dmg += 12; c.line3 = lineOf(c.id); c.skill = Object.keys(c.learn).find(k => SK[k]?.dmg && c.learn[k] === 1);
+  const a = A[c.arch], r = R[c.race]; c.hp = a.hp * r.hp; c.up = a.up * r.hp; c.speed = a.speed + r.sp; c.mods = { ...a.mods }; if (r.dmg) c.mods.dmg = (c.mods.dmg || 0) + r.dmg; if (c.id === 'shillien_elder') c.mods.dmg += 12; if (lineOf(c.id)[0] === 'elven_fighter') { c.mods.dodge = (c.mods.dodge || 0) + 12; c.mods.dmg += 16; c.up *= 1.12; } c.line3 = lineOf(c.id); c.skill = Object.keys(c.learn).find(k => SK[k]?.dmg && c.learn[k] === 1);
 }
 export function lineOf(id) { const l = []; for (let c = C[id]; c; c = C[c.parent]) l.unshift(c.id); return l; }
 export const CLASSES = C, BASES = Object.values(C).filter(c => !c.tier).map(c => c.id);
