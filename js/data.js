@@ -29,7 +29,7 @@ export const ZONES = [
   { id: 'citadel', name: 'Cruma Tower', text: 'Marsh below the tower', hard: 1.34, mode: 2, ground: ['#434a38', '#56603f', '#37452f', '#74786f'], tint: [[.62, .95, .86], [.62, 1.3, 1.5], [.55, .72, 1.02]], mist: 0x8fc4cc, air: 0x9fd8ff, foes: ['mudling', 'bat', 'footman', 'acolyte', 'knight', 'bristle', 'pyre', 'husk', 'drummer'], bosses: ['orfen', 'core', 'queenant'], finals: ['antharas', 'baium'],
     calls: { swarm: 'The wasps are coming', ring: 'Stakatos have you surrounded', march: 'The tower guard marches' },
     cast: { mudling: ['Giant Crimson Ant', 'ant'], bristle: ['Dire Wolf', 'direWolf'], bat: ['Stinger Wasp', 'wasp', 1], footman: ['Marsh Stakato Soldier', 'stakato'], acolyte: ['Monster Eye Gazer', 'gazerEye'], pyre: ['Giant Mist Leech', 'leech'], husk: ['Perum', 'perum'], drummer: ['Toad Lord', 'toadLord'], knight: ['Death Knight', 'deathKnight'] } },
-  { id: 'valley', name: 'Dragon Valley', text: 'Red canyon of the land dragon', hard: 1.36, mode: 3, ground: ['#7a4c32', '#9a6e4c', '#5c3624', '#6e5a4c'], tint: [[.92, .9, .86], [.88, .84, .8], [.8, .76, .74]], mist: 0xd8a888, air: 0xffa05a, foes: ['mudling', 'bat', 'footman', 'bristle', 'acolyte', 'pyre', 'husk', 'drummer', 'knight'], bosses: ['orfen', 'queenant', 'core'], finals: ['antharas'],
+  { id: 'valley', name: 'Dragon Valley', text: 'Red canyon of the land dragon', hard: 1.36, mode: 3, ground: ['#7a4c32', '#9a6e4c', '#5c3624', '#6e5a4c'], tint: [[.86, .88, .86], [.84, .84, .82], [.66, .74, .74]], mist: 0xd8a888, air: 0xffa05a, foes: ['mudling', 'bat', 'footman', 'bristle', 'acolyte', 'pyre', 'husk', 'drummer', 'knight'], bosses: ['orfen', 'queenant', 'core'], finals: ['antharas'],
     calls: { swarm: 'Harpies dive from the cliffs', ring: 'Cave Servants have you surrounded', march: 'The guard of Antharas marches' },
     cast: { mudling: ['Wyrm', 'wyrm'], bristle: ['Windsus', 'windsus'], bat: ['Harpy', 'harpy', 1], footman: ['Cave Servant', 'caveServant'], acolyte: ['Medusa', 'medusa'], pyre: ['Shackle', 'shackle'], husk: ['Hunter Gargoyle', 'gargoyle'], drummer: ['Malruk Succubus', 'succubus'], knight: ['Headless Knight', 'headless'] } }
 ];
@@ -56,6 +56,7 @@ export const DEEDS = {
   boss: { name: 'Raid boss slayer', text: 'Bring down any raid boss', gain: 60 }, dawn: { name: 'Dragon slayer', text: 'Beat a final boss', gain: 200 }, job1: { name: 'First class transfer', text: 'Reach level 20 and take a profession', gain: 60 }, job2: { name: 'Second class transfer', text: 'Reach level 40 and take the second profession', gain: 150 }, jobs9: { name: 'Path of many', text: 'Take nine different second professions', gain: 400 }, legend: { name: 'Epic drop', text: 'Wear a legendary item', gain: 120 },
   party: { name: 'Looking for party', text: 'Take a companion into your party', gain: 60 },
   field: { name: 'Field raid', text: 'Bring down a field raid boss with its guard', gain: 60 },
+  pk: { name: 'Headhunter', text: 'Defeat a player killer', gain: 80 },
   hunt8: { name: 'Quest journal', text: 'Finish 8 hunting quests in one run', gain: 80 },
   kills2k: { name: 'Grinder', text: 'Fell 2,000 foes in one run', gain: 100 }, streak: { name: 'Full buff', text: 'Fell 300 foes without being hurt', gain: 100 }, suit: { name: 'Full set', text: 'Wear a helmet, armor, gloves and boots of one grade', gain: 100 }, dressed: { name: 'Fully dressed', text: 'Fill all ten gear slots', gain: 60 }, trial: { name: 'Trial of the Challenger', text: 'Finish a trial circle', gain: 50 }, alldawn: { name: 'Hero of Aden', text: 'Win in every land', gain: 400 }
 };
@@ -98,6 +99,11 @@ export const MATES = {
   destroyer: { role: 'deal', wide: 1, does: 'Wide blows with a two-handed sword.' },
   bounty_hunter: { role: 'deal', wide: 1, mods: { silver: 15 }, does: 'Fights beside you and spoils foes for extra adena.' }
 };
+export const PK_AT = [192, 404], PKS = [
+  { rogue: ['stab', 'Mortal Blow'], assassin: ['stab', 'Mortal Blow'], elven_scout: ['bow', 'Power Shot'], orc_raider: ['sweep', 'Power Smash'], wizard: ['nuke', 'Blaze', 0xff7a33] },
+  { treasure_hunter: ['stab', 'Backstab'], abyss_walker: ['stab', 'Backstab'], hawkeye: ['bow', 'Double Shot'], phantom_ranger: ['bow', 'Double Shot'], destroyer: ['sweep', 'Fatal Strike', 'Whirlwind'], gladiator: ['sweep', 'Sonic Blaster', 'Triple Slash'], sorcerer: ['nuke', 'Prominence', 0xff7a33], spellhowler: ['nuke', 'Hurricane', 0xb8c8ff] }
+];
+export const PKNAMES = [['Kargath', 'Morvane', 'Drakthor', 'Zeyrus', 'Skarn'], ['Vexira', 'Malyce', 'Nyxara']];
 export const NICKS = [['Aldren', 'Sylvain', 'Toral', 'Varek', 'Doriath', 'Gromkar', 'Orsted', 'Rurik', 'Calder', 'Theron'], ['Mirelle', 'Nerissa', 'Kessa', 'Ilmara', 'Ysolde', 'Nymeth', 'Selka', 'Thessaly', 'Liriel', 'Amarys']];
 export const CHAT = {
   shout: ['LFP Cruma Tower, 40+', 'Need healer and tank, Ruins of Despair', 'LF2M, bard and buffer', 'Raid tonight, whisper for an invite', 'Full party, thanks', 'Where is the Newbie Guide?', 'Train to the entrance, sorry!', 'Any clan recruiting?', 'Can a Prophet buff me, please?'],

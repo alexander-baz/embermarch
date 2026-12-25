@@ -1,11 +1,12 @@
-import { TOWNS, RAIDS, MATES, NICKS, PARTY_AT, HUNTS, BUFFS, BLESS, FOES, BOSSES, AFFIX, RARITY, FINAL_AT } from './data.js';
+import { PK_AT, PKS, PKNAMES, TOWNS, RAIDS, MATES, NICKS, PARTY_AT, HUNTS, BUFFS, BLESS, FOES, BOSSES, AFFIX, RARITY, FINAL_AT } from './data.js';
 import { SK, PS, ALWAYS, stOf, rootOf, COL } from './skills.js';
 import { CLASSES, WEAPONS, RAID, JOB_LV, ACT_SLOTS, PAS_SLOTS, known, lineOf } from './classes.js';
 import { rollItem, refit, suitOf, suitStats, FITS, SLOTS, KIND, BAG } from './items.js';
 const DOTS = [['burn', 'burnD', 'burnT', 'd_burn'], ['bleed', 'bleedD', 'bleedT', 'd_bleed'], ['poison', 'poisonD', 'poisonT', 'd_poison']];
 const TAU = Math.PI * 2, rnd = Math.random, CELL = 2.5, pick = a => a[rnd() * a.length | 0];
 export const MAX_FOES = 360;
-const PETK = new Set(['pack', 'brute', 'caster', 'cubic', 'gunner', 'raise', 'orbs']), BOWS = new Set(['power_shot', 'stun_shot', 'burst_shot', 'double_shot', 'lethal_shot']), START = { fighter: 'power_strike', elven_fighter: 'power_strike', dark_fighter: 'power_strike', orc_fighter: 'iron_punch', orc_mage: 'chill_flame', dwarven_fighter: 'spoil' };
+const PETK = new Set(['pack', 'brute', 'caster', 'cubic', 'gunner', 'raise', 'orbs']), NEEDS = {}; for (const [w, l] of [['dagger', 'mortal_blow deadly_blow backstab dagger_mastery'], ['bow', 'power_shot stun_shot burst_shot double_shot lethal_shot bow_mastery long_shot rapid_shot'], ['sns two blunt dual', 'power_strike power_smash fatal_strike sword_blunt_mastery'], ['fist', 'iron_punch burning_fist soul_breaker stunning_fist force_blaster force_buster force_storm hurricane_assault fist_mastery'], ['dual', 'triple_slash triple_sonic_slash double_sonic_slash dual_weapon_mastery'], ['pole two', 'wild_sweep whirlwind thunder_storm'], ['pole two blunt', 'polearm_mastery'], ['blunt pole two', 'blunt_mastery']]) for (const k of l.split(' ')) NEEDS[k] = w.split(' ');
+const START = { fighter: 'power_strike', elven_fighter: 'power_strike', dark_fighter: 'power_strike', orc_fighter: 'iron_punch', orc_mage: 'chill_flame', dwarven_fighter: 'spoil' };
 const key = (x, z) => (Math.floor(x / CELL) + 4096) * 8192 + Math.floor(z / CELL) + 4096;
 const wrapA = d => ((d + Math.PI) % TAU + TAU) % TAU - Math.PI;
 
@@ -18,7 +19,7 @@ export class Sim {
     this.foes = []; this.shots = []; this.eshots = []; this.items = []; this.patches = []; this.teles = []; this.delayed = []; this.risen = []; this.graves = []; this.orbits = []; this.gear = {}; this.bag = []; this.whirl = null; this.cries = {}; this.cryP = 0; this.promo = null; this.shopAt = 40; this.shopN = 0; this.bar = 0; this.barT = 0; this.second = false; this.martyrCd = 0; this.lootAt = 22; this.lootN = 0; this.harvest = 0; this.shocks = []; this.pois = []; this.boons = [];
     this.grid = new Map(); this.boss = null; this.bossN = 0; this.finalDone = false; this.over = false; this.won = false;
     this.spawnAcc = 0; this.dashT = 0; this.dashCd = 0; this.dashMax = 1; this.dashX = 0; this.dashZ = 0; this.inv = 0; this.hurtCd = 0; this.eliteAt = 50; this.eliteN = 0; this.spin = 0;
-    this.rerolls = 2 + (meta.reroll || 0); this.revive = meta.wind || 0; this.pending = 0; this.dealt = {}; this.solids = []; this.hitFlash = 0; this.ult = 0; this.ulting = null; this.streak = 0; this.bestStreak = 0; this.lungeT = 0; this.answerCd = 0; this.wardCd = 0; this.tempestCd = 2; this.feastN = 0; this.nearN = 0; this.poiAt = 18; this.poiN = 0; this.guideN = 0; this.party = []; this.asked = 0; this.raidN = 0; this.guards = TOWNS[zone.id].folk.filter(f => f.guard).map(f => ({ ...f, cd: 1, atk: 0 })); this.urnAt = 6; this.eventN = 0; this.casts = 0; this.webT = 0;
+    this.rerolls = 2 + (meta.reroll || 0); this.revive = meta.wind || 0; this.pending = 0; this.dealt = {}; this.solids = []; this.hitFlash = 0; this.ult = 0; this.ulting = null; this.streak = 0; this.bestStreak = 0; this.lungeT = 0; this.answerCd = 0; this.wardCd = 0; this.tempestCd = 2; this.feastN = 0; this.nearN = 0; this.poiAt = 18; this.poiN = 0; this.guideN = 0; this.party = []; this.asked = 0; this.raidN = 0; this.pkN = 0; this.pk = null; this.guards = TOWNS[zone.id].folk.filter(f => f.guard).map(f => ({ ...f, cd: 1, atk: 0 })); this.urnAt = 6; this.eventN = 0; this.casts = 0; this.webT = 0;
     for (const slot of ['weapon', 'armor']) this.equip(rollItem(hero, 0, meta.kit ? 1 : 0, { slot, grade: 0, skills: this.skills.map(q => q.id) })); this.recalc(); this.hp = this.maxhp; this.bar = this.barMax;
   }
   toNext(l) { return l >= 75 ? 1e9 : Math.floor(2 + l + l ** 2 * .17 + l ** 3 * .003); }
@@ -110,7 +111,7 @@ export class Sim {
     if (e.owner && !e.owner.done && --e.owner.left <= 0) { e.owner.done = true; this.drop('chest', e.owner.x, e.owner.z + 1.6, 2); this.on.log('The altar falls silent.', 'good'); }
     this.drop('xp', e.x, e.z, e.xp * (e.elite ? 12 : 1));
     if (e.elite) {
-      this.eliteN++; this.drop('chest', e.x + .8, e.z, e.raid ? 2 : this.eliteN % 3 ? 1 : 1.5); this.drop('silver', e.x - .8, e.z, e.raid ? 40 : 12); if (e.raid) { this.on.log(`${e.raid} is dead.`, 'good'); this.fx.sfx('good'); this.on.deed('field'); }
+      this.eliteN++; this.drop('chest', e.x + .8, e.z, e.raid ? 2 : this.eliteN % 3 ? 1 : 1.5); this.drop('silver', e.x - .8, e.z, e.raid ? 40 : 12); if (e.pk) { this.drop('silver', e.x, e.z - .9, 40); this.on.log(`${e.pk.nick} is dead and dropped an item.`, 'good'); this.fx.sfx('good'); this.on.deed('pk'); this.on.pk?.('dead', e.pk.nick); } else if (e.raid) { this.on.log(`${e.raid} is dead.`, 'good'); this.fx.sfx('good'); this.on.deed('field'); }
       if (e.affix === 'volatile') { this.tele(e.x, e.z, 4, .9, e.dmg * 1.2); } if (e.affix === 'frost') for (let i = 0; i < 14; i++) this.eshot(e.x, e.z, i * TAU / 14, 6, e.dmg * .5); if (e.affix === 'split') for (let i = 0; i < 6; i++) this.spawn(e.type, e.x + Math.sin(i) * 1.6, e.z + Math.cos(i) * 1.6);
     }
     if (e.type === 'pyre' && e.fuse <= 0 && rnd() < .5) this.blast(e.x, e.z, 2.3, 24, 'burst', 0xff7a33);
@@ -207,7 +208,7 @@ export class Sim {
     if (this.boons.length) { for (const b of this.boons) b.t -= dt; const n = this.boons.length; this.boons = this.boons.filter(b => b.t > 0); if (n !== this.boons.length) this.recalc(); }
     this.grid.clear(); this.nearN = 0; for (const e of this.foes) { const q = key(e.x, e.z), c = this.grid.get(q); if (c) c.push(e); else this.grid.set(q, [e]); if ((e.x - this.x) ** 2 + (e.z - this.z) ** 2 < 36) this.nearN++; }
     if (this.leg('tempest') && (this.tempestCd -= dt) <= 0) { this.tempestCd = 2.5; for (let i = 0; i < 3; i++) { const e = this.some(13); if (e) { fx.bolt(e.x, e.z, e.x, e.z, 0xd8e4ff, true); this.hurt(e, 26, 'tempest'); } } }
-    this.director(dt); this.watch(dt); this.crew(dt); this.moveFoes(dt); this.stepUlt(dt); this.castAll(dt); this.moveShots(dt); this.moveItems(dt); this.stepPois(dt);
+    this.director(dt); this.watch(dt); this.crew(dt); this.moveFoes(dt); this.rival(dt); this.stepUlt(dt); this.castAll(dt); this.moveShots(dt); this.moveItems(dt); this.stepPois(dt);
     for (const p of this.patches) {
       p.life -= dt; p.tick -= dt; if (p.tick > 0) continue; const o = this.empowered; this.empowered = p.emp;
       if (p.k === 'rain') { p.tick = .2; if (p.hunt) { const e = this.closest(p.x, p.z, 9); if (e) { const dx = e.x - p.x, dz = e.z - p.z, d = Math.hypot(dx, dz) || 1, v = Math.min(d, .9); p.x += dx / d * v; p.z += dz / d * v; } } this.near(p.x, p.z, p.r, e => this.hurt(e, p.dmg, p.src)); }
@@ -233,8 +234,10 @@ export class Sim {
   }
   director(dt) {
     if (this.finalDone) return; const t = this.t, z = this.zone; if (!this.quest && t > this.questAt && !(this.boss?.boss.final)) this.accept();
+    if (this.boss && !this.boss.boss.final && this.boss.life > 125 && !(this.boss.roar > 0)) this.retreat(this.boss);
     if (this.bossN < 3 && t > 120 * (this.bossN + 1) && !this.boss) this.spawnBoss(z.bosses[this.bossN++]); else if (this.bossN === 3 && t > FINAL_AT && !this.boss) { this.bossN++; this.spawnBoss(pick(z.finals)); }
     if (this.raidN < 2 && t > [82, 300][this.raidN] && !this.boss) this.raid(RAIDS[z.id][this.raidN++]);
+    if (this.pkN < 2 && !this.pk && t > PK_AT[this.pkN] - 10) this.hire(); if (this.pk?.wait && t > this.pk.at && !this.boss && !this.foes.some(e => e.raid)) this.ambush();
     if (t > this.eliteAt) { this.eliteAt += (t > 300 ? 36 : 52) / (1 + this.vigil * .15); const e = this.spawn(this.pickType(), undefined, undefined, true); this.on.log(`${AFFIX[e.affix].name} ${z.cast[e.type][0]} approaches.`, 'boss'); }
     const EV = [[72, 'swarm'], [165, 'ring'], [215, 'swarm'], [285, 'march'], [345, 'ring'], [420, 'swarm'], [465, 'march']]; if (this.eventN < EV.length && t > EV[this.eventN][0]) this.surge(EV[this.eventN++][1]);
     const wave = 1 + .35 * Math.sin(t / 9), want = Math.min(MAX_FOES - 40, (14 + t * .5) * wave * (1 + this.vigil * .06)) * (this.boss ? .55 : 1); this.spawnAcc += dt * Math.min(5 + t * .042, Math.max(2, (want - this.foes.length) * .55));
@@ -277,7 +280,7 @@ export class Sim {
     return Q.map((q, i) => { const slot = i ? rest.splice(rnd() * rest.length | 0, 1)[0] : first, item = this.roll(q, { slot, grade: g }); return { item, cost: Math.round([18, 40, 90, 180, 300][g] * [1, 1.6, 2.6, 4.4][q] * (cost[slot] || .9)), sold: false }; });
   }
   meal() { return 14 + this.stage() * 9; }
-  shopDone(p) { p.open = true; if (p.stock.every(q => q.sold)) { p.done = true; this.on.log(`The Merchant of Mammon is sold out. New goods arrive in ${Math.max(1, Math.round(this.shopAt - this.t))} s.`); } }
+  shopDone(p) { p.open = true; p.p = 0; p.cool = this.t + 8; if (p.stock.every(q => q.sold)) { p.done = true; this.on.log(`The Merchant of Mammon is sold out. New goods arrive in ${Math.max(1, Math.round(this.shopAt - this.t))} s.`); } }
   surge(k) {
     if (this.boss) return; const a = rnd() * TAU;
     if (k === 'swarm') { this.on.banner(this.zone.calls.swarm); for (let i = 0; i < 46; i++) this.spawn('bat', this.x + Math.sin(a) * (24 + rnd() * 9) + (rnd() - .5) * 13, this.z + Math.cos(a) * (24 + rnd() * 9) + (rnd() - .5) * 13); }
@@ -290,7 +293,7 @@ export class Sim {
     for (const p of this.pois) {
       p.age += dt; const d = Math.hypot(this.x - p.x, this.z - p.z), inn = d < p.r; if (p.done) { p.fade = (p.fade || 0) + dt; continue; } if (d > 95) { if (p.k === 'merchant') { [p.x, p.z] = this.spot(); p.age = 0; p.open = false; } else p.done = true; continue; }
       if (p.k === 'trial') { if (inn) { if (!p.p) this.on.log('The trial begins. Stay inside the circle.', 'good'); p.p += dt / 11; p.sp = (p.sp || 0) - dt; if (p.sp < 0) { p.sp = .5; const a = rnd() * TAU; this.spawn(this.pickType(), p.x + Math.sin(a) * 14, p.z + Math.cos(a) * 14); } } else p.p = Math.max(0, p.p - dt * .08); if (p.p >= 1) { p.done = true; this.fx.sfx('good'); this.fx.ring(p.x, p.z, 7, 0xffc94d, .9, 3); this.on.deed('trial'); this.drop('chest', p.x, p.z, 2); } }
-      else if (p.k === 'merchant') { p.p = inn ? Math.min(1, p.p + dt * 1.8) : Math.max(0, p.p - dt); if (p.p >= 1 && !p.open) { p.open = true; this.on.shop(p); } if (!inn) p.open = false; }
+      else if (p.k === 'merchant') { p.p = inn ? Math.min(1, p.p + dt * 1.8) : Math.max(0, p.p - dt); if (p.p >= 1 && !p.open && !(p.cool > this.t)) { p.open = true; this.on.shop(p); } if (!inn) p.open = false; }
       else { p.p = inn ? p.p + dt * 1.2 : Math.max(0, p.p - dt); if (p.p >= 1) {
         if (p.k === 'font') { p.done = true; const b = pick(['fury', 'fleet', 'aegis', 'fortune']); this.buff([b], 40); this.heal(25); this.fx.sfx('good'); this.fx.levelUp(this.x, this.z, 0x6ff0ff); this.on.log(`${BUFFS[b][0]}: ${BUFFS[b][2]} for 40 seconds.`, 'good'); }
         else if (p.k === 'guide') { p.done = true; const B = BLESS[p.g], l = B[['staff', 'rod'].includes(this.hero.weapon) ? 'mind' : 'body']; l.forEach((id, i) => this.later(i * .16, () => { this.buff([id], B.t); this.fx.sfx('pick'); this.fx.ring(this.x, this.z, 2.4 + i * .5, [0xffe08a, 0x8fd0ff, 0xaef0c0, 0xffb0a0][i], .6, 3); })); this.heal(15); this.fx.levelUp(this.x, this.z, 0xfff0b0); this.on.log(`${l.map(i => BUFFS[i][0]).join(', ')} for ${B.t} seconds.`, 'good'); }
@@ -329,13 +332,40 @@ export class Sim {
     e.hp = e.max = FOES.knight.hp * e.max / FOES[R.type].hp * 2.1; e.speed = 3.3; e.dmg = this.foes.length ? 13 * (1 + this.t / 170) * (.6 + .4 * this.hard) : 13; e.affix = null; e.act = 2.5; for (let i = 0; i < 9; i++) { const m = this.spawn(R.as, x + Math.sin(i * .7) * 3.4, z + Math.cos(i * .7) * 3.4); m.life = .1; }
     this.on.banner(R.cry); this.on.log(`${R.name} has appeared.`, 'boss'); this.fx.sfx('drum');
   }
+  retreat(e) { e.dead = true; e.away = true; this.boss = null; this.teles = []; this.eshots = []; this.shocks = []; this.on.boss(null); this.on.log(`${e.boss.name} returns to its lair.`, 'boss'); this.fx.die(e, 0, 0); this.after(e); }
+  hire() {
+    const l = Object.keys(PKS[this.pkN]).filter(k => CLASSES[k] && k !== this.hero.id && !this.party.some(m => m.cls === k)), cls = pick(l), c = CLASSES[cls]; this.pk = { cls, nick: pick(PKNAMES[c.armor === 'robe' || c.armor === 'tunic' ? 1 : 0]), wait: true, at: PK_AT[this.pkN++], x: 0, z: 0, a: 0, atk: 0, down: 0 }; this.on.pk?.('warn', this.pk.nick);
+  }
+  ambush() {
+    const P = this.pk, K = PKS[this.pkN - 1][P.cls], a = this.moving ? Math.atan2(this.mx, this.mz) + (rnd() - .5) : rnd() * TAU, [x, z] = this.clear(this.x + Math.sin(a) * 15, this.z + Math.cos(a) * 15, .8), e = this.spawn('knight', x, z, true, { scale: 1, r: .5, raid: P.nick, pk: P });
+    P.wait = false; P.style = K[0]; P.skills = K.filter((q, i) => i && typeof q === 'string'); P.c = K.find(q => typeof q === 'number') || 0xff5a4a; P.e = e; P.x = x; P.z = z; P.a = e.ang; P.n = 0; P.cd = 1; e.affix = null; e.hp = e.max = e.hp / 1.4 * 1.5; e.speed = this.speed * (P.style === 'stab' ? .86 : .74); e.dmg = 12 * (1 + this.t / 170) * (.6 + .4 * this.hard); e.act = 1.6;
+    this.on.banner('Player killer'); this.on.log(`${P.nick} attacks you.`, 'boss'); this.fx.sfx('drum'); this.on.pk?.('come', P.nick);
+  }
+  rival(dt) {
+    const P = this.pk; if (!P || P.wait) return; const e = P.e; P.atk = Math.max(0, P.atk - dt); if (!e.dead) { P.x = e.x; P.z = e.z; P.a = e.ang; if (e.atk > .96) P.atk = .45; return; } if (!P.down) P.down = 4.5; P.down -= dt; if (P.down <= .05) this.pk = null;
+  }
+  pkUse(e, n, cast) { const P = e.pk; if (cast) P.cast = 1; else P.atk = .6; this.fx.num(e.x, 3, e.z, n, 3); this.on.log(`${P.nick} uses ${n}.`, 'boss'); }
+  pkAct(e, dt, dx, dz, d, vx, vz) {
+    const P = e.pk, far = P.style === 'bow' || P.style === 'nuke', a = Math.atan2(dx, dz); P.cd -= dt;
+    if (e.wind > 0) { e.wind -= dt; if (e.wind <= 0 && e.lunge) { e.lunge = 0; e.rush = .3; P.atk = .5; } return [0, 0]; } if (e.rush > 0) { e.rush -= dt; return [e.rx * 18, e.rz * 18]; }
+    if (!P.pot && e.hp < e.max * .4) { P.pot = 1; e.hp += e.max * .22; this.fx.mend(e.x, e.z, 1.6, 0xff6a5a); this.pkUse(e, 'Greater Healing Potion', 1); e.wind = .5; return [0, 0]; }
+    if (P.run > 0) { P.run -= dt; if (d < 2.4) P.run = 0; else return [vx * 2.1, vz * 2.1]; if (d < 3.4) { this.pkUse(e, P.skills[0]); e.ang = a; e.wind = .5; this.teles.push({ k: 'cone', x: e.x, z: e.z, a, r: 3.6, h: .8, t: .5, max: .5, dmg: e.dmg * 1.5 }); return [0, 0]; } }
+    if (e.act <= 0 && d < (far ? 13 : 9)) {
+      P.n++; e.act = far ? 3 : 3.2; e.ang = a; e.rx = dx / d; e.rz = dz / d;
+      if (P.style === 'stab') { P.run = 1.1; this.fx.ring(e.x, e.z, 1.8, 0x9fd8ff, .4, 0); this.pkUse(e, 'Dash', 1); return [0, 0]; }
+      if (P.style === 'bow') { this.pkUse(e, P.skills[0]); e.wind = .8; for (const q of P.skills[0] === 'Double Shot' ? [-.07, .16] : [0]) this.teles.push({ k: 'line', x: e.x, z: e.z, a: a + q, r: 15, w: .75, t: .75, max: .75, dmg: e.dmg * 1.1 }); for (const q of [0, .1]) this.later(.72 + q, () => { if (!e.dead) { P.atk = .5; this.eshot(e.x, e.z, a, 19, e.dmg * .4, 1); } }); return [0, 0]; }
+      if (P.style === 'nuke') { this.pkUse(e, P.skills[0], 1); e.wind = 1; for (let i = 0; i < 3; i++) this.later(i * .42, () => { if (!e.dead) this.tele(this.x + this.mx * i * 1.1, this.z + this.mz * i * 1.1, 2.5, .95, e.dmg * 1.1); }); return [0, 0]; }
+      if (P.n % 2 || d > 4.4) { this.pkUse(e, P.skills[0]); e.wind = .8; e.lunge = 1; this.teles.push({ k: 'line', x: e.x, z: e.z, a, r: 7, w: 1.1, t: .8, max: .8, dmg: e.dmg * 1.1 }); } else { this.pkUse(e, P.skills[1] || P.skills[0]); e.wind = .8; this.tele(e.x, e.z, 4.3, .8, e.dmg * 1.2); } return [0, 0];
+    }
+    if (!far) return [vx, vz]; if (P.cd <= 0 && d < 13) { P.cd = 1.15; P.atk = .5; this.eshot(e.x, e.z, a, P.style === 'bow' ? 13 : 9, e.dmg * .55, 1); } const w = Math.sin(this.t * .8 + e.ph) > 0 ? .6 : -.6, k = d < 6.5 ? -.8 : d < 9.5 ? 0 : 1; return [vx * k + vz * w, vz * k - vx * w];
+  }
   raidAct(e, dt, dx, dz, d, vx, vz) {
     if (e.wind > 0) { e.wind -= dt; e.atk = .9; if (e.wind <= 0 && e.lunge) { e.lunge = 0; e.rush = .42; this.fx.sfx('swing'); } return [0, 0]; } if (e.rush > 0) { e.rush -= dt; return [e.rx * 16, e.rz * 16]; }
     if (e.act <= 0 && d < 9) { e.n = (e.n || 0) + 1; e.act = 3.4; e.wind = .95; e.rx = dx / d; e.rz = dz / d; e.ang = Math.atan2(dx, dz); if (e.n % 3 === 0) { for (let i = 0; i < 10; i++) this.eshot(e.x, e.z, i * TAU / 10 + e.n, 6, e.dmg * .6); e.wind = .4; } else if (d > 4) { e.lunge = 1; this.teles.push({ k: 'line', x: e.x, z: e.z, a: e.ang, r: 7.5, w: 1.3, t: .95, max: .95, dmg: e.dmg }); } else this.tele(e.x, e.z, 4.6, .95, e.dmg * 1.15); }
     return d < e.r + .4 ? [0, 0] : [vx, vz];
   }
   brain(e, dt, dx, dz, d, vx, vz) {
-    const T = e.type; e.act -= dt; if (e.raid) return this.raidAct(e, dt, dx, dz, d, vx, vz);
+    const T = e.type; e.act -= dt; if (e.pk) return this.pkAct(e, dt, dx, dz, d, vx, vz); if (e.raid) return this.raidAct(e, dt, dx, dz, d, vx, vz);
     if (e.shoot) { if (d < 9) { vx *= d < 6 ? -.5 : 0; vz *= d < 6 ? -.5 : 0; } e.shoot -= dt; if (e.shoot <= 0 && d < 14) { e.shoot = FOES[T].shoot; e.atk = 1; this.eshot(e.x, e.z, Math.atan2(dx, dz), 7.5, e.dmg * (e.weak > 0 ? 1 - e.weakA : 1), 1); if (e.elite) for (const q of [-.3, .3]) this.eshot(e.x, e.z, Math.atan2(dx, dz) + q, 7.5, e.dmg); } }
     if (T === 'bat') { const w = Math.sin(this.t * 3 + e.ph) * 2.2; vx += dz / d * w; vz -= dx / d * w; }
     if (T === 'pyre') { if (e.fuse > 0) { e.fuse -= dt; if (e.fuse <= 0) { this.fx.blast(e.x, e.z, 2.6, 0xff6a22, .3); if (d < 2.9) this.damage(e.dmg); this.near(e.x, e.z, 2.8, o => { if (o !== e) this.hurt(o, 45, 'burst'); }); this.kill(e); } return [0, 0]; } if (d < 2.3) { e.fuse = .75; this.fx.sfx('fuse'); this.teles.push({ x: e.x, z: e.z, r: 2.7, t: .75, max: .75, dmg: 0, silent: 1 }); } }
@@ -426,8 +456,14 @@ export class Sim {
     this.lvl++; this.need = this.toNext(this.lvl); const f = this.hp / this.maxhp; this.study(); this.recalc(); this.hp = this.maxhp * f; this.heal(4); this.fx.levelUp(this.x, this.z, 0xffd98a); this.fx.sfx('gem');
     const t = this.hero.tier; if (t < 2 && this.lvl >= JOB_LV[t] && this.hero.to.length) this.promo = this.hero.to; else if (this.lvl < 40 ? this.lvl % 2 || this.lvl === 2 : this.lvl % 3 === 0) this.pending++; if (this.lvl >= PARTY_AT[this.asked]) { this.asked++; this.on.party?.(); } if (this.on.up) this.on.up(this.lvl);
   }
+  fits(k) { return !NEEDS[k] || !this.hero.tier || NEEDS[k].includes(this.hero.weapon); }
+  retrain() {
+    const L = this.lvl, kin = (a, b) => { for (let f = a; f; f = SK[f].from) if (f === b) return true; for (let f = b; f; f = SK[f].from) if (f === a) return true; return false; };
+    for (const s of [...this.skills]) { if (this.fits(s.id)) continue; const l = Object.keys(this.lore).filter(k => SK[k] && this.lore[k] <= L && this.fits(k) && !this.gone.has(k) && !this.skills.some(q => q !== s && kin(k, q.id))).sort((a, b) => !!NEEDS[b] - !!NEEDS[a] || this.lore[b] - this.lore[a]), first = s.id === this.first; if (l.length) { this.apply({ kind: 'up', id: l[0], old: s.id, r: s.r }); if (first) this.first = l[0]; } else { this.skills = this.skills.filter(q => q !== s); this.pending++; } }
+    for (const p of [...this.passives]) if (!this.fits(p.id)) { this.passives = this.passives.filter(q => q !== p); this.pending++; }
+  }
   transfer(id) {
-    const c = CLASSES[id], f = this.hp / this.maxhp; this.hero = c; this.line = lineOf(id); this.study(); for (const it of [...Object.values(this.gear), ...this.bag]) refit(it, c); for (const p of this.pois) for (const q of p.stock || []) if (q.item) refit(q.item, c); for (const i of this.items) if (i.k === 'gear') refit(i.v, c);
+    const c = CLASSES[id], f = this.hp / this.maxhp; this.hero = c; this.line = lineOf(id); this.study(); for (const it of [...Object.values(this.gear), ...this.bag]) refit(it, c); for (const p of this.pois) for (const q of p.stock || []) if (q.item) refit(q.item, c); for (const i of this.items) if (i.k === 'gear') refit(i.v, c); this.retrain();
     this.recalc(); this.hp = Math.min(this.maxhp, this.maxhp * Math.max(f, .5) + this.maxhp * .3); this.bar = this.barMax; this.pending++; this.charges = Math.min(400, this.charges + 60); this.inv = Math.max(this.inv, 1.2); this.near(this.x, this.z, 8, (e, dx, dz) => { const l = Math.hypot(dx, dz) || 1; if (!e.boss) { e.kx += dx / l * 20; e.kz += dz / l * 20; } }); this.on.deed(c.tier > 1 ? 'job2' : 'job1'); if (this.on.job) this.on.job(c);
     if (c.tier === 1 && this.lvl >= JOB_LV[1]) this.promo = c.to;
   }
@@ -435,7 +471,7 @@ export class Sim {
   pool() {
     const out = [], L = this.lvl, lore = this.lore, T = this.hero.tier, own = this.hero.learn, fresh = k => own[k] && T ? 1.7 : 1, act = this.skills.length < ACT_SLOTS[T], pas = this.passives.length < PAS_SLOTS[T];
     for (const s of this.skills) if (s.r < 5 && L >= (s.id === this.first ? 0 : lore[s.id] ?? 1) + s.r * 2) out.push({ kind: 'skill', id: s.id, r: s.r + 1, w: 3 * fresh(s.id) });
-    for (const k in lore) { if (lore[k] > L || BOWS.has(k) && this.hero.weapon !== 'bow') continue; if (PS[k]) { const q = this.passives.find(p => p.id === k); if (q ? q.r < 5 && L >= lore[k] + q.r * 2 : pas) out.push({ kind: 'passive', id: k, r: q ? q.r + 1 : 1, w: (q ? 1.8 : .9) * fresh(k) }); continue; }
+    for (const k in lore) { if (lore[k] > L || !this.fits(k)) continue; if (PS[k]) { const q = this.passives.find(p => p.id === k); if (q ? q.r < 5 && L >= lore[k] + q.r * 2 : pas) out.push({ kind: 'passive', id: k, r: q ? q.r + 1 : 1, w: (q ? 1.8 : .9) * fresh(k) }); continue; }
       const d = SK[k]; if (this.skills.some(s => s.id === k) || this.gone.has(k)) continue; const j = this.skills.find(s => { for (let f = d.from; f; f = SK[f].from) if (f === s.id) return true; return false; }), r = 1 + Math.min(2, (L - lore[k]) / 6 | 0); if (j) out.push({ kind: 'up', id: k, old: j.id, r: Math.max(j.r, r), w: 16 }); else if (act) out.push({ kind: 'skill', id: k, r, w: (this.skills.length < 2 ? 5 : 2.6) * fresh(k), first: 1 }); }
     return out;
   }

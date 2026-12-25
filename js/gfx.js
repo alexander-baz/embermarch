@@ -118,9 +118,9 @@ export function charMat(inst, { rig, rough = .74, fade = false, emis = 1, ts = 1
   m.customProgramCacheKey = () => 'char' + inst + fade + !!rig;
   return m;
 }
-export function xray(c = 0x2f86d8) {
+export function xray(c = 0x6fb4f0) {
   const m = new THREE.MeshBasicMaterial({ color: c, depthWrite: false, depthFunc: THREE.GreaterDepth, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, fog: false });
-  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 xq=projectionMatrix*vec4(mvPosition.xy,mvPosition.z+.5,1.);gl_Position.z=xq.z/xq.w*gl_Position.w;'); }; m.customProgramCacheKey = () => 'xray'; return m;
+  m.onBeforeCompile = s => { s.vertexShader = 'varying vec3 vXp;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvXp=mvPosition.xyz;vec4 xq=projectionMatrix*vec4(mvPosition.xy,mvPosition.z+.5,1.);gl_Position.z=xq.z/xq.w*gl_Position.w;'); s.fragmentShader = 'varying vec3 vXp;\n' + s.fragmentShader.replace('#include <opaque_fragment>', 'vec3 xn=normalize(cross(dFdx(vXp),dFdy(vXp)));float xf=pow(1.-abs(dot(xn,normalize(vXp))),1.6);outgoingLight*=.1+.75*xf;\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'xray2'; return m;
 }
 export function charDepth(rig) {
   const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
