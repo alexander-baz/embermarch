@@ -93,7 +93,7 @@ const heavy = [
   { n: 1, p: ['#50565f', '#c4cad2'], t: ['#6a5024', '#c49c54'], a: '#22335c', c: ['#18223e', '#3c4f7c'] },
   { n: 2, p: ['#1c1f2c', '#59617c'], t: ['#66696f', '#c6cad2'], a: '#4a1a22', c: ['#2a1016', '#6a2630'], s: 1 },
   { n: 3, p: ['#1a282e', '#4c7884'], t: ['#7a8088', '#dce2e6'], a: '#123a44', c: ['#0c2028', '#27545f'], g: '#5af0ff', s: 2 },
-  { n: 4, k: 4, p: ['#561a0c', '#c05a2c'], t: ['#84601e', '#f0c868'], a: '#7a1814', c: ['#3e0c0a', '#8c2a20'], g: '#ffb03a', s: 3 }
+  { n: 4, k: 4, p: ['#5e5a56', '#d8d0c0'], t: ['#84601e', '#f0c868'], a: '#6e1620', c: ['#3a0a12', '#8a2230'], g: '#ffb03a', s: 3 }
 ];
 const lite = [
   { p: ['#3a2a1a', '#7e6242'], t: ['#4e4030', '#967c56'], a: '#3a4426', c: ['#6e6048', '#c4b698'] },
@@ -165,8 +165,11 @@ export const tress = (seed, n, len, o = {}) => strands(seed, n, (i, R) => {
 const crop = (seed, n, len, o = {}) => strands(seed, n, (i, R) => { const a = (R() - .5) * 6.283, y = .45 + R() * .95, f = Math.cos(a) > .35 && y < 1, p = ringPt(a, f ? 1.12 : y, 1.02), up = o.up ?? .12, d = [Math.sin(a) * .25, up + R() * .12, -(o.back ?? .5) + Math.cos(a) * .2]; return { pts: [p, [p[0] + d[0] * len * .5, p[1] + d[1] * len * .9 + .05, p[2] + d[2] * len * .5], [p[0] + d[0] * len, p[1] + d[1] * len - len * .3, p[2] + d[2] * len * 1.1]], w: .15 + R() * .08, out: [p[0], p[1] * .8, p[2]] }; });
 export const beard = (seed, n, len) => strands(seed, n, (i, R) => { const a = (R() - .5) * 2.7, y = -.85 - R() * .55, x = Math.sin(a) * 1.02, z = Math.cos(a) * 1.18 + .1, l = len * (.6 + Math.cos(a) * .5) * (.75 + R() * .4); return { pts: [[x * .98, y + .25, z * .96], [x * 1.05, y - .1, z + .12], [x * .8, y - l * .55, z + .22], [x * .42, y - l, z + .08 - l * .06]], w: .15 + R() * .07, out: [x, .1, z] }; });
 const TOP = 1;
-const hairdo = (race, m, hat) => {
-  const h = HAIR[race][m ? 'm' : 'f'], f = (g, c = h, p, s, r) => fur(g, c, p, s, r), dk = [h[0], h[0]], out = [];
+export const browAt = (x, race, m) => (race === 'orc' ? .13 : m ? .235 : .19) + (m ? .15 : .12) * Math.sin(Math.min(1, Math.max(0, (x - .12) / .56)) * 2.2);
+const brows = (race, m, F) => { const c = race === 'dark' ? ['#8a8ca4', '#c4c6d8'] : race === 'elf' ? ['#5a4020', '#94703c'] : [HAIR[race][m ? 'm' : 'f'][0], HAIR[race][m ? 'm' : 'f'][0]], n = 7, r = m ? .034 : .052; return both(...[0, 1].map(k => fur(tube(Array.from({ length: n }, (_, i) => { const x = .15 + i / (n - 1) * (.56 + k * .03), y = browAt(x, race, m) - k * r * .75; return [x, y, F(x, y) + .012 - .006 * k]; }), r * (k ? .8 : 1), r * .22, 5, 12), c))); };
+const fringe = (seed, n, F, o = {}) => strands(seed, n, (i, R) => { const a = ((i + R()) / n - .5) * 2.5, z0 = Math.cos(a) * 1.22, x = Math.sin(a) * .97, y = Math.min(1.04, lineAt(z0)) - .03 - R() * .05, z = Math.abs(x) < .8 ? F(x, y) : z0 * 1.02, d = Math.sign(a - (o.part ?? .2) + (R() - .5) * .3) * (o.side ?? .3), up = (o.up ?? .16) * (.7 + R() * .6); return { pts: [[x, y - R() * .07, z - .03], [x + d * .3, y + .15, z + up * .2 - .03], [x + d * .75, y + .3 + up * .5, z - .3], [(x + d) * .9, 1.4 + up * .3 - Math.abs(x) * .3, z - .85], [(x + d) * .92, 1.34 - Math.abs(x) * .35, z - 1.4]], w: (o.w ?? .12) * (.75 + R() * .5), out: [x, .7, z] }; });
+const hairdo = (race, m, hat, F) => {
+  const h = HAIR[race][m ? 'm' : 'f'], f = (g, c = h, p, s, r) => fur(g, c, p, s, r), dk = [h[0], h[0]], out = [brows(race, m, F), f(fringe(m ? 71 : 72, 64, F, { human: m ? { part: .35, side: .34, up: .14 } : { part: -.4, side: .22, up: .2 }, elf: { part: 0, side: .36, up: .06 }, dark: { part: m ? -.3 : 0, side: .3, up: .08 }, orc: { side: .06, up: .03, w: .1 }, dwarf: { part: m ? .3 : 0, side: .3, up: .12 } }[race]))];
   if (race === 'human' && !m) { if (!hat) out.push(f(crop(11, 150, .75))); else out.push(f(tress(12, 26, .75, { from: 1.9, drop: 1.9, low: .5, even: 1, w: .13 }))); }
   else if (race === 'human') out.push(f(tress(21, hat ? 60 : 120, 4.2, { from: hat ? 1.5 : .55 })), ...(hat ? [] : [f(tress(22, 26, 1.5, { from: .5, drop: 1.25, even: 1, low: .3, w: .11 }))]));
   else if (race === 'elf') out.push(f(tress(m ? 31 : 32, hat ? 60 : 130, m ? 5.6 : 4.2, { from: hat ? 1.5 : .5, w: .14 })), f(tress(33, 26, m ? 2.1 : 2.7, { from: .55, drop: 1.2, even: 1, low: .25, w: .1 })));
@@ -192,15 +195,15 @@ const HELM = {
 export const headParts = (B, race, m, q, k, bare, fem) => {
   const w = B.hd.w, R = RACES[race], e = B.eye.l, o = B.j.head, hat = false, hood = false, top = { heavy: 'crown', light: 'band' }[k] || k, out = [], fx = (parts, s = w) => grp(parts, [0, B.hd.y - o.y, B.hd.z - o.z], [0, 0, 0], s);
   const er = (B.top - B.hd.y) / .115 * .0125; for (const s of [1, -1]) { const p = [s * B.ec[0], B.ec[1] - o.y, B.ef - o.z - er * .12]; out.push((R.glow ? (g, c, p, s) => glo(g, c, p, s, 1) : P)(ball(2), R.eye, p, [er * 1.3, er * 1.3, er * .42]), P(ball(2), '#060406', [p[0], p[1], p[2] + er * .13], [er * .58, er * .58, er * .22]), grp([P(cup(0, 1.22, 16), R.skin, [0, 0, 0], 1, [0, 0, 0], { k: 10 }), P(torus(.05, 20), m ? '#120a0c' : '#2a1a14', [0, .34, 0], [1.9, 1.9, 2.4], [HP, 0, 0])], [p[0], p[1], B.ef - o.z - er * 1.02], [.86, 0, -s * .08], er * 1.1)); }
-  if (!hood) out.push(fx(hairdo(race, m, hood))); if (race === 'orc') out.push(fx(both(bon(cone(6, true), ['#b8a67c', '#fff4d8'], fem ? [.27, -.74, 1.33] : [.3, -.78, 1.42], fem ? [.08, .24, .08] : [.14, .46, .14], [.12, 0, -.12]))));
+  if (!hood) out.push(fx(hairdo(race, m, hood, (x, y) => (B.face(x * w, B.hd.y + y * w) - B.hd.z) / w))); if (race === 'orc') { const x = fem ? .25 : .3, y = fem ? -.96 : -1; out.push(fx(both(bon(cone(6, true), ['#b8a67c', '#fff4d8'], [x, y + (fem ? .08 : .13), (B.face(x * w, B.hd.y + y * w) - B.hd.z) / w + .01], fem ? [.07, .2, .07] : [.12, .34, .12], [.1, 0, -.14])))); }
   if ((race === 'elf' || race === 'dark') && !hood) out.push(fx(both(P(cone(12, true), R.skin, [1.42, .5, -.52], [.46, 1.95, .16], [-.66, .2, -.98], { k: 10 }))));
   if (hat) out.push(!m && (top === 'crown' || top === 'band') ? grp(HELM[top](q), [0, B.hd.y - o.y + .13 * w, B.hd.z - o.z - .01 * w], [-.05, 0, 0], w * 1.045) : fx(HELM[top](q)));
   return out;
 };
 export const skinStyle = (B, race, m) => { const h = B.hd, br = new THREE.Color(HAIR[race][m ? 'm' : 'f'][0]).multiplyScalar(race === 'dark' ? .9 : .7), pale = race === 'dark' || race === 'orc'; return { c: RACES[race].skin, k: 10, tint: (A, g) => {
   if (g.c !== C.HEAD) return; const x = Math.abs(g.x) / h.w, y = (g.y - h.y) / h.w, z = (g.z - h.z) / h.w, hl = y - lineAt(z) + .2; if (z > -.3 && hl > 0 && (x < .98 || y > .3)) A.lerp(br, Math.min(1, hl / .2) * .75); if (z < .5) return;
-  if (x < .36 && Math.abs(y + .93) < .15 && z > .95) { A.r *= m ? .98 : .9; A.g *= m ? .58 : .72; A.b *= m ? .62 : .72; }
-  const by = .3 + x * .12; if (x > .14 && x < .72 && Math.abs(y - by) < .085) A.lerp(br, race === 'elf' ? .6 : .8); if (x > .15 && x < .62 && Math.abs(y) < .24) A.multiplyScalar(m ? .84 : .82);
+  const lp = Math.min(1, 1.6 * (1 - (x / .36) ** 2 - ((y + .93) / .15) ** 2)); if (lp > 0 && z > .95) { A.r *= 1 - lp * (m ? .02 : .1); A.g *= 1 - lp * (m ? .4 : .26); A.b *= 1 - lp * (m ? .36 : .26); }
+  const by = browAt(x, race, m); if (x > .16 && x < .66 && Math.abs(y - by) < .06) A.lerp(br, .3); if (x > .15 && x < .62 && Math.abs(y) < .24) A.multiplyScalar(m ? .84 : .82);
   if (!m && !pale && race !== 'elf' && y < -.55 && race === 'human') A.multiplyScalar(.86); if (m && x > .35 && y < -.2 && y > -.6) { A.r *= 1.05; A.g *= .93; } } }; };
 const SHOULDER = (q, R, U, tame) => {
   const z = R * 1.72;
