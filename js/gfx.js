@@ -98,8 +98,8 @@ export function charMat(inst, { rig, rough = .74, fade = false, emis = 1, ts = 1
       if(vDis>0.&&dn<vDis*1.05)discard;
       vec4 sf=surf(vMat.z,vObj,vOn); if(vMat.x<.05)diffuseColor.rgb*=sf.y;
       float lum=dot(diffuseColor.rgb,vec3(.3,.6,.1));
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.74,1.)*(.35+lum*1.3),vFx.y*.8);`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(mix(mix(roughness,.3,vMat.y)+sf.z,.2,vFx.y*.6),.08,1.);')
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.76,1.)*(.3+lum*1.25),vFx.y*(.16+.42*smoothstep(1.,.05,vWy)));`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(mix(mix(roughness,.3,vMat.y)+sf.z,.35,vFx.y*.25*smoothstep(1.,.05,vWy)),.08,1.);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vMat.y*.88;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       if(vMat.x<.05){vec3 qx=dFdx(-vViewPosition),qy=dFdy(-vViewPosition),r1=cross(qy,normal),r2=cross(normal,qx);float dt=dot(qx,r1);float fc=smoothstep(.08,.5,abs(dot(normal,normalize(vViewPosition))));vec2 hd=clamp(vec2(dFdx(sf.x),dFdy(sf.x)),-.22,.22)*sf.w*fc;normal=normalize(abs(dt)*normal-sign(dt)*(hd.x*r1+hd.y*r2));}`)

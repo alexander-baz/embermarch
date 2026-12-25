@@ -65,6 +65,8 @@ Then open http://127.0.0.1:8791. An internet connection is needed for Three.js a
 | `tools/icons.html`, `tools/art.js` | Open the page to draw `img/icons.webp` and `img/faces.webp` again |
 | `tools/body.mjs` | Builds `img/bodies/` (nine race bodies, a goblin body and a light mesh for humanoid monsters) from the MakeHuman base mesh and targets |
 | `tools/moves.mjs` | Transfers the Mesh2Motion clips onto the game skeleton and packs them into `img/moves.bin` |
+| `js/scenery.js` | Trees, houses, ruins, walls and landmarks of every zone, and their shared material |
+| `tools/scenery.mjs` | Packs the Poly Haven wall, roof, wood and leaf textures into `img/props-a.webp` and `img/props-n.webp` |
 | `tools/textures.mjs` | Packs the Poly Haven materials into `img/ground/` |
 | `tools/relief.js`, `tools/gear.js`, `tools/skill.js` | The painter, the item drawings and the skill drawings |
 
@@ -77,3 +79,4 @@ Armor, weapons, monsters, props and sound are generated in code; bodies and grou
 - Hero and humanoid monster bodies: the [MakeHuman](https://github.com/makehumancommunity/makehuman) base mesh and body targets (CC0), reshaped for each race.
 - Human motion clips from [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) (animations are CC0), transferred onto the game skeleton.
 - Ground and material textures from [Poly Haven](https://polyhaven.com/) (CC0): leafy_grass, brown_mud_dry, mossy_cobblestone, grass_path_3, brown_mud_rocks_01, rock_tile_floor, brown_mud_03, sparse_grass, large_sandstone_blocks_01, rock_boulder_dry, brown_leather, rough_linen, rusty_metal_04, bark_brown_02, hessian_230.
+- Scenery textures from [Poly Haven](https://polyhaven.com/) (CC0): bark_brown_02, rough_block_wall, yellow_stone_wall, rock_face_03, grey_roof_tiles_02, weathered_planks, worn_plaster_wall, stone_brick_wall_001, rusty_metal_grid, thatch_roof_angled, white_plaster_rough_01, and leaf atlases of the models island_tree_01, fir_sapling_medium and jacaranda_tree.

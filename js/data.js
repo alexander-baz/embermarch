@@ -7,7 +7,7 @@ export const RARITY = [
 export const FOES = {
   mudling: { hp: 14, speed: 2.7, dmg: 7, r: .55, xp: 1 }, bristle: { hp: 20, speed: 4.5, dmg: 8, r: .7, xp: 2 }, footman: { hp: 36, speed: 2.9, dmg: 11, r: .6, xp: 3 },
   bat: { hp: 12, speed: 5.3, dmg: 6, r: .5, xp: 1 }, husk: { hp: 120, speed: 1.8, dmg: 18, r: 1.1, xp: 7 }, acolyte: { hp: 30, speed: 2.5, dmg: 9, r: .55, xp: 4, shoot: 3.4 },
-  pyre: { hp: 26, speed: 4, dmg: 22, r: .65, xp: 4 }, drummer: { hp: 70, speed: 2.4, dmg: 10, r: .7, xp: 8 }, knight: { hp: 105, speed: 2.8, dmg: 20, r: .75, xp: 9 }
+  pyre: { hp: 26, speed: 4, dmg: 22, r: .65, xp: 4 }, drummer: { hp: 70, speed: 2.4, dmg: 10, r: .7, xp: 8 }, knight: { hp: 105, speed: 2.8, dmg: 16, r: .75, xp: 9 }
 };
 export const AFFIX = {
   swift: { name: 'Swift', color: 0xffe15a }, frost: { name: 'Frozen', color: 0x6fd0ff }, volatile: { name: 'Volatile', color: 0xff6a2a }, split: { name: 'Splitting', color: 0x9dff6a }, warded: { name: 'Warded', color: 0xd9a8ff }, leech: { name: 'Vampiric', color: 0xff3a55 }
@@ -32,7 +32,7 @@ export const ZONES = [
 ];
 export const VIGILS = ['Harbingers of War', 'Age of Splendor', 'Rise of Darkness', 'Scions of Destiny', 'Oath of Blood'];
 export const FORGE = {
-  edge: { name: 'STR dye', text: '+4% damage', max: 5, cost: 60 }, hide: { name: 'CON dye', text: '+8 HP', max: 5, cost: 50 }, boots: { name: 'DEX dye', text: '+2% move speed', max: 5, cost: 50 }, purse: { name: 'Adena pouch', text: '+10% adena', max: 5, cost: 70 },
+  edge: { name: 'STR dye', text: '+3% damage', max: 5, cost: 60 }, hide: { name: 'CON dye', text: '+8 HP', max: 5, cost: 50 }, boots: { name: 'DEX dye', text: '+2% move speed', max: 5, cost: 50 }, purse: { name: 'Adena pouch', text: '+10% adena', max: 5, cost: 70 },
   drum: { name: 'MEN dye', text: '+6% faster ultimate', max: 5, cost: 80 }, charm: { name: 'Lucky charm', text: '+10% better finds', max: 5, cost: 90 }, tome: { name: 'WIT dye', text: '+4% experience', max: 5, cost: 80 }, reroll: { name: 'Dice', text: '+1 reroll per run', max: 3, cost: 120 },
   kit: { name: 'Newbie coupon', text: 'Start with a Rare weapon and armor', max: 1, cost: 250 },
   depot: { name: 'Dwarven warehouse', text: 'Start with one of three items, one of them Epic', max: 1, cost: 350 }, wind: { name: 'Scroll of Resurrection', text: 'Rise once per run', max: 1, cost: 400 }
