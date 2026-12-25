@@ -1,4 +1,5 @@
 import { SK } from './skills.js';
+import { vit } from './data.js';
 const rnd = Math.random, pick = a => a[rnd() * a.length | 0];
 export const SLOTS = { weapon: 'Weapon', helm: 'Helmet', armor: 'Armor', gloves: 'Gloves', boots: 'Boots', neck: 'Necklace', ear1: 'Earring', ear2: 'Earring', ring1: 'Ring', ring2: 'Ring' };
 export const FITS = { weapon: ['weapon'], helm: ['helm'], armor: ['armor'], gloves: ['gloves'], boots: ['boots'], neck: ['neck'], ear: ['ear1', 'ear2'], ring: ['ring1', 'ring2'] };
@@ -63,7 +64,7 @@ export const PERKS = {
   opener: { on: ['weapon', 'ring'], text: '+45% damage to foes above 80% HP.' }, ward: { on: ['armor'], text: 'Blocks one hit completely every 11 seconds.' }, answer: { on: ['armor'], text: 'When hurt, answer with a shockwave. Once every 5 seconds.', dealt: ['Shockwaves', 's_blaze_quake'] },
   vigor: { on: ['armor', 'ear'], text: '+35 max HP and +1 HP per second.' }, haste: { on: ['helm', 'neck'], text: '+12% skill speed and 30% faster ultimate.' }, prey: { on: ['helm', 'ear'], text: 'Slowed or stunned foes take 30% more damage.' },
   might: { on: ['gloves'], text: '+12% damage and double knockback.' }, stride: { on: ['boots'], text: 'Much better luck, and +8% move speed.' }, lunge: { on: ['boots'], text: 'After a dash, +50% damage for 2 seconds.' },
-  tempest: { on: ['neck'], text: 'Every 2.5 seconds lightning strikes three foes.', dealt: ['Lightning', 's_thunder_storm'] }, reach: { on: ['neck', 'helm'], text: '+22% area.' }, feast: { on: ['ear'], text: 'Every 14 kills restore 3 HP.' }, greed: { on: ['ear', 'ring'], text: 'Adena is doubled. +1% damage for every 20 adena held, up to 40%.' }
+  tempest: { on: ['neck'], text: 'Every 2.5 seconds lightning strikes three foes.', dealt: ['Lightning', 's_thunder_storm'] }, reach: { on: ['neck', 'helm'], text: '+22% area.' }, feast: { on: ['ear'], text: 'Every 14 kills restore some HP.' }, greed: { on: ['ear', 'ring'], text: 'Adena is doubled. +1% damage for every 20 adena held, up to 40%.' }
 };
 export const effect = it => it.legend ? LEGENDS[it.legend].text : it.perk ? PERKS[it.perk].text : '';
 export const suitOf = gear => { const l = SUIT.map(s => gear[s]); if (l.some(i => !i || i.ng)) return -1; const g = new Set(l.filter(i => !i.legend).map(i => i.g)); return g.size > 1 ? -1 : g.size ? [...g][0] : 4; };
@@ -81,5 +82,5 @@ export function rollItem(own, t, q, o = {}) {
   if (q === 3) it.legend = pick(fits(slot, it.k)); if (q === 2) { const l = Object.keys(PERKS).filter(p => PERKS[p].on.includes(slot)), n = l.filter(p => !o.have?.has(p)); it.perk = pick(n.length ? n : l); } it.power = pow(it); it.price = 4 + Math.round(it.power * .3) + q * 4; return title(it);
 }
 export function refit(it, own) { const k = kindOf(own, it.slot); if (!k || k === it.k) return it; if (it.legend) { const a = fits(it.slot, it.k), b = fits(it.slot, k); it.legend = b[Math.max(0, a.indexOf(it.legend)) % b.length]; } it.k = k; return title(it); }
-export const line = r => `+${r.v}${STATS[r.k].unit}${r.k === 'skill' ? SK[r.s].name + ' damage' : ''}`;
+export const line = r => `+${vit(r.k, r.v)}${STATS[r.k].unit}${r.k === 'skill' ? SK[r.s].name + ' damage' : ''}`;
 export const itemIcon = it => it.legend ? 'L_' + it.legend + (it.k ? '_' + it.k : '') : it.k ? `${{ weapon: 'W', armor: 'A', helm: 'C', gloves: 'G', boots: 'B' }[it.slot]}_${it.k}_${it.g}` : `${{ neck: 'N', ear: 'E', ring: 'R' }[it.slot]}_${it.g}`;

@@ -1,3 +1,5 @@
+export const BODY = { k: 1, at(l) { this.k = 1 + (l - 1) * .16; } };
+export const vit = (s, v) => { if (s !== 'hp' && s !== 'barrier' && s !== 'regen') return v; const q = v * BODY.k; return q < 10 ? +q.toFixed(1) : Math.round(q); };
 export const FINAL_AT = 510;
 export const LABELS = { dmg: 'Power', cd: 'Reuse', n: 'Count', r: 'Radius', jumps: 'Jumps', slow: 'Slow', dur: 'Duration', len: 'Length', stun: 'Stun', fear: 'Fear', burn: 'Burn per second', bleed: 'Bleed per second', poison: 'Poison per second', power: 'Your damage', amp: 'Damage they take', weak: 'Weaker blows', crit: 'Critical chance', heal: 'Heals', leech: 'Life per foe', life: 'Lasts', gain: 'Bonus' };
 export const RARITY = [
@@ -29,7 +31,7 @@ export const ZONES = [
   { id: 'citadel', name: 'Cruma Tower', text: 'Marsh below the tower', hard: 1.34, mode: 2, ground: ['#434a38', '#56603f', '#37452f', '#74786f'], tint: [[.62, .95, .86], [.62, 1.3, 1.5], [.55, .72, 1.02]], mist: 0x8fc4cc, air: 0x9fd8ff, foes: ['mudling', 'bat', 'footman', 'acolyte', 'knight', 'bristle', 'pyre', 'husk', 'drummer'], bosses: ['orfen', 'core', 'queenant'], finals: ['antharas', 'baium'],
     calls: { swarm: 'The wasps are coming', ring: 'Stakatos have you surrounded', march: 'The tower guard marches' },
     cast: { mudling: ['Giant Crimson Ant', 'ant'], bristle: ['Dire Wolf', 'direWolf'], bat: ['Stinger Wasp', 'wasp', 1], footman: ['Marsh Stakato Soldier', 'stakato'], acolyte: ['Monster Eye Gazer', 'gazerEye'], pyre: ['Giant Mist Leech', 'leech'], husk: ['Perum', 'perum'], drummer: ['Toad Lord', 'toadLord'], knight: ['Death Knight', 'deathKnight'] } },
-  { id: 'valley', name: 'Dragon Valley', text: 'Red canyon of the land dragon', hard: 1.36, mode: 3, ground: ['#7a4c32', '#9a6e4c', '#5c3624', '#6e5a4c'], tint: [[.86, .88, .86], [.84, .84, .82], [.66, .74, .74]], mist: 0xd8a888, air: 0xffa05a, foes: ['mudling', 'bat', 'footman', 'bristle', 'acolyte', 'pyre', 'husk', 'drummer', 'knight'], bosses: ['orfen', 'queenant', 'core'], finals: ['antharas'],
+  { id: 'valley', name: 'Dragon Valley', text: 'Dusty canyon of the land dragon', hard: 1.36, mode: 3, ground: ['#745740', '#94775a', '#574030', '#6c5e50'], tint: [[.66, .92, 1.02], [.68, .86, .92], [.56, .8, .9]], mist: 0xcab496, air: 0xffc890, foes: ['mudling', 'bat', 'footman', 'bristle', 'acolyte', 'pyre', 'husk', 'drummer', 'knight'], bosses: ['orfen', 'queenant', 'core'], finals: ['antharas'],
     calls: { swarm: 'Harpies dive from the cliffs', ring: 'Cave Servants have you surrounded', march: 'The guard of Antharas marches' },
     cast: { mudling: ['Wyrm', 'wyrm'], bristle: ['Windsus', 'windsus'], bat: ['Harpy', 'harpy', 1], footman: ['Cave Servant', 'caveServant'], acolyte: ['Medusa', 'medusa'], pyre: ['Shackle', 'shackle'], husk: ['Hunter Gargoyle', 'gargoyle'], drummer: ['Malruk Succubus', 'succubus'], knight: ['Headless Knight', 'headless'] } }
 ];

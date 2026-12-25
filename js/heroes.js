@@ -154,7 +154,7 @@ const RACES = {
   human: { skin: ['#a8744f', '#e8b993'], eye: '#3a6a9a', grow: 1 }, elf: { skin: ['#b98a6c', '#eec6ac'], eye: '#3aa0a8', grow: 1 }, dark: { skin: ['#4a4a66', '#9a9cc6'], eye: '#ff6a4a', glow: 1, grow: 1 },
   orc: { skin: ['#3a4a2c', '#7c9060'], eye: '#ffcf3a', glow: 1, grow: 1 }, dwarf: { skin: ['#b87c58', '#f4bd98'], eye: '#4a7a4a', grow: 1.1 }
 };
-export const HAIR = { human: { f: ['#2a180e', '#7a4e2c'], m: ['#3e140a', '#a04e22'] }, elf: { f: ['#6a4e24', '#b89150'], m: ['#6e5a34', '#b89a62'] }, dark: { f: ['#64667a', '#bcc0d2'], m: ['#746c92', '#cbc8dc'] }, orc: { f: ['#0e0a0c', '#3c2e2c'], m: ['#2a120c', '#84442c'] }, dwarf: { f: ['#7a3210', '#d8782c'], m: ['#6a2c1c', '#c87850'] } };
+export const HAIR = { human: { f: ['#17100b', '#4e3a2a'], m: ['#1c100a', '#6a4430'] }, elf: { f: ['#6a4e24', '#b89150'], m: ['#6e5a34', '#b89a62'] }, dark: { f: ['#64667a', '#bcc0d2'], m: ['#746c92', '#cbc8dc'] }, orc: { f: ['#0e0a0c', '#3c2e2c'], m: ['#2a120c', '#84442c'] }, dwarf: { f: ['#5c2c12', '#b8703a'], m: ['#4a2c1a', '#b8885a'] } };
 export const lineAt = z => z > .72 ? 1.02 : z > .2 ? .42 + (z - .2) / .52 * .6 : z > -.3 ? .42 : -1.15;
 const ringPt = (a, y, r = 1.08) => { const k = Math.sqrt(Math.max(0, 1 - Math.max(0, y / 1.5) ** 2)); return [Math.sin(a) * r * k, y, Math.cos(a) * r * k * 1.22 - .05]; };
 export const tress = (seed, n, len, o = {}) => strands(seed, n, (i, R) => {

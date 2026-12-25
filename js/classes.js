@@ -1,5 +1,6 @@
 import { LEARN } from './learn.js';
 import { SK } from './skills.js';
+import { vit } from './data.js';
 export const JOB_LV = [20, 40], ACT_SLOTS = [3, 5, 6], PAS_SLOTS = [3, 5, 6];
 export const WEAPONS = {
   sns: { name: 'Sword and shield', kind: 'arc', dmg: 19, r: 3.4, h: 1.15, cd: .95, reach: 1 }, two: { name: 'Two-handed sword', kind: 'arc', dmg: 29, r: 3.9, h: 1.35, cd: 1.25, reach: 1 }, dual: { name: 'Dual swords', kind: 'arc', dmg: 21, r: 3.7, h: 1.45, cd: .88, reach: 1 },
@@ -8,7 +9,7 @@ export const WEAPONS = {
 };
 export const RAID = { temple_knight: 2.1, bounty_hunter: 1.45, treasure_hunter: 1.6, plainswalker: 1.15, swordsinger: 1.5, hawkeye: 1.65, silver_ranger: 1.85, phantom_ranger: 1.3, paladin: 1.35, spellsinger: 1.25, elemental_summoner: 1.25, phantom_summoner: 1.25, elder: 1.1, warcryer: .8, destroyer: .85, overlord: .85, bladedancer: .9 };
 export const ARMORS = { heavy: 'Heavy armor', light: 'Light armor', robe: 'Robe', tunic: 'Robe' };
-const R = { human: { hp: 1, sp: 0 }, elf: { hp: 1.05, sp: .3, dmg: 9 }, dark: { hp: .95, sp: .15, dmg: 5 }, orc: { hp: 1.12, sp: -.1 }, dwarf: { hp: 1.16, sp: -.05, dmg: 12 } };
+const R = { human: { hp: 1, sp: 0 }, elf: { hp: 1.05, sp: .3, dmg: 13 }, dark: { hp: .95, sp: .15, dmg: 5 }, orc: { hp: 1.12, sp: -.1, dmg: 6 }, dwarf: { hp: 1.16, sp: -.05, dmg: 12 } };
 export const RACE = { human: 'Human', elf: 'Elf', dark: 'Dark Elf', orc: 'Orc', dwarf: 'Dwarf' };
 const A = {
   fighter: { hp: 132, up: 1.35, speed: 6.6, mods: { guard: 74, leech: .34, dmg: 16 }, dash: 'rush', bars: [4, 3, 1] }, mystic: { hp: 92, up: .8, speed: 6.6, mods: { dmg: 8, barrier: 10, regen: .5 }, dash: 'shadow', bars: [2, 4, 4] },
@@ -102,5 +103,5 @@ for (const c of Object.values(C)) {
 export function lineOf(id) { const l = []; for (let c = C[id]; c; c = C[c.parent]) l.unshift(c.id); return l; }
 export const CLASSES = C, BASES = Object.values(C).filter(c => !c.tier).map(c => c.id);
 export const known = (line, upto = 99) => { const m = {}; for (const id of line) for (const [s, l] of Object.entries(C[id].learn)) if (l <= upto) m[s] = Math.min(l, m[s] ?? 99); return m; };
-const T = { guard: v => `+${v}% P. and M. Def.`, leech: v => 'every kill heals a little', dmg: v => `+${v}% damage`, barrier: v => `${v} CP`, regen: v => `+${v} HP per second`, zeal: v => `${v}% faster ultimate`, aspd: v => `+${v}% attack speed`, crit: v => `+${v}% critical chance`, dodge: v => `${v}% dodge`, pet: v => `+${v}% servitor damage`, silver: v => `+${v}% adena`, luck: v => 'better finds' };
+const T = { guard: v => `+${v}% P. and M. Def.`, leech: v => 'every kill heals a little', dmg: v => `+${v}% damage`, barrier: v => `${vit('barrier', v)} CP`, regen: v => `+${vit('regen', v)} HP per second`, zeal: v => `${v}% faster ultimate`, aspd: v => `+${v}% attack speed`, crit: v => `+${v}% critical chance`, dodge: v => `${v}% dodge`, pet: v => `+${v}% servitor damage`, silver: v => `+${v}% adena`, luck: v => 'better finds' };
 export const traits = c => Object.entries(c.mods).map(([k, v]) => T[k](v)).join(', ');
