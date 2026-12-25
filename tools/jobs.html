@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><title>Embermarch class figures</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<body style="background:#223;color:#eee;font:16px sans-serif"><p id="state">Drawing</p><img id="jobs" alt="Class figures">
+<script type="module">
+import { THREE, U, details } from '../js/gfx.js';
+import { heroModel, loadBody, bodyOf } from '../js/heroes.js';
+import { loadMoves, Actor } from '../js/moves.js';
+import { CLASSES, BASES } from '../js/classes.js';
+import { FIGS, JN } from '../js/icons.js';
+const W = 150, H = 216;
+await Promise.all([details, loadMoves(), ...BASES.flatMap(b => [loadBody(bodyOf(b)), loadBody(bodyOf(b, true))])]);
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(W * 2, H * 2, false); r.setClearColor(0, 0); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = .82;
+const s = new THREE.Scene(), e = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, W / H, .1, 60);
+e.add(new THREE.Mesh(new THREE.SphereGeometry(20, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 d;void main(){vec3 n=normalize(d);vec3 c=mix(vec3(.75,.6,.5),vec3(.4,.52,.75),smoothstep(-.05,.6,n.y));c=mix(c,vec3(.14,.12,.1),smoothstep(.02,-.3,n.y));c+=vec3(10.,7.4,5.)*pow(max(0.,dot(n,normalize(vec3(-.7,.5,.4)))),30.);c+=vec3(3.,4.,6.)*pow(max(0.,dot(n,normalize(vec3(.8,.3,.3)))),18.);gl_FragColor=vec4(c,1.);}' })));
+s.environment = new THREE.PMREMGenerator(r).fromScene(e, .03).texture; s.environmentIntensity = .7; s.add(new THREE.HemisphereLight(0xeef0ff, 0x3a3040, 1)); const a = new THREE.DirectionalLight(0xffe6c0, 3.6), b = new THREE.DirectionalLight(0x7fa8ff, 1.5); a.position.set(-5, 8, 7); b.position.set(7, 2, 2); s.add(a, b); U.uRim.value.set(.7, .7, .75);
+const c = document.createElement('canvas'); c.width = JN * W; c.height = Math.ceil(FIGS.length / JN) * H; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+FIGS.forEach((k, i) => {
+  const id = k.slice(2), C = CLASSES[id], g = C.tier > 1 ? 2 + CLASSES[C.parent].to.indexOf(id) : 1, h = heroModel(id, { w: g, a: g, h: C.tier > 1 ? g : -1, x: k[0] === 'K' }), A = new Actor(); h.rotation.y = .32; s.add(h);
+  for (let q = 0; q < 24; q++) A.pose(h.userData, 1 / 30, { v: 0, speed: 0, fast: false, scale: h.scale.y, yaw: 0, lean: 0, hold: true, rush: false }); h.updateMatrixWorld(true);
+  const t = h.userData.h || 3; cam.position.set(0, t * .58, t * 3.15); cam.lookAt(0, t * .54, 0); cam.updateMatrixWorld(); r.render(s, cam); x.drawImage(r.domElement, i % JN * W, (i / JN | 0) * H, W, H); s.remove(h); h.traverse(o => o.isMesh && o.geometry.dispose());
+});
+const d = c.toDataURL('image/webp', .84); window.baked = d; jobs.src = d; state.innerHTML = `${FIGS.length} figures. Save <a download="jobs.webp" href="${d}">jobs.webp</a> to img/.`;
+</script>
+</html>

@@ -72,6 +72,7 @@ Then open http://127.0.0.1:8791. An internet connection is needed for Three.js a
 | `js/gfx.js`, `js/models.js`, `js/world.js`, `js/post.js` | Geometry, props, terrain and post-processing |
 | `js/main.js`, `js/icons.js`, `js/audio.js` | Interface, icon lookup and sound |
 | `tools/icons.html`, `tools/art.js` | Open the page to draw `img/icons.webp` and `img/faces.webp` again |
+| `tools/jobs.html` | Open the page to draw `img/jobs.webp`, the full-body figures on the class transfer cards |
 | `tools/body.mjs` | Builds `img/bodies/` (nine race bodies, a goblin body and a light mesh for humanoid monsters) from the MakeHuman base mesh and targets |
 | `tools/moves.mjs` | Transfers the Mesh2Motion clips onto the game skeleton and packs them into `img/moves.bin` |
 | `js/scenery.js` | Trees, houses, ruins, walls and landmarks of every zone, and their shared material |
@@ -79,7 +80,7 @@ Then open http://127.0.0.1:8791. An internet connection is needed for Three.js a
 | `tools/textures.mjs` | Packs the Poly Haven materials into `img/ground/` |
 | `tools/relief.js`, `tools/gear.js`, `tools/skill.js` | The painter, the item drawings and the skill drawings |
 
-Armor, weapons, monsters, props and sound are generated in code; bodies and ground materials come from the CC0 sources below. The 554 item and skill icons and 58 class portraits are drawn by `tools/icons.html` in the manner of the old Lineage 2 icons. They are original drawings, not copies of the game's files.
+Armor, weapons, monsters, props and sound are generated in code; bodies and ground materials come from the CC0 sources below. The 554 item and skill icons and 58 class portraits are drawn by `tools/icons.html` in the manner of the old Lineage 2 icons. The 98 profession figures are the game's own hero models, drawn by `tools/jobs.html`. They are original drawings, not copies of the game's files.
 
 ## Credits
 

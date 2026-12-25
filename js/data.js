@@ -16,7 +16,7 @@ export const AFFIX = {
 };
 export const BOSSES = {
   queenant: { name: 'Queen Ant', title: 'Mother of the Ant Nest', hp: 1, speed: 3.1, dmg: 20, r: 1.8, acts: ['charge', 'fan', 'slam', 'charge', 'ring'], rage: ['charge', 'charge', 'fan', 'ring', 'summon'] },
-  core: { name: 'Core', title: 'The heart of Cruma Tower', hp: 1.1, speed: 2.1, dmg: 27, r: 2, acts: ['slam', 'leap', 'rain', 'summon'], rage: ['leap', 'shock', 'rain', 'leap', 'slam'] },
+  core: { name: 'Core', title: 'Guardian of the inner machine', hp: 1.1, speed: 2.1, dmg: 27, r: 2, acts: ['slam', 'leap', 'rain', 'summon'], rage: ['leap', 'shock', 'rain', 'leap', 'slam'] },
   orfen: { name: 'Orfen', title: 'Mistress of the Sea of Spores', hp: .95, speed: 3.3, dmg: 22, r: 1.8, acts: ['shock', 'webs', 'spiral', 'summon'], rage: ['shock', 'spiral', 'charge', 'shock', 'webs'] },
   antharas: { final: true, name: 'Antharas', title: 'The Land Dragon', hp: 1, speed: 3, dmg: 29, r: 2.4, acts: ['breath', 'rain', 'leap', 'ring', 'spiral'], rage: ['breath', 'shock', 'leap', 'spiral', 'rain', 'summon'] },
   baium: { final: true, name: 'Baium', title: 'The emperor in the Tower of Insolence', hp: .96, speed: 3, dmg: 29, r: 2.1, acts: ['slam', 'shock', 'leap', 'spiral', 'rain'], rage: ['charge', 'shock', 'spiral', 'leap', 'rain', 'summon'] }
