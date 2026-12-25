@@ -107,7 +107,7 @@ export class World {
     if (this.zone === zone.id && this.q === q) return; this.zone = zone.id; this.q = q; this.def = zone; this.cell = null; this.land(zone);
     this.group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); this.group.clear(); this.props = {};
     ['uG0', 'uG1', 'uG2', 'uG3'].forEach((k, i) => U[k].value.set(zone.ground[i])); U.uMode.value = zone.mode; U.uWet.value = zone.mode === 2 ? 1 : zone.mode === 0 ? .55 : 0;
-    const K = [.28, .6, 1][q], S = 60, add = (...a) => { const m = scatter(...a); this.group.add(m); return m; }, M = zone.mode;
+    const K = [.28, .6, 1][q], S = 60, add = (...a) => { const m = scatter(...a); m.renderOrder = 3; this.group.add(m); return m; }, M = zone.mode;
     if (M === 0) { add(tuft(12, .56, .017, ['#b4c060', '#93a848', '#c8c080']), 15000 * K | 0, S, { min: .2, wind: .42 }); add(tuft(12, .9, .016, ['#cdc27a', '#aa9a58']), 2600 * K | 0, S, { min: .56, wind: .6, cluster: .06 }); add(flower(['#d85a86', '#ffc2d4']), 1500 * K | 0, S, { min: .5, wind: .3, tint: 0, cluster: .05 }); add(flower(['#6a6ad8', '#d5d2ff']), 1000 * K | 0, S, { min: .6, wind: .3, tint: 0, cluster: .043 }); }
     if (M === 1) { add(tuft(12, .5, .015, ['#e0b070', '#c98d50']), 5200 * K | 0, S, { min: .52, wind: .5, cluster: .07 }); add(tuft(9, .32, .017, ['#8d9a4c', '#c9a85c']), 3000 * K | 0, S, { min: .55, wind: .4, tint: 0 }); }
     if (M === 2) { add(tuft(11, .46, .018, ['#8aa870', '#5f8a60']), 12000 * K | 0, S, { min: .3, wind: .3, path: .4 }); add(tuft(11, 1.15, .02, ['#7fc49a', '#b9d89a']), 1200 * K | 0, S, { min: .62, wind: .5, cluster: .05 }); add(flower(['#3fb0c4', '#d8fbff']), 900 * K | 0, S, { min: .52, wind: .3, tint: 0, cluster: .05 }); }

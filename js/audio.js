@@ -12,6 +12,8 @@ export function initAudio() {
 function apply() { if (!ac) return; const t = ac.currentTime; master.gain.setTargetAtTime(muted ? 0 : .8, t, .05); music.gain.setTargetAtTime(vols.music * .62, t, .05); sfxBus.gain.setTargetAtTime(vols.sfx, t, .05); }
 export function setMuted(m) { muted = m; apply(); }
 export function setVols(v) { vols = { ...vols, ...v }; apply(); }
+let land = 0, dark = 0, air = 0;
+export function setLand(z, n) { land = z; dark = n; }
 export function setMusic(m, h = 0) { if (m !== mode) { mode = m; beat = Math.ceil(beat / 16) * 16; } heat = h; }
 
 function env(g, t, a, v, d) { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
@@ -34,10 +36,15 @@ const choir = (n, t, d, v) => { for (const q of [-9, 0, 8]) osc('sawtooth', f0(n
 const drum = (t, v, f = 95) => { osc('sine', f, t, .34, v, { to: f * .42, out: music, send: .35, a: .002 }); hiss(t, .07, v * .28, 1400, 300, { out: music }); };
 const tick = (t, v) => hiss(t, .05, v, 7500, 5000, { type: 'highpass', out: music });
 const flute = (n, t, d, v) => { osc('triangle', f0(n), t, d, v, { out: music, a: .07, vib: 14, send: .8 }); osc('sine', f0(n) * 2, t, d, v * .2, { out: music, a: .09, vib: 14 }); };
+const BED = [
+  t => { hiss(t, 5.5, .035, 260 + rnd() * 160, 420, { type: 'bandpass', q: .7, a: 2, send: .2 }); if (dark < .5) for (let k = 0; k < 2; k++) if (rnd() < .75) { const s = t + rnd() * 3.4, f = 2300 + rnd() * 1500, n = 2 + (rnd() * 4 | 0); for (let i = 0; i < n; i++) osc('sine', f * (1 + (i % 2) * .16), s + i * .11, .08, .011, { to: f * (1.24 - (i % 3) * .2), a: .015, send: .7 }); } else for (let k = 0; k < 3; k++) { const s = t + k * 1.15 + rnd() * .3; for (let i = 0; i < 5; i++) osc('sine', 4150 + land * 30, s + i * .062, .035, .007, { a: .008, send: .3 }); } },
+  t => { hiss(t, 6, .06, 190 + rnd() * 220, 520 + rnd() * 380, { type: 'bandpass', q: 4.5, a: 2.4, send: .6 }); if (rnd() < .22) for (let i = 0; i < 3; i++) osc('sawtooth', 620 - i * 24, t + .8 + i * .34, .2, .012, { to: 430, cut: 1500, q: 3, a: .03, send: .9 }); if (dark > .5 && rnd() < .35) osc('sine', 330, t + 1.2, 1.7, .018, { to: 262, a: .5, vib: 10, send: 1 }); },
+  t => { osc('sine', 49, t, 5.6, .055, { a: 1.6 }); osc('sawtooth', 98, t, 5.6, .01, { a: 1.8, cut: 240 }); hiss(t, 5, .025, 420, 300, { type: 'bandpass', q: 1, a: 1.8 }); for (let k = 0; k < 3; k++) if (rnd() < .6) { const s = t + rnd() * 4; osc('sine', 900 + rnd() * 900, s, .09, .02, { to: 1900 + rnd() * 700, a: .004, send: 1 }); } if (rnd() < .3) for (const m of [1, 2.4, 3.9]) osc('sine', 185 * m, t + 1.5, 2.2, .014 / m, { send: 1 }); }
+];
 const CH = { menu: [[38, 57, 62, 65], [34, 58, 62, 65], [41, 57, 60, 65], [36, 55, 60, 64]], fight: [[38, 57, 62, 65], [38, 57, 60, 65], [34, 58, 62, 65], [33, 57, 61, 64]], boss: [[38, 62, 65, 69], [39, 63, 67, 70], [38, 62, 65, 68], [33, 61, 64, 67]], dawn: [[38, 57, 62, 66], [43, 59, 62, 67], [45, 57, 61, 64], [38, 57, 62, 66]] };
 const TUNE = { 0: [74, 3], 3: [72, 1], 4: [69, 4], 10: [67, 2], 12: [69, 4], 18: [70, 2], 20: [69, 2], 22: [65, 2], 24: [67, 6], 32: [77, 3], 35: [76, 1], 36: [72, 4], 42: [74, 2], 44: [69, 5], 50: [65, 2], 52: [67, 2], 54: [64, 2], 56: [62, 8] };
 function schedule() {
-  if (!ac || document.hidden || muted) { if (ac) next = Math.max(next, ac.currentTime + .1); return; } if (next < ac.currentTime) next = ac.currentTime + .05;
+  if (!ac || document.hidden || muted) { if (ac) next = Math.max(next, ac.currentTime + .1); return; } if (next < ac.currentTime) next = ac.currentTime + .05; if (ac.currentTime > air) { air = ac.currentTime + 4.2; BED[land]?.(ac.currentTime + .05); }
   const bpm = { menu: 74, fight: 98 + heat * 14, boss: 132, dawn: 78 }[mode], st = 60 / bpm / 2;
   while (next < ac.currentTime + .22) {
     const b = beat, t = next, s = b % 16, bar = b / 16 | 0, ch = CH[mode][bar % 4], L = st * 16;

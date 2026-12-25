@@ -30,7 +30,7 @@ export function propMat() {
       #endif
       vPw=(modelMatrix*wq).xyz;vPn2=normalize(mat3(modelMatrix)*wn);vDz=-mvPosition.z;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPw,vPn2;varying float vDz;uniform sampler2D uNoise;uniform vec3 uRim,uG0;uniform vec4 uHeroPx,uMoss;uniform float uTime,uWetP;' + PICK).replace('#include <map_fragment>', `
-      if(vPw.y>1.1&&vDz<uHeroPx.w-1.2){float q=length((gl_FragCoord.xy-uHeroPx.xy)*vec2(1.,.8))/uHeroPx.z;float a=smoothstep(.55,1.15,q)*.88+.12;if(fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>a)discard;}
+      if(vPw.y>1.1&&vDz<uHeroPx.w-1.2){float q=length((gl_FragCoord.xy-uHeroPx.xy)*vec2(1.,.8))/(uHeroPx.z*(1.+.85*smoothstep(2.2,3.6,vPw.y)));float a=smoothstep(.55,1.15,q)*.88+.12;if(fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>a)discard;}
       float lay=floor(vL.x+.5);bool leaf=lay==1.||lay==2.||lay==11.;vec4 pa=texture(uPa,vec3(vPu,lay));if(leaf&&pa.a<.42)discard;vec4 pn=texture(uPn,vec3(vPu,lay));
       float n1=texture2D(uNoise,vPw.xz*.23+vPw.y*.17).r,n2=texture2D(uNoise,vPw.zx*.9+vPw.yy*.7).g;
       diffuseColor.rgb=pa.rgb*1.7*(leaf?1.:(.62+.5*pn.b)*(.78+.44*n1));`).replace('#include <color_fragment>', `#include <color_fragment>

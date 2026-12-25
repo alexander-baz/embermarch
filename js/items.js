@@ -13,7 +13,7 @@ export const STATS = {
 };
 export const SETS = { heavy: [['hp', 1.5], ['guard', 2]], light: [['aspd', 1.5], ['crit', 1.2]], robe: [['cd', 1.4], ['dmg', 1.4]], tunic: [['pet', 1.5], ['regen', 1.6]] };
 const BASE = { weapon: [['dmg', 2]], armor: [['hp', 1.4], ['guard', .8]], helm: [['hp', .4]], gloves: [['guard', .4]], boots: [['speed', .6]], neck: [['area', 1]], ear: [['hp', .9]], ring: [['dmg', .8]] };
-const POOL = { weapon: ['crit', 'critd', 'aspd', 'cd', 'area', 'skill', 'skill'], armor: ['guard', 'regen', 'barrier', 'hp'], helm: ['cd', 'barrier', 'xp', 'critd', 'regen'], gloves: ['aspd', 'crit', 'critd', 'dmg', 'skill'], boots: ['speed', 'pick', 'hp', 'guard', 'luck'], neck: ['zeal', 'luck', 'xp', 'cd', 'skill', 'barrier'], ear: ['regen', 'guard', 'pick', 'silver', 'luck', 'barrier'], ring: ['crit', 'critd', 'cd', 'speed', 'skill', 'dmg'] };
+const POOL = { weapon: ['crit', 'critd', 'aspd', 'cd', 'area', 'skill', 'skill'], armor: ['regen', 'barrier', 'speed', 'zeal', 'xp'], helm: ['cd', 'barrier', 'xp', 'critd', 'regen'], gloves: ['aspd', 'crit', 'critd', 'dmg', 'skill'], boots: ['speed', 'pick', 'hp', 'guard', 'luck'], neck: ['zeal', 'luck', 'xp', 'cd', 'skill', 'barrier'], ear: ['regen', 'guard', 'pick', 'silver', 'luck', 'barrier'], ring: ['crit', 'critd', 'cd', 'speed', 'skill', 'dmg'] };
 const NAMES = {
   weapon: {
     sns: ['Sword of Revolution', 'Samurai Longsword', 'Sword of Damascus', 'Tallum Blade', 'Forgotten Blade'], two: ['Claymore', 'Berserker Blade', 'Great Sword', 'Dragon Slayer', 'Heaven\'s Divider'],
@@ -61,8 +61,8 @@ const kindOf = (own, slot) => slot === 'weapon' ? own.weapon : SUIT.includes(slo
 export function rollItem(own, t, q, o = {}) {
   const slot = o.slot || pick(['weapon', 'helm', 'armor', 'gloves', 'boots', 'neck', 'ear', 'ring', 'ear', 'ring']), g = o.grade ?? Math.min(4, (t / 125 | 0) + (rnd() < .2 ? 1 : 0)), mul = GRADES[g].mul * (1 + .13 * q), it = { uid: uid++, slot, k: kindOf(own, slot), q, g, base: [], rolls: [], legend: null, perk: null };
   for (const [k, m] of BASE[slot]) it.base.push({ k, v: round(k, STATS[k].base * m * mul) });
-  const pool = [...POOL[slot]], mine = (o.skills || []).filter(k => SK[k].dmg && SK[k].kind !== 'heal');
-  for (let i = 0; i < Math.min(3, q + 1); i++) { let k = pool.splice(rnd() * pool.length | 0, 1)[0], s = null; if (k === 'skill') { s = pick(mine.filter(m => !it.rolls.some(x => x.s === m))); if (!s) k = 'dmg'; } it.rolls.push({ k, v: round(k, STATS[k].base * mul * (.8 + rnd() * .4) * (slot === 'helm' || slot === 'gloves' || slot === 'boots' ? .65 : 1)), ...(s && { s }) }); }
+  const pool = POOL[slot].filter(k => !it.base.some(b => b.k === k)), mine = (o.skills || []).filter(k => SK[k].dmg && SK[k].kind !== 'heal');
+  for (let i = 0; i < Math.min(3, q + 1); i++) { let k = pool.splice(rnd() * pool.length | 0, 1)[0], s = null; if (k === 'skill') { s = pick(mine.filter(m => !it.rolls.some(x => x.s === m))); if (!s) k = it.base.some(b => b.k === 'dmg') || it.rolls.some(b => b.k === 'dmg') ? pool.splice(pool.findIndex(p => p !== 'skill' && p !== 'dmg'), 1)[0] : 'dmg'; const j = pool.indexOf(k); if (!s && j >= 0) pool.splice(j, 1); } it.rolls.push({ k, v: round(k, STATS[k].base * mul * (.8 + rnd() * .4) * (slot === 'helm' || slot === 'gloves' || slot === 'boots' ? .65 : 1)), ...(s && { s }) }); }
   if (q === 3) it.legend = pick(fits(slot, it.k)); if (q === 2) { const l = Object.keys(PERKS).filter(p => PERKS[p].on.includes(slot)), n = l.filter(p => !o.have?.has(p)); it.perk = pick(n.length ? n : l); } it.power = pow(it); it.price = 4 + Math.round(it.power * .3) + q * 4; return title(it);
 }
 export function refit(it, own) { const k = kindOf(own, it.slot); if (!k || k === it.k) return it; if (it.legend) { const a = fits(it.slot, it.k), b = fits(it.slot, k); it.legend = b[Math.max(0, a.indexOf(it.legend)) % b.length]; } it.k = k; return title(it); }

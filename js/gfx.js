@@ -111,15 +111,15 @@ export function charMat(inst, { rig, rough = .74, fade = false, emis = 1, ts = 1
       float fr=1.-clamp(abs(dot(nonPerturbedNormal,normalize(vViewPosition))),0.,1.);
       totalEmissiveRadiance+=vColor.rgb*vMat.x*uEmis+uRim*pow(fr,3.2)*((diffuseColor.rgb*1.4+.05)*.7+vFx.w*1.5)*(1.-vMat.x*.2);
       totalEmissiveRadiance+=vec3(1.5,1.25,1.)*vFx.x;
-      totalEmissiveRadiance+=vec3(2.4,.62,.08)*vFx.z*smoothstep(.35,.9,texture2D(uNoise,vObj.xy*.5+vec2(0.,-uTime*.7)).r)*1.4;
-      if(vDis>0.)totalEmissiveRadiance+=vec3(5.,1.5,.25)*(1.-smoothstep(0.,.1,dn-vDis*1.05));`);
+      totalEmissiveRadiance+=vec3(2.2,.55,.08)*vFx.z*(.05+.8*smoothstep(.6,.92,texture2D(uNoise,vObj.xy*.5+vec2(0.,-uTime*.7)).r)*(.35+.65*fr));
+      if(vDis>0.)totalEmissiveRadiance+=vec3(1.5,.55,.14)*(1.-smoothstep(0.,.07,dn-vDis*1.05));`);
   };
   m.customProgramCacheKey = () => 'char' + inst + fade + !!rig;
   return m;
 }
 export function xray(c = 0x2f86d8) {
-  const m = new THREE.MeshBasicMaterial({ color: c, transparent: true, depthWrite: false, depthFunc: THREE.GreaterDepth, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, fog: false });
-  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 xq=projectionMatrix*vec4(mvPosition.xy,mvPosition.z+.95,1.);gl_Position.z=xq.z/xq.w*gl_Position.w;'); }; m.customProgramCacheKey = () => 'xray'; return m;
+  const m = new THREE.MeshBasicMaterial({ color: c, depthWrite: false, depthFunc: THREE.GreaterDepth, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, fog: false });
+  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 xq=projectionMatrix*vec4(mvPosition.xy,mvPosition.z+.5,1.);gl_Position.z=xq.z/xq.w*gl_Position.w;'); }; m.customProgramCacheKey = () => 'xray'; return m;
 }
 export function charDepth(rig) {
   const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
