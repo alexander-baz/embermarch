@@ -51,21 +51,22 @@ export const FORGE = {
 export const DEEDS = {
   boss: { name: 'Raid boss slayer', text: 'Bring down any raid boss', gain: 60 }, dawn: { name: 'Dragon slayer', text: 'Beat a final boss', gain: 200 }, job1: { name: 'First class transfer', text: 'Reach level 20 and take a profession', gain: 60 }, job2: { name: 'Second class transfer', text: 'Reach level 40 and take the second profession', gain: 150 }, jobs9: { name: 'Path of many', text: 'Take nine different second professions', gain: 400 }, legend: { name: 'Epic drop', text: 'Wear a legendary item', gain: 120 },
   party: { name: 'Looking for party', text: 'Take a companion into your party', gain: 60 },
+  field: { name: 'Field raid', text: 'Bring down a field raid boss with its guard', gain: 60 },
   hunt8: { name: 'Quest journal', text: 'Finish 8 hunting quests in one run', gain: 80 },
   kills2k: { name: 'Grinder', text: 'Fell 2,000 foes in one run', gain: 100 }, streak: { name: 'Full buff', text: 'Fell 300 foes without being hurt', gain: 100 }, suit: { name: 'Full set', text: 'Wear a helmet, armor, gloves and boots of one grade', gain: 100 }, dressed: { name: 'Fully dressed', text: 'Fill all ten gear slots', gain: 60 }, trial: { name: 'Trial of the Challenger', text: 'Finish a trial circle', gain: 50 }, alldawn: { name: 'Hero of Aden', text: 'Win in every land', gain: 400 }
 };
 export const TOWNS = {
   moor: {
     props: [['house', 9.8, -12.6, -.38], ['house', -18.5, -2, 1.35], ['house', 19, -3.5, -1.3], ['shrine', .4, -21, 0], ['well', 6.4, 2.6, .4], ['cart', 12.2, -5.6, 1.9], ['lantern', -4.9, -7.4, .4], ['lantern', 5.2, -7.8, 2.6], ['lantern', -9.6, 3.4, 0], ['lantern', 10.4, 4.6, 3], ['fence', -12.6, 6.6, .5], ['fence', 13.8, 7.2, -.5], ['bloom', -6.6, -5, 1], ['bloom', 14.6, -8.4, 2]],
-    guide: [-3.4, -3.8], folk: [{ name: 'Roxxy', title: 'Gatekeeper', cls: 'elder', g: 1, x: 3.6, z: -5.2, a: -.35, bare: 1 }, { name: 'Leon', title: 'Guard', cls: 'warlord', g: 1, x: -7.4, z: 1.2, a: -.9, guard: 1 }, { name: 'Arnold', title: 'Guard', cls: 'warlord', g: 1, x: 8.2, z: -1.4, a: .8, guard: 1 }]
+    guide: [-3.4, -3.8], folk: [{ name: 'Dorin', shop: 'Soulshot: No Grade', cls: 'warsmith', g: 1, x: -4.6, z: 3.9, a: 2.3, sit: 1 }, { name: 'Brunhild', shop: 'Iron Ore, Coal, Thread', cls: 'bounty_hunter', g: 0, x: 2.9, z: 4.3, a: -2.6, sit: 2 }, { name: 'Celvin', shop: 'WTB Animal Bone', buy: 1, cls: 'hawkeye', g: 1, x: -10, z: -2.2, a: 1.4, sit: 2 }, { name: 'Roxxy', title: 'Gatekeeper', cls: 'elder', g: 1, x: 3.6, z: -5.2, a: -.35, bare: 1 }, { name: 'Leon', title: 'Guard', cls: 'warlord', g: 1, x: -7.4, z: 1.2, a: -.9, guard: 1 }, { name: 'Arnold', title: 'Guard', cls: 'warlord', g: 1, x: 8.2, z: -1.4, a: .8, guard: 1 }]
   },
   quarry: {
     props: [['brazier', -4.6, -6, 0], ['brazier', 5.4, -6.4, 0], ['brazier', -8.8, 3.6, 0], ['brazier', 9, 4, 0], ['swall', 11.6, -9.6, -.7], ['swall', 14.6, -1.6, 1.4], ['pillar2', 3.2, -12, 0], ['pillar', 8.4, -12.4, 0]],
-    guide: [-3.4, -3.8], folk: [{ name: 'Praga', title: 'Guard', cls: 'warlord', g: 1, x: -7.2, z: 1.4, a: -.9, guard: 1 }, { name: 'Curtis', title: 'Guard', cls: 'warlord', g: 1, x: 7.8, z: -2, a: .8, guard: 1 }]
+    guide: [-3.4, -3.8], folk: [{ name: 'Hordin', shop: 'Greater Healing Potion', cls: 'warsmith', g: 1, x: -4.4, z: 3.9, a: 2.4, sit: 1 }, { name: 'Raskel', shop: 'WTB Stem, Varnish', buy: 1, cls: 'treasure_hunter', g: 1, x: 4.2, z: 4.1, a: -2.5, sit: 2 }, { name: 'Praga', title: 'Guard', cls: 'warlord', g: 1, x: -7.2, z: 1.4, a: -.9, guard: 1 }, { name: 'Curtis', title: 'Guard', cls: 'warlord', g: 1, x: 7.8, z: -2, a: .8, guard: 1 }]
   },
   citadel: {
     props: [['portal', 9.6, -12, -.4], ['brazier', -4.4, -6.2, 0], ['brazier', 4.6, -6.6, 0], ['brazier', -9, 3.8, 0], ['brazier', 9.4, 3.6, 0], ['gwall', 15.4, -2.6, 1.4], ['gcol2', 1.4, -13, 0]],
-    guide: [-3.4, -3.8], folk: [{ name: 'Mozella', title: 'Gatekeeper', cls: 'elder', g: 3, x: 5.4, z: -5.6, a: -.4, bare: 1 }, { name: 'Lorain', title: 'Researcher', cls: 'warsmith', g: 0, x: -6.8, z: .8, a: .9 }]
+    guide: [-3.4, -3.8], folk: [{ name: 'Baldur', shop: 'Soulshot: C Grade', cls: 'bounty_hunter', g: 2, x: -4.4, z: 3.9, a: 2.4, sit: 2 }, { name: 'Ossian', shop: 'WTB Mithril Ore', buy: 1, cls: 'gladiator', g: 2, x: 4.4, z: 4.1, a: -2.5, sit: 1 }, { name: 'Mozella', title: 'Gatekeeper', cls: 'elder', g: 3, x: 5.4, z: -5.6, a: -.4, bare: 1 }, { name: 'Lorain', title: 'Researcher', cls: 'warsmith', g: 0, x: -6.8, z: .8, a: .9 }]
   }
 };
 export const PARTY_AT = [10, 30], ROLES = { heal: 'Healer', tank: 'Tank', buff: 'Buffer', deal: 'Damage dealer' };
@@ -90,3 +91,14 @@ export const MATES = {
   bounty_hunter: { role: 'deal', wide: 1, mods: { silver: 15 }, does: 'Fights beside you and spoils foes for extra adena.' }
 };
 export const NICKS = [['Aldren', 'Sylvain', 'Toral', 'Varek', 'Doriath', 'Gromkar', 'Orsted', 'Rurik', 'Calder', 'Theron'], ['Mirelle', 'Nerissa', 'Kessa', 'Ilmara', 'Ysolde', 'Nymeth', 'Selka', 'Thessaly', 'Liriel', 'Amarys']];
+export const CHAT = {
+  shout: ['LFP Cruma Tower, 40+', 'Need healer and tank, Ruins of Despair', 'LF2M, bard and buffer', 'Raid tonight, whisper for an invite', 'Full party, thanks', 'Where is the Newbie Guide?', 'Train to the entrance, sorry!', 'Any clan recruiting?', 'Can a Prophet buff me, please?'],
+  trade: ['WTS Composition Bow', 'WTB Soulshot: No Grade, any amount', 'WTS Brigandine set', 'WTS Elven Long Sword, cheap', 'WTB Recipe: Mithril Tunic', 'WTS Scroll of Escape x20', 'WTB Animal Skin, all of it', 'WTS Homunkulus\u2019s Sword'],
+  party: { heal: ['Heal is on you', 'Low on MP, careful', 'Stay in my range'], tank: ['Aggro is on me', 'Pulling', 'Behind me'], buff: ['Buffs are up', 'Rebuff in a minute', 'Haste is on'], deal: ['Assist me', 'Nice pull', 'Big one on the left'] },
+  boss: ['Here it comes!', 'Spread out!', 'Watch the red circles!'], win: ['GG', 'Well done, party', 'What did it drop?'], hurt: ['Drink a potion!', 'Pull back!', 'Your HP!']
+};
+export const RAIDS = {
+  moor: [{ type: 'drummer', as: 'bristle', name: 'Madness Beast', scale: 2.3, cry: 'The Madness Beast is hunting nearby' }, { type: 'knight', as: 'footman', name: 'Patriarch Kuroboros', scale: 2.3, cry: 'Patriarch Kuroboros leads his guard' }],
+  quarry: [{ type: 'husk', as: 'husk', name: 'Zombie Lord Farakelsus', scale: 2.3, cry: 'Zombie Lord Farakelsus walks again' }, { type: 'drummer', as: 'footman', name: 'Soul Scavenger', scale: 2.3, cry: 'The Soul Scavenger is collecting souls' }],
+  citadel: [{ type: 'bat', as: 'bat', name: 'Tiger Hornet', scale: 3, cry: 'The Tiger Hornet leaves its nest' }, { type: 'footman', as: 'footman', name: 'Stakato Queen Zyrnna', scale: 2.7, cry: 'Stakato Queen Zyrnna is near' }]
+};

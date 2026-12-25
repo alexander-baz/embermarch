@@ -1,4 +1,4 @@
-import { TOWNS, MATES, NICKS, PARTY_AT, HUNTS, BUFFS, BLESS, FOES, BOSSES, AFFIX, RARITY, FINAL_AT } from './data.js';
+import { TOWNS, RAIDS, MATES, NICKS, PARTY_AT, HUNTS, BUFFS, BLESS, FOES, BOSSES, AFFIX, RARITY, FINAL_AT } from './data.js';
 import { SK, PS, ALWAYS, stOf, rootOf, COL } from './skills.js';
 import { CLASSES, WEAPONS, RAID, JOB_LV, ACT_SLOTS, PAS_SLOTS, known, lineOf } from './classes.js';
 import { rollItem, refit, suitOf, suitStats, FITS, SLOTS, KIND, BAG } from './items.js';
@@ -18,7 +18,7 @@ export class Sim {
     this.foes = []; this.shots = []; this.eshots = []; this.items = []; this.patches = []; this.teles = []; this.delayed = []; this.risen = []; this.graves = []; this.orbits = []; this.gear = {}; this.bag = []; this.whirl = null; this.cries = {}; this.cryP = 0; this.promo = null; this.shopAt = 40; this.shopN = 0; this.bar = 0; this.barT = 0; this.second = false; this.martyrCd = 0; this.lootAt = 22; this.lootN = 0; this.harvest = 0; this.shocks = []; this.pois = []; this.boons = [];
     this.grid = new Map(); this.boss = null; this.bossN = 0; this.finalDone = false; this.over = false; this.won = false;
     this.spawnAcc = 0; this.dashT = 0; this.dashCd = 0; this.dashMax = 1; this.dashX = 0; this.dashZ = 0; this.inv = 0; this.hurtCd = 0; this.eliteAt = 50; this.eliteN = 0; this.spin = 0;
-    this.rerolls = 2 + (meta.reroll || 0); this.revive = meta.wind || 0; this.pending = 0; this.dealt = {}; this.solids = []; this.hitFlash = 0; this.ult = 0; this.ulting = null; this.streak = 0; this.bestStreak = 0; this.lungeT = 0; this.answerCd = 0; this.wardCd = 0; this.tempestCd = 2; this.feastN = 0; this.nearN = 0; this.poiAt = 18; this.poiN = 0; this.guideN = 0; this.party = []; this.asked = 0; this.guards = TOWNS[zone.id].folk.filter(f => f.guard).map(f => ({ ...f, cd: 1, atk: 0 })); this.urnAt = 6; this.eventN = 0; this.casts = 0; this.webT = 0;
+    this.rerolls = 2 + (meta.reroll || 0); this.revive = meta.wind || 0; this.pending = 0; this.dealt = {}; this.solids = []; this.hitFlash = 0; this.ult = 0; this.ulting = null; this.streak = 0; this.bestStreak = 0; this.lungeT = 0; this.answerCd = 0; this.wardCd = 0; this.tempestCd = 2; this.feastN = 0; this.nearN = 0; this.poiAt = 18; this.poiN = 0; this.guideN = 0; this.party = []; this.asked = 0; this.raidN = 0; this.guards = TOWNS[zone.id].folk.filter(f => f.guard).map(f => ({ ...f, cd: 1, atk: 0 })); this.urnAt = 6; this.eventN = 0; this.casts = 0; this.webT = 0;
     for (const slot of ['weapon', 'armor']) this.equip(rollItem(hero, 0, meta.kit ? 1 : 0, { slot, grade: 0, skills: this.skills.map(q => q.id) })); this.recalc(); this.hp = this.maxhp; this.bar = this.barMax;
   }
   toNext(l) { return l >= 75 ? 1e9 : Math.floor(2 + l + l ** 2 * .17 + l ** 3 * .003); }
@@ -62,7 +62,7 @@ export class Sim {
     this.foes.push(e); return e;
   }
   spawnBoss(id) {
-    const d = BOSSES[id], a = rnd() * TAU, hp = [7600, 50000, 165000, 370000][d.final ? 3 : Math.max(0, this.bossN - 1)] * d.hp * this.hard;
+    const d = BOSSES[id], a = rnd() * TAU, hp = [8200, 56000, 182000, 420000][d.final ? 3 : Math.max(0, this.bossN - 1)] * d.hp * this.hard;
     const e = { type: id, boss: d, id, x: this.x + Math.sin(a) * 13, z: this.z + Math.cos(a) * 10 - 2, hp, max: hp, r: d.r, scale: 1, speed: d.speed, dmg: d.dmg * (.6 + .4 * this.hard) * [.7, .85, 1, 1][d.final ? 3 : Math.max(0, this.bossN - 1)], xp: 0, flash: 0, slow: 0, slowAmt: 0, stun: 0, burn: 0, burnD: 0, bleed: 0, bleedD: 0, poison: 0, poisonD: 0, hex: 0, hexA: 0, weak: 0, weakA: 0, taunt: 0, fear: 0, spoil: 0, hitAt: 0, ph: 0, walk: 0, kx: 0, kz: 0, ang: 0, wardAt: 0, dead: false, n: 0, actT: 1.3, wind: 0, rush: 0, rx: 0, rz: 0, spiral: 0, sa: 0, air: 0, breath: 0, rage: false, atk: 0, y: 0, life: 0 };
     e.ang = Math.atan2(this.x - e.x, this.z - e.z); this.foes.push(e); this.boss = e; this.near(e.x, e.z, 7, (f, dx, dz) => { const l = Math.hypot(dx, dz) || 1; f.kx += dx / l * 20; f.kz += dz / l * 20; });
     this.fx.sfx('boss'); this.on.log(d.name + ' has appeared.', 'boss'); this.on.boss(e);
@@ -110,7 +110,7 @@ export class Sim {
     if (e.owner && !e.owner.done && --e.owner.left <= 0) { e.owner.done = true; this.drop('chest', e.owner.x, e.owner.z + 1.6, 2); this.on.log('The altar falls silent.', 'good'); }
     this.drop('xp', e.x, e.z, e.xp * (e.elite ? 12 : 1));
     if (e.elite) {
-      this.eliteN++; this.drop('chest', e.x + .8, e.z, this.eliteN % 3 ? 1 : 1.5); this.drop('silver', e.x - .8, e.z, 12);
+      this.eliteN++; this.drop('chest', e.x + .8, e.z, e.raid ? 2 : this.eliteN % 3 ? 1 : 1.5); this.drop('silver', e.x - .8, e.z, e.raid ? 40 : 12); if (e.raid) { this.on.log(`${e.raid} is dead.`, 'good'); this.fx.sfx('good'); this.on.deed('field'); }
       if (e.affix === 'volatile') { this.tele(e.x, e.z, 4, .9, e.dmg * 1.2); } if (e.affix === 'frost') for (let i = 0; i < 14; i++) this.eshot(e.x, e.z, i * TAU / 14, 6, e.dmg * .5); if (e.affix === 'split') for (let i = 0; i < 6; i++) this.spawn(e.type, e.x + Math.sin(i) * 1.6, e.z + Math.cos(i) * 1.6);
     }
     if (e.type === 'pyre' && e.fuse <= 0 && rnd() < .5) this.blast(e.x, e.z, 2.3, 24, 'burst', 0xff7a33);
@@ -234,6 +234,7 @@ export class Sim {
   director(dt) {
     if (this.finalDone) return; const t = this.t, z = this.zone; if (!this.quest && t > this.questAt && !(this.boss?.boss.final)) this.accept();
     if (this.bossN < 3 && t > 120 * (this.bossN + 1) && !this.boss) this.spawnBoss(z.bosses[this.bossN++]); else if (this.bossN === 3 && t > FINAL_AT && !this.boss) { this.bossN++; this.spawnBoss(pick(z.finals)); }
+    if (this.raidN < 2 && t > [82, 300][this.raidN] && !this.boss) this.raid(RAIDS[z.id][this.raidN++]);
     if (t > this.eliteAt) { this.eliteAt += (t > 300 ? 36 : 52) / (1 + this.vigil * .15); const e = this.spawn(this.pickType(), undefined, undefined, true); this.on.log(`${AFFIX[e.affix].name} ${z.cast[e.type][0]} approaches.`, 'boss'); }
     const EV = [[72, 'swarm'], [165, 'ring'], [215, 'swarm'], [285, 'march'], [345, 'ring'], [420, 'swarm'], [465, 'march']]; if (this.eventN < EV.length && t > EV[this.eventN][0]) this.surge(EV[this.eventN++][1]);
     const wave = 1 + .35 * Math.sin(t / 9), want = Math.min(MAX_FOES - 40, (14 + t * .5) * wave * (1 + this.vigil * .06)) * (this.boss ? .55 : 1); this.spawnAcc += dt * Math.min(5 + t * .042, Math.max(2, (want - this.foes.length) * .55));
@@ -323,12 +324,22 @@ export class Sim {
       else if (e.stun > 0 || e.air > 0) e.pre = 0; else if (e.pre) { if (e.hitAt <= 0) { e.pre = 0; e.hitAt = .8; e.atk = 1; if (d < e.r + 1.2) this.damage(e.dmg, e); } } else if (d < e.r + .95 && e.hitAt < .26) { e.pre = 1; e.hitAt = .26; }
     }
   }
+  raid(R) {
+    const a = this.moving ? Math.atan2(this.mx, this.mz) : rnd() * TAU, x = this.x + Math.sin(a) * 19, z = this.z + Math.cos(a) * 19, e = this.spawn(R.type, x, z, true, { scale: R.scale, r: FOES[R.type].r * 2.1, raid: R.name, shoot: 0 });
+    e.hp = e.max = FOES.knight.hp * e.max / FOES[R.type].hp * 2.1; e.speed = 3.3; e.dmg = this.foes.length ? 13 * (1 + this.t / 170) * (.6 + .4 * this.hard) : 13; e.affix = null; e.act = 2.5; for (let i = 0; i < 9; i++) { const m = this.spawn(R.as, x + Math.sin(i * .7) * 3.4, z + Math.cos(i * .7) * 3.4); m.life = .1; }
+    this.on.banner(R.cry); this.on.log(`${R.name} has appeared.`, 'boss'); this.fx.sfx('drum');
+  }
+  raidAct(e, dt, dx, dz, d, vx, vz) {
+    if (e.wind > 0) { e.wind -= dt; e.atk = .9; if (e.wind <= 0 && e.lunge) { e.lunge = 0; e.rush = .42; this.fx.sfx('swing'); } return [0, 0]; } if (e.rush > 0) { e.rush -= dt; return [e.rx * 16, e.rz * 16]; }
+    if (e.act <= 0 && d < 9) { e.n = (e.n || 0) + 1; e.act = 3.4; e.wind = .95; e.rx = dx / d; e.rz = dz / d; e.ang = Math.atan2(dx, dz); if (e.n % 3 === 0) { for (let i = 0; i < 10; i++) this.eshot(e.x, e.z, i * TAU / 10 + e.n, 6, e.dmg * .6); e.wind = .4; } else if (d > 4) { e.lunge = 1; this.teles.push({ k: 'line', x: e.x, z: e.z, a: e.ang, r: 7.5, w: 1.3, t: .95, max: .95, dmg: e.dmg }); } else this.tele(e.x, e.z, 4.6, .95, e.dmg * 1.15); }
+    return d < e.r + .4 ? [0, 0] : [vx, vz];
+  }
   brain(e, dt, dx, dz, d, vx, vz) {
-    const T = e.type; e.act -= dt;
+    const T = e.type; e.act -= dt; if (e.raid) return this.raidAct(e, dt, dx, dz, d, vx, vz);
     if (e.shoot) { if (d < 9) { vx *= d < 6 ? -.5 : 0; vz *= d < 6 ? -.5 : 0; } e.shoot -= dt; if (e.shoot <= 0 && d < 14) { e.shoot = FOES[T].shoot; e.atk = 1; this.eshot(e.x, e.z, Math.atan2(dx, dz), 7.5, e.dmg * (e.weak > 0 ? 1 - e.weakA : 1), 1); if (e.elite) for (const q of [-.3, .3]) this.eshot(e.x, e.z, Math.atan2(dx, dz) + q, 7.5, e.dmg); } }
     if (T === 'bat') { const w = Math.sin(this.t * 3 + e.ph) * 2.2; vx += dz / d * w; vz -= dx / d * w; }
     if (T === 'pyre') { if (e.fuse > 0) { e.fuse -= dt; if (e.fuse <= 0) { this.fx.blast(e.x, e.z, 2.6, 0xff6a22, .3); if (d < 2.9) this.damage(e.dmg); this.near(e.x, e.z, 2.8, o => { if (o !== e) this.hurt(o, 45, 'burst'); }); this.kill(e); } return [0, 0]; } if (d < 2.3) { e.fuse = .75; this.fx.sfx('fuse'); this.teles.push({ x: e.x, z: e.z, r: 2.7, t: .75, max: .75, dmg: 0, silent: 1 }); } }
-    if (T === 'drummer') { if (d < 10) { vx *= -.2; vz *= -.2; } if (e.act <= 0) { e.act = 3.6; e.atk = 1; this.fx.ring(e.x, e.z, 7, 0xff5a3a, .7, 0); this.fx.sfx('drum'); this.near(e.x, e.z, 7, o => { o.hyped = 3; }); } }
+    if (T === 'drummer') { if (d < 10) { vx *= -.2; vz *= -.2; } if (e.act <= 0) { e.act = 3.6; e.atk = 1; this.fx.ring(e.x, e.z, 2.6, 0x7a58c8, .6, 0); this.fx.sfx('drum'); this.near(e.x, e.z, 7, o => { o.hyped = 3; }); } }
     if (T === 'knight') { if (e.wind > 0) { e.wind -= dt; e.atk = .9; if (e.wind <= 0) { e.rush = .34; this.fx.sfx('swing'); } return [0, 0]; } if (e.rush > 0) { e.rush -= dt; return [e.rx * 17, e.rz * 17]; } if (e.act <= 0 && d < 7.5 && d > 2 && this.windups < 3) { this.windups++; e.act = 4 + rnd() * 2; e.wind = .78; e.rx = dx / d; e.rz = dz / d; e.ang = Math.atan2(dx, dz); this.teles.push({ k: 'line', x: e.x, z: e.z, a: e.ang, r: 6.4, w: .8, t: .78, max: .78, dmg: 0, silent: 1 }); } }
     if (T === 'bristle' && e.rush > 0) { e.rush -= dt; return [vx * 2.3, vz * 2.3]; } if (T === 'bristle' && e.act <= 0 && d < 9) { e.act = 5; e.rush = .5; }
     return [vx, vz];

@@ -15,10 +15,11 @@ An unofficial Lineage 2 fan game: a 3D survivors-like roguelike in the browser. 
 - **Looted gear in grades D, C, B, A and S.** Weapon, helmet, armor, gloves, boots, necklace, two earrings and two rings, in four rarities. Epic items carry one of 18 effects, Legendary items one of 22 powers. The weapon and all four armor pieces you put on change how the hero looks.
 - **Full sets.** A helmet, armor, gloves and boots of one grade give a set bonus that depends on the armor type.
 - **Three hunting grounds**: Talking Island, Ruins of Despair and Cruma Tower, each with nine monsters of its own.
+- **Field raids** named after Chronicle 1 raid bosses, such as Madness Beast, Patriarch Kuroboros and Stakato Queen Zyrnna, come with a guard and drop a treasure chest.
 - **Raid bosses**: Queen Ant, Core and Orfen on the way, then Antharas or Baium at the end.
 - **The Merchant of Mammon** comes with new goods every two minutes, from D grade early on to S grade late, sells soulshot packs, and packs up when everything is sold.
 - **Hunting quests** named after the Chronicle 1 repeatable ones: bring wolf pelts, skulls or venom sacs for adena, shots and gear.
-- **A town to start from.** Every hunt begins among townsfolk: a gatekeeper or a researcher, and guards who cut down monsters that come too close.
+- **A town to start from.** Every hunt begins among townsfolk: a gatekeeper or a researcher, seated players with private stores, and guards who cut down monsters that come too close. Shout, trade and party chat run in the log.
 - **A party.** At levels 10 and 30 adventurers offer to hunt with you: healers, tanks, buffers and damage dealers of 18 professions. They fight on their own, fall and get resurrected, and have their own party window.
 - **Newbie Guide and Prophet** bless you with Might, Shield, Wind Walk, Haste, Focus and Death Whisper. Active blessings sit next to the status window.
 - **Champions, trials and altars** that pay out treasure chests during a run, and dyes from the Symbol Maker between runs, kept in the browser's local storage.

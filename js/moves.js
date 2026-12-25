@@ -64,7 +64,12 @@ export class Actor {
     if (this.x > 0) { this.x = Math.max(0, this.x - dt / .09); if (this.x > 0) mix(b, this.old, ez(this.x), b); }
     if (kit.bow) { const on = A && A.c.k === 'draw' && A.t < A.lead; if (this.load && !on) this.twang = 1; this.load = on ? 1 : 0; this.pull = on ? ez(cl(A.t / .12)) : Math.max(0, this.pull - dt * 4); this.twang = Math.max(0, this.twang - dt * 5); }
     if (a.hem) { const h = this.hx, st = Math.min(dt, .04), tx = v * (s.rush ? .5 : .17) + Math.sin(this.ph * 12.566) * .05 * v + Math.sin(this.time * 1.2) * .012, tz = (s.lean || 0) * -.7 * v + Math.sin(this.time * .9) * .012; h[2] += ((tx - h[0]) * 120 - h[2] * 11) * st; h[3] += ((tz - h[1]) * 90 - h[3] * 9) * st; h[0] += h[2] * st; h[1] += h[3] * st; a.hem.rotation.set(h[0], 0, h[1]); }
-    this.o.set(b); this.finish(a, b, kit, up, uw, kit.two && (!s.pose || kit.two[1] > 0) ? 1 : 0);
+    if (s.sit) {
+      const l = B.len('lt') + B.len('ls'), U = B.h / 1.84, k = s.sit; for (let j = 36; j < 60; j++) b[j] = j % 4 === 3 ? 1 : 0; b[60] = 0; b[62] = 0; b[61] = (.17 * U - B.off.hips.y) / l; turn(b, 0, -.1, 0, 0); turn(b, 1, .2, 0, 0); turn(b, 2, .06, 0, 0);
+      if (k > 1) { turn(b, 9, -1.32, .82, 0); turn(b, 10, 2.25, 0, .5); turn(b, 12, -2.2, -.12, 0); turn(b, 13, 2.2, 0, 0); turn(b, 14, -.1, 0, 0); } else { turn(b, 9, -1.36, .86, 0); turn(b, 10, 2.28, 0, .62); turn(b, 12, -1.4, -.86, 0); turn(b, 13, 2.36, 0, -.62); }
+      for (const [q, n] of [['l', 10], ['r', 13]]) { fk(b, B); const t = X[n].clone(); t.y += .07 * U; t.z -= .04 * U; reach(b, B, q, t, 1); } uw = 0;
+    }
+    this.o.set(b); this.finish(a, b, kit, up, uw, !s.sit && kit.two && (!s.pose || kit.two[1] > 0) ? 1 : 0);
   }
   finish(a, p, kit, up, uw, two) {
     const B = a.B, U = B.h / 1.84; fk(p, B); const h = a.spec.left ? 5 : 8, m = (a.spec.left ? a.lm : a.rm), Q = R2; m.rotation.set(Math.PI / 2, 0, 0); if (uw > 0) { V0.copy(FWD).applyQuaternion(G[h]); V1.set(up[0], up[1], up[2]).normalize(); R1.setFromUnitVectors(V0, V1); Q.identity().slerp(R1, uw); Q0.copy(G[h]).invert().multiply(Q).multiply(G[h]); m.quaternion.premultiply(Q0); }
