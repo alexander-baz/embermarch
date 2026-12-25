@@ -6,7 +6,7 @@ An unofficial Lineage 2 fan game: a 3D survivors-like roguelike in the browser. 
 
 ![Embermarch menu](og.jpg)
 
-> Unofficial, non-commercial fan project. Not affiliated with or endorsed by NCSOFT. Lineage II and its names belong to NCSOFT Corporation. No files from the Lineage II client are used: the art, models and sounds are made for this game, on top of public domain (CC0) human bodies and ground materials.
+> Unofficial, non-commercial fan project. Not affiliated with or endorsed by NCSOFT. Lineage II and its names belong to NCSOFT Corporation. No files from the Lineage II client are used: the art, models and sounds are made for this game, on top of public domain (CC0) human bodies, motion clips and textures.
 
 ## The game
 
@@ -16,7 +16,8 @@ An unofficial Lineage 2 fan game: a 3D survivors-like roguelike in the browser. 
 - **Full sets.** A helmet, armor, gloves and boots of one grade give a set bonus that depends on the armor type.
 - **Three hunting grounds**: Talking Island, Ruins of Despair and Cruma Tower, each with nine monsters of its own.
 - **Raid bosses**: Queen Ant, Core and Orfen on the way, then Antharas or Baium at the end.
-- **The Merchant of Mammon** comes with new goods every two minutes, from D grade early on to S grade late, and packs up when everything is sold.
+- **The Merchant of Mammon** comes with new goods every two minutes, from D grade early on to S grade late, sells soulshot packs, and packs up when everything is sold.
+- **Hunting quests** named after the Chronicle 1 repeatable ones: bring wolf pelts, skulls or venom sacs for adena, shots and gear.
 - **Champions, trials and altars** that pay out treasure chests during a run, and dyes from the Symbol Maker between runs, kept in the browser's local storage.
 
 Names are taken from Lineage 2, some of them from later chronicles, and a few are made up to fit. Skill levels follow the Chronicle 1 class skill lists on l2hub.info. Damage, effects and all other numbers are this game's own.

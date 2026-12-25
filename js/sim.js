@@ -1,4 +1,4 @@
-import { FOES, BOSSES, AFFIX, RARITY, FINAL_AT } from './data.js';
+import { HUNTS, FOES, BOSSES, AFFIX, RARITY, FINAL_AT } from './data.js';
 import { SK, PS, ALWAYS, stOf, rootOf, COL } from './skills.js';
 import { CLASSES, WEAPONS, JOB_LV, ACT_SLOTS, PAS_SLOTS, known, lineOf } from './classes.js';
 import { rollItem, refit, suitOf, suitStats, FITS, SLOTS, KIND, BAG } from './items.js';
@@ -13,7 +13,7 @@ export class Sim {
   constructor(id, zone, meta, vigil, fx, on) {
     const hero = CLASSES[id]; Object.assign(this, { hero, zone, meta, vigil, fx, on }); this.line = lineOf(id); this.study(); this.hard = zone.hard * (1 + .24 * vigil);
     this.t = 0; this.x = 0; this.z = 0; this.ang = 0; this.moving = false; this.mx = 0; this.mz = 0; this.vx = 0; this.vz = 0;
-    this.lvl = 1; this.xp = 0; this.need = this.toNext(1); this.silver = 0; this.kills = 0; this.charges = 60; this.useCharges = true;
+    this.lvl = 1; this.xp = 0; this.need = this.toNext(1); this.silver = 0; this.kills = 0; this.charges = 100; this.quest = null; this.questAt = 7; this.questN = 0; this.useCharges = true;
     this.first = START[id] || hero.skill; this.skills = this.first ? [this.fresh1(this.first, 1, 0)] : []; this.auto = { cd: .3 }; this.passives = []; this.legs = new Set(); this.suit = -1;
     this.foes = []; this.shots = []; this.eshots = []; this.items = []; this.patches = []; this.teles = []; this.delayed = []; this.risen = []; this.graves = []; this.orbits = []; this.gear = {}; this.bag = []; this.whirl = null; this.cries = {}; this.cryP = 0; this.promo = null; this.shopAt = 40; this.shopN = 0; this.bar = 0; this.barT = 0; this.second = false; this.martyrCd = 0; this.lootAt = 22; this.lootN = 0; this.harvest = 0; this.shocks = []; this.pois = []; this.boons = [];
     this.grid = new Map(); this.boss = null; this.bossN = 0; this.finalDone = false; this.over = false; this.won = false;
@@ -62,7 +62,7 @@ export class Sim {
     this.foes.push(e); return e;
   }
   spawnBoss(id) {
-    const d = BOSSES[id], a = rnd() * TAU, hp = [5700, 34000, 140000, 330000][d.final ? 3 : Math.max(0, this.bossN - 1)] * d.hp * this.hard;
+    const d = BOSSES[id], a = rnd() * TAU, hp = [7600, 50000, 165000, 370000][d.final ? 3 : Math.max(0, this.bossN - 1)] * d.hp * this.hard;
     const e = { type: id, boss: d, id, x: this.x + Math.sin(a) * 13, z: this.z + Math.cos(a) * 10 - 2, hp, max: hp, r: d.r, scale: 1, speed: d.speed, dmg: d.dmg * (.6 + .4 * this.hard) * [.7, .85, 1, 1][d.final ? 3 : Math.max(0, this.bossN - 1)], xp: 0, flash: 0, slow: 0, slowAmt: 0, stun: 0, burn: 0, burnD: 0, bleed: 0, bleedD: 0, poison: 0, poisonD: 0, hex: 0, hexA: 0, weak: 0, weakA: 0, taunt: 0, fear: 0, spoil: 0, hitAt: 0, ph: 0, walk: 0, kx: 0, kz: 0, ang: 0, wardAt: 0, dead: false, n: 0, actT: 1.3, wind: 0, rush: 0, rx: 0, rz: 0, spiral: 0, sa: 0, air: 0, breath: 0, rage: false, atk: 0, y: 0, life: 0 };
     e.ang = Math.atan2(this.x - e.x, this.z - e.z); this.foes.push(e); this.boss = e; this.near(e.x, e.z, 7, (f, dx, dz) => { const l = Math.hypot(dx, dz) || 1; f.kx += dx / l * 20; f.kz += dz / l * 20; });
     this.fx.sfx('boss'); this.on.log(d.name + ' has appeared.', 'boss'); this.on.boss(e);
@@ -110,12 +110,12 @@ export class Sim {
     if (e.owner && !e.owner.done && --e.owner.left <= 0) { e.owner.done = true; this.drop('chest', e.owner.x, e.owner.z + 1.6, 2); this.on.log('The altar falls silent.', 'good'); }
     this.drop('xp', e.x, e.z, e.xp * (e.elite ? 12 : 1));
     if (e.elite) {
-      this.eliteN++; this.drop('chest', e.x + .8, e.z, this.eliteN % 3 ? 1 : 2); this.drop('silver', e.x - .8, e.z, 12);
+      this.eliteN++; this.drop('chest', e.x + .8, e.z, this.eliteN % 3 ? 1 : 1.5); this.drop('silver', e.x - .8, e.z, 12);
       if (e.affix === 'volatile') { this.tele(e.x, e.z, 4, .9, e.dmg * 1.2); } if (e.affix === 'frost') for (let i = 0; i < 14; i++) this.eshot(e.x, e.z, i * TAU / 14, 6, e.dmg * .5); if (e.affix === 'split') for (let i = 0; i < 6; i++) this.spawn(e.type, e.x + Math.sin(i) * 1.6, e.z + Math.cos(i) * 1.6);
     }
     if (e.type === 'pyre' && e.fuse <= 0 && rnd() < .5) this.blast(e.x, e.z, 2.3, 24, 'burst', 0xff7a33);
     if (this.leg('burst') && rnd() < .12) this.delayed.push({ t: .12, f: () => this.blast(e.x, e.z, 2.4 * this.area, 26, 'burst', 0xff6a2a) });
-    const L = 1 + this.luck * .5, q = rnd() / L; if (q < .035) this.drop('silver', e.x + .4, e.z, 1 + (this.t / 200 | 0)); else if (q < .049) this.drop('charge', e.x + .4, e.z, 15); else if (q < .0575) this.drop('heal', e.x + .4, e.z, 20); else if (q < .06) this.drop('magnet', e.x + .4, e.z, 1);
+    const L = 1 + this.luck * .5, q = rnd() / L; if (this.quest?.type === e.type) this.collect(e); if (q < .035) this.drop('silver', e.x + .4, e.z, 1 + (this.t / 200 | 0)); else if (q < .049) this.drop('charge', e.x + .4, e.z, 15); else if (q < .0575) this.drop('heal', e.x + .4, e.z, 20); else if (q < .06) this.drop('magnet', e.x + .4, e.z, 1);
   }
   drop(k, x, z, v) { if (k === 'xp') for (let i = this.items.length - 1, n = 0; i >= 0 && n < 40; i--, n++) { const o = this.items[i]; if (o.k === 'xp' && !o.pull && (o.x - x) ** 2 + (o.z - z) ** 2 < 2.2) { o.v += v; return; } } if (k === 'xp' && this.items.length > 400) { const o = this.items.find(i => i.k === 'xp' && !i.pull); if (o) { o.v += v; return; } } this.items.push({ k, x, z, v, pull: false, sp: 0, ph: rnd() * 6, age: 0, hop: k === 'xp' ? .35 : .6 }); }
   damage(n, src) {
@@ -223,8 +223,16 @@ export class Sim {
     if (this.promo && !this.over && !this.finalDone) { const l = this.promo; this.promo = null; this.on.promote(l); } else if (this.pending && !this.over && !this.finalDone && !(this.boss && this.boss.life > .5)) { this.pending--; if (this.pool().length) this.on.level(); }
   }
 
+  collect(e) {
+    const q = this.quest; if (!e.elite && rnd() > .7) return; q.have++; if (q.have < q.n) return; this.quest = null; this.questAt = this.t + 5; this.questN++; const g = this.stage(), pay = 10 + 12 * g; this.silver += pay; this.charges = Math.min(400, this.charges + 50); this.xp += this.need * .5;
+    this.fx.levelUp(this.x, this.z, '#ffd86a'); this.fx.sfx('good'); this.on.banner('Quest complete'); this.on.log(`${q.name}: complete. Reward: ${pay} adena, 50 shots${this.questN % 2 ? '' : ' and an item'}.`, 'good'); if (this.questN % 2 === 0) this.open(1); this.on.hunt?.(this.questN);
+  }
+  accept() {
+    const L = HUNTS[this.zone.id], F = this.zone.foes, open = Math.min(F.length, 1 + Math.floor((this.t + 12) / 34)), l = L.filter(q => F.indexOf(q[1]) < open && q[0] !== this.lastQuest), rest = l.filter(q => !this.didQuest?.has(q[0])), q = pick(rest.length ? rest : l.length ? l : L.slice(0, 1)); (this.didQuest ||= new Set()).add(q[0]); this.lastQuest = q[0];
+    const rare = q[1] === 'knight' || q[1] === 'husk' || q[1] === 'acolyte' ? .5 : q[1] === 'drummer' ? .22 : 1; this.quest = { name: q[0], type: q[1], item: q[2], who: this.zone.cast[q[1]][0], n: Math.max(4, Math.round([12, 28, 40, 52, 64][this.stage()] * rare)), have: 0 }; this.on.log(`Quest accepted: ${q[0]}.`, 'good'); this.fx.sfx('pick');
+  }
   director(dt) {
-    if (this.finalDone) return; const t = this.t, z = this.zone;
+    if (this.finalDone) return; const t = this.t, z = this.zone; if (!this.quest && t > this.questAt && !(this.boss?.boss.final)) this.accept();
     if (this.bossN < 3 && t > 120 * (this.bossN + 1) && !this.boss) this.spawnBoss(z.bosses[this.bossN++]); else if (this.bossN === 3 && t > FINAL_AT && !this.boss) { this.bossN++; this.spawnBoss(pick(z.finals)); }
     if (t > this.eliteAt) { this.eliteAt += (t > 300 ? 36 : 52) / (1 + this.vigil * .15); const e = this.spawn(this.pickType(), undefined, undefined, true); this.on.log(`${AFFIX[e.affix].name} ${z.cast[e.type][0]} approaches.`, 'boss'); }
     const EV = [[72, 'swarm'], [165, 'ring'], [215, 'swarm'], [285, 'march'], [345, 'ring'], [420, 'swarm'], [465, 'march']]; if (this.eventN < EV.length && t > EV[this.eventN][0]) this.surge(EV[this.eventN++][1]);
@@ -252,7 +260,7 @@ export class Sim {
     if (k === 'ring') { this.on.banner(this.zone.calls.ring); for (let i = 0; i < 28; i++) this.spawn('footman', this.x + Math.sin(i / 28 * TAU) * 18, this.z + Math.cos(i / 28 * TAU) * 18, false, { speed: 1.9 }); }
     if (k === 'march') { this.on.banner(this.zone.calls.march); for (let r = 0; r < 4; r++) for (let i = 0; i < 9; i++) this.spawn(r === 1 && i === 4 ? 'drummer' : r === 0 ? 'knight' : 'footman', this.x + Math.sin(a) * (23 + r * 2) + Math.cos(a) * (i - 4) * 2, this.z + Math.cos(a) * (23 + r * 2) - Math.sin(a) * (i - 4) * 2); }
   }
-  pickType() { const F = this.zone.foes, open = Math.min(F.length, 1 + Math.floor(this.t / 34)), a = Math.floor(rnd() * open), b = Math.floor(rnd() * open); let k = F[this.t > 240 ? Math.max(a, b) : a]; if (k === 'drummer' && rnd() < .7) k = F[0]; if (this.t < 45 && k === 'husk') k = F[0]; return k; }
+  pickType() { if (this.quest && rnd() < .3 && (this.quest.type !== 'drummer' || rnd() < .3)) return this.quest.type; const F = this.zone.foes, open = Math.min(F.length, 1 + Math.floor(this.t / 34)), a = Math.floor(rnd() * open), b = Math.floor(rnd() * open); let k = F[this.t > 240 ? Math.max(a, b) : a]; if (k === 'drummer' && rnd() < .7) k = F[0]; if (this.t < 45 && k === 'husk') k = F[0]; return k; }
 
   stepPois(dt) {
     for (const p of this.pois) {
@@ -370,9 +378,9 @@ export class Sim {
   take(i) {
     if (i.k === 'xp') { this.fx.sfx('gem'); this.xp += i.v * this.xpMul; this.gotXp = (this.gotXp || 0) + i.v * this.xpMul; while (this.xp >= this.need) { this.xp -= this.need; this.grow(); } }
     if (i.k === 'silver') { this.fx.sfx('coin'); const v = i.raw ? i.v : i.v * this.coinMul; this.silver += v; this.gotAdena = (this.gotAdena || 0) + v; }
-    if (i.k === 'charge') { this.fx.sfx('coin'); this.charges = Math.min(200, this.charges + i.v); } if (i.k === 'heal') { this.fx.sfx('good'); this.heal(i.v); this.fx.num(this.x, 2.8, this.z, '+' + i.v, 4); }
+    if (i.k === 'charge') { this.fx.sfx('coin'); this.charges = Math.min(400, this.charges + i.v); } if (i.k === 'heal') { this.fx.sfx('good'); this.heal(i.v); this.fx.num(this.x, 2.8, this.z, '+' + i.v, 4); }
     if (i.k === 'magnet') { this.fx.sfx('good'); this.fx.ring(this.x, this.z, 14, 0x6fa8ff, .8, 0); for (const o of this.items) if (o.k !== 'chest' && o.k !== 'urn') o.pull = true; }
-    if (i.k === 'gear') this.gain(i.v); if (i.k === 'chest' && !this.finalDone) { if (i.v > 1) this.on.chest(i.v); else this.open(i.v); }
+    if (i.k === 'gear') this.gain(i.v); if (i.k === 'chest' && !this.finalDone) { if (i.v >= 2) this.on.chest(i.v); else this.open(i.v); }
   }
   grow() {
     this.lvl++; this.need = this.toNext(this.lvl); const f = this.hp / this.maxhp; this.study(); this.recalc(); this.hp = this.maxhp * f; this.heal(4); this.fx.levelUp(this.x, this.z, 0xffd98a); this.fx.sfx('gem');
@@ -380,7 +388,7 @@ export class Sim {
   }
   transfer(id) {
     const c = CLASSES[id], f = this.hp / this.maxhp; this.hero = c; this.line = lineOf(id); this.study(); for (const it of [...Object.values(this.gear), ...this.bag]) refit(it, c); for (const p of this.pois) for (const q of p.stock || []) if (q.item) refit(q.item, c); for (const i of this.items) if (i.k === 'gear') refit(i.v, c);
-    this.recalc(); this.hp = Math.min(this.maxhp, this.maxhp * Math.max(f, .5) + this.maxhp * .3); this.bar = this.barMax; this.pending++; this.charges = Math.min(200, this.charges + 40); this.inv = Math.max(this.inv, 1.2); this.near(this.x, this.z, 8, (e, dx, dz) => { const l = Math.hypot(dx, dz) || 1; if (!e.boss) { e.kx += dx / l * 20; e.kz += dz / l * 20; } }); this.on.deed(c.tier > 1 ? 'job2' : 'job1'); if (this.on.job) this.on.job(c);
+    this.recalc(); this.hp = Math.min(this.maxhp, this.maxhp * Math.max(f, .5) + this.maxhp * .3); this.bar = this.barMax; this.pending++; this.charges = Math.min(400, this.charges + 60); this.inv = Math.max(this.inv, 1.2); this.near(this.x, this.z, 8, (e, dx, dz) => { const l = Math.hypot(dx, dz) || 1; if (!e.boss) { e.kx += dx / l * 20; e.kz += dz / l * 20; } }); this.on.deed(c.tier > 1 ? 'job2' : 'job1'); if (this.on.job) this.on.job(c);
     if (c.tier === 1 && this.lvl >= JOB_LV[1]) this.promo = c.to;
   }
   rarity() { const L = 1 + this.luck, q = rnd() * 100, l = 2.2 * L, e = 8 * L, r = 25 * L ** .7; return q < l ? 3 : q < l + e ? 2 : q < l + e + r ? 1 : 0; }

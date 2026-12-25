@@ -45,7 +45,7 @@ export class Actor {
   strike(kit, lead, dur) { const l = kit.hit; this.n = (this.n + 1) % l.length; this.start(l[this.n], { lead, dur, from: kit.bow ? .75 : .34 }); }
   pose(a, dt, s) {
     const B = a.B, kit = KIT[a.kind], b = this.b, T = this.t, idle = CLIP[kit.idle], run = CLIP[kit.run || (s.fast ? 'dash' : 'jog')]; this.time += dt; this.v = s.v; const v = s.v, leg = (B.len('lt') + B.len('ls')) * s.scale;
-    this.ph += dt * s.speed / Math.max(.6, run.stride * leg); sample(idle, kit.hold ?? this.time / idle.s, b); if (kit.hold !== undefined) { const br = Math.sin(this.time * 1.9) * .02; turn(b, 1, br, 0, 0); b[61] += br * .1; } if (v > .01) { sample(run, this.ph, T); mix(b, T, ez(v)); }
+    this.ph += dt * s.speed / Math.max(.6, run.stride * leg) * (a.robe ? 1.35 : 1); sample(idle, kit.hold ?? this.time / idle.s, b); if (kit.hold !== undefined) { const br = Math.sin(this.time * 1.9) * .02; turn(b, 1, br, 0, 0); b[61] += br * .1; } if (v > .01) { sample(run, this.ph, T); if (a.robe) { const g = ez(v); mix(b, T, g * .5, b, 9, 15); mix(b, T, g, b, 0, 9); } else mix(b, T, ez(v)); }
     if (s.lean) { turn(b, 0, 0, 0, s.lean * v, 1); turn(b, 2, 0, -s.lean * .8 * v, -s.lean * .5 * v); }
     let up = kit.rest && v < .5 ? kit.rest : kit.trot, uw = up ? up[3] : 0, w = 0, A = this.act;
     if (A) {

@@ -52,6 +52,7 @@ vec3 limbP(vec3 v){float b=bendA(),t=aLimb.w,p=iAnim.x,m=iAnim.y,k=iAnim.z;if(b!
 vec3 limbN(vec3 n){return limbM()*(rX(bendA())*n);}`;
 
 const SURF = `
+float etch(vec2 p){vec2 c=floor(p),q=fract(p)-.5;q.x*=mod(c.x+c.y,2.)*2.-1.;float r=length(q),a=atan(q.y,q.x)/6.2832,f=fwidth(p.x)+fwidth(p.y)+.02;float sp=abs(fract(a*2.+log(r+.03)*.95)-.5)*r*1.7;float l=smoothstep(.05+f,.02,sp)*smoothstep(.45,.4,r)*smoothstep(.03,.07,r);float d=abs(abs(q.x)+abs(q.y)-.5);return max(l,smoothstep(.035+f,.01,d)*.9);}
 vec4 tg(vec2 u,vec2 a,vec2 b,vec2 m){return textureGrad(uNoise,u*m,a*m,b*m);}
 uniform sampler2D uDetA,uDetB;vec3 da(vec2 u,vec2 a,vec2 b,float m){return textureGrad(uDetA,u*m,a*m,b*m).rgb;}vec3 db(vec2 u,vec2 a,vec2 b,float m){return textureGrad(uDetB,u*m,a*m,b*m).rgb;}
 uniform float uTs;vec4 surf(float k,vec3 o,vec3 n){o*=uTs;
@@ -67,6 +68,7 @@ uniform float uTs;vec4 surf(float k,vec3 o,vec3 n){o*=uTs;
  else if(k<6.5){float q=da(u,a,b,.8).b,w=tg(u,a,b,vec2(.45,.2)).r;h=q;t=(.74+.42*q)*(.72+.5*w);r=.16;s=.014;}
  else if(k<7.5){float q=da(u,a,b,.34).r,w=tg(u,a,b,vec2(.21)).g,z=da(u,a,b,1.3).r;h=q*.7+z*.3;t=(.4+.95*q)*(.72+.5*w)*(.8+.4*z);r=.12;s=.09;}
  else if(k<8.5){float q=db(u,a,b,.55).r,w=tg(u,a,b,vec2(.5)).r;h=w*.7+q*.3;t=(.84+.16*q)*(.8+.34*w);r=.18-.2*w-.08*q;s=.0014;}
+ else if(k>10.5){float q=db(u,a,b,.55).r,w=tg(u,a,b,vec2(.5)).r,l=etch(u*2.6)*clamp(1.15-(length(a)+length(b))*22.,0.,1.);h=(w*.7+q*.3)*.3+.7-l*.7;t=(.84+.16*q)*(.8+.34*w)*(1.-.62*l);r=.14-.2*w-.08*q+.2*l;s=.012;}
  else if(k>9.5){h=.5;t=.95+.1*tg(u,a,b,vec2(.7)).r;r=.12;}
  else{float q=db(u,a,b,.5).g,w=tg(u,a,b,vec2(1.8,.35)).r;h=q;t=(.45+.9*q)*(.8+.35*w);r=.1;s=.06;}
  float far=clamp((length(a)+length(b))*14.-.35,0.,1.);return vec4(h,mix(t,1.,far*.35),r,s*(1.-far)*sw);}`;
