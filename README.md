@@ -15,11 +15,13 @@ An unofficial Lineage 2 fan game: a 3D survivors-like roguelike in the browser. 
 - **Looted gear in grades D, C, B, A and S.** Weapon, helmet, armor, gloves, boots, necklace, two earrings and two rings, in four rarities. Epic items carry one of 18 effects, Legendary items one of 22 powers. The weapon and all four armor pieces you put on change how the hero looks.
 - **Full sets.** A helmet, armor, gloves and boots of one grade give a set bonus that depends on the armor type.
 - **Four hunting grounds**: Talking Island, Ruins of Despair, Cruma Tower and Dragon Valley, each with nine monsters of its own. In Dragon Valley the last boss is always Antharas.
+- **Every race dresses its own way.** Elves wear leaf-shaped pauldrons and greens, dark elves black leather with high collars, orcs furs and tusks, dwarves broad belts and aprons, in every grade.
+- **Player killers.** Twice in a hunt a red-named character of another profession comes for you with skills of that class, and drops loot when beaten.
 - **Field raids** named after Chronicle 1 raid bosses, such as Madness Beast, Patriarch Kuroboros and Stakato Queen Zyrnna, come with a guard and drop a treasure chest.
 - **Raid bosses**: Queen Ant, Core and Orfen on the way, then Antharas or Baium at the end.
 - **The Merchant of Mammon** comes with new goods every two minutes, from D grade early on to S grade late, sells soulshot packs, and packs up when everything is sold.
 - **Hunting quests** named after the Chronicle 1 repeatable ones: bring wolf pelts, skulls or venom sacs for adena, shots and gear.
-- **A town to start from.** Every hunt begins among townsfolk: a gatekeeper or a researcher, seated players with private stores, and guards who cut down monsters that come too close. Shout, trade and party chat run in the log.
+- **A town to start from.** Every hunt begins among townsfolk: a gatekeeper or a researcher, seated players with private stores, and guards who cut down monsters that come too close. The chat window has All, Shout, Trade and Party tabs.
 - **A party.** At levels 10 and 30 adventurers offer to hunt with you: healers, tanks, buffers and damage dealers of 18 professions. They fight on their own, fall and get resurrected, and have their own party window.
 - **Newbie Guide and Prophet** bless you with Might, Shield, Wind Walk, Haste, Focus and Death Whisper. Active blessings sit next to the status window.
 - **Champions, trials and altars** that pay out treasure chests during a run, and dyes from the Symbol Maker between runs, kept in the browser's local storage.
@@ -36,6 +38,7 @@ Names are taken from Lineage 2, some of them from later chronicles, and a few ar
 | Soulshots on or off | R |
 | Equipment | I |
 | Skill book | K |
+| Camera distance | Mouse wheel or pinch |
 
 Skills fire on their own. A gamepad or a touch stick also works.
 
@@ -57,6 +60,7 @@ Then open http://127.0.0.1:8791. An internet connection is needed for Three.js a
 | `js/classes.js` | Races, professions, weapon types and class traits |
 | `js/skills.js`, `js/learn.js` | Active and passive skills, and the level each class learns them at |
 | `js/data.js` | Monsters, bosses, zones, dyes, quests |
+| `js/races.js` | Cut, colors and trim of each race's armor |
 | `js/items.js` | Gear generation, item effects, set bonuses and legendary powers |
 | `js/heroes.js`, `js/arms.js` | Hair, armor and weapon models by class and grade |
 | `js/rig.js` | Body loader, skeleton and the armor that is shaped from the body surface |
