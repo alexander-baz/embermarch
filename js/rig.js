@@ -8,7 +8,7 @@ let base; const store = {}, done = {};
 const loadBase = () => base ||= get('base').then(b => { const [n, m] = new Uint32Array(b, 0, 2); let o = 8; const cut = (T, k) => { const a = new T(b.slice(o, o + k * T.BYTES_PER_ELEMENT)); o += k * T.BYTES_PER_ELEMENT; return a; }; return { n, idx: cut(Uint16Array, m), si: cut(Uint8Array, n * 4), sw: cut(Uint8Array, n * 4), cls: cut(Uint8Array, n) }; });
 let low; export const loadLow = () => low ||= get('low').then(b => { const a = new Uint16Array(b); return loadLow.faces = Array.from({ length: a.length / 3 }, (_, i) => [a[i * 3], a[i * 3 + 1], a[i * 3 + 2]]); });
 export const body = key => done[key];
-export const loadBody = key => store[key] ||= Promise.all([loadBase(), get(key)]).then(([b, d]) => done[key] = make(b, d, SHAPE[key]));
+export const loadBody = key => store[key] ||= Promise.all([loadBase(), get(key)]).then(([b, d]) => done[key] = make(b, d, SHAPE[key], /^(human|elf|dark)-m$|-w$/.test(key)));
 const SHAPE = {
   'elf-f': { sh: .92, to: .9, tz: .92, li: .89, leg: 1.05 }, 'elf-m': { sh: .97, to: .95, tz: .95, li: .93, leg: 1.04 }, 'dark-f': { sh: .95, to: .92, tz: .94, li: .93, leg: 1.035 }, 'dark-m': { sh: .98, to: .96, tz: .97, li: .96, leg: 1.03 },
   'orc-f': { sh: 1.13, to: 1.1, tz: 1.12, li: 1.16, leg: .98 }, 'orc-m': { sh: 1.05, to: 1.04, tz: 1.04, li: 1.08, leg: 1 }, 'orc-w': { sh: 1.07, to: 1.0, tz: 1.02, li: 1.08, leg: 1.01 }, 'dwarf-w': { sh: 1.02, to: 1.02, tz: 1.03, li: 1.06, leg: .95 }, 'dwarf-f': { sh: 1.07, to: 1.1, tz: 1.1, li: 1.13, leg: .92 }
@@ -19,9 +19,16 @@ function warp(f, pos, b, { sh, to, tz, li, leg }) {
   for (let i = 0; i < b.n; i++) { const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2]; q.fill(0); for (let k = 0; k < 4; k++) { const w = b.sw[i * 4 + k] / 255, j = b.si[i * 4 + k], s = seg[j]; if (!w) continue; if (s) { const r = [x - s.A[0], y - s.A[1], z - s.A[2]], t = r[0] * s.d[0] + r[1] * s.d[1] + r[2] * s.d[2]; q[0] += w * (s.A[0] + s.dx + s.d[0] * t + (r[0] - s.d[0] * t) * s.k); q[1] += w * (s.A[1] + s.d[1] * t + (r[1] - s.d[1] * t) * s.k); q[2] += w * (s.A[2] + s.d[2] * t + (r[2] - s.d[2] * t) * s.k); } else if (j === 2) { q[0] += w * x; q[1] += w * y; q[2] += w * z; } else { const h = sm((ys + .1 - y) / .1), c = 1 + (to + (sh - to) * sm((y - hy) / (ys - hy)) - 1) * h; q[0] += w * x * c; q[1] += w * y; q[2] += w * (zc + (z - zc) * (1 + (tz - 1) * h)); } } pos[i * 3] = q[0]; pos[i * 3 + 1] = Y(q[1]); pos[i * 3 + 2] = q[2]; }
   for (let i = 0; i < 20; i++) { const s = i > 2 && i < 15 ? i : end[i === 15 ? 5 : i === 16 ? 8 : -1] ? (i === 15 ? 5 : 8) : 0; if (s) f[i * 3] += seg[s].dx; f[i * 3 + 1] = Y(f[i * 3 + 1]); }
 }
-function make(b, d, shape) {
+function drape(b, pos, zc) {
+  const L = []; let y0 = 9, y1 = -9; for (let i = 0; i < b.n; i++) if (b.cls[i] === C.CHEST) { y0 = Math.min(y0, pos[i * 3 + 1]); y1 = Math.max(y1, pos[i * 3 + 1]); if (pos[i * 3 + 2] > zc) L.push(i); }
+  const N = 26, at = y => Math.max(0, Math.min(N - 1.001, (y - y0) / (y1 - y0) * (N - 1))); let zm = new Float32Array(N).fill(zc), xm = new Float32Array(N).fill(.05); for (const i of L) { const k = Math.round(at(pos[i * 3 + 1])); zm[k] = Math.max(zm[k], pos[i * 3 + 2]); xm[k] = Math.max(xm[k], Math.abs(pos[i * 3])); }
+  for (let p = 0; p < 7; p++) { const q = zm.slice(), w = xm.slice(); for (let k = 0; k < N; k++) { const a = Math.max(0, k - 1), c = Math.min(N - 1, k + 1); q[k] = zm[k] * .5 + (zm[a] + zm[c]) * .25; w[k] = Math.max(xm[k], (xm[a] + xm[c]) / 2); } zm = q; xm = w; }
+  for (const i of L) { const t = at(pos[i * 3 + 1]), k = t | 0, f = t - k, z = zm[k] + (zm[k + 1] - zm[k]) * f, p = Math.min(1, Math.abs(pos[i * 3]) / (xm[k] + (xm[k + 1] - xm[k]) * f)), e = zc + (z - zc) * Math.sqrt(1 - p ** 2.6), g = Math.min(1, (1 - p) * 4) * Math.min(1, t / 3) * Math.min(1, (N - 1 - t) / 4) * .92; pos[i * 3 + 2] += (e - pos[i * 3 + 2]) * g; }
+}
+function make(b, d, shape, fem) {
   const f = new Float32Array(d.slice(0, 240)), q = new Int16Array(d, 240), n = b.n, pos = Float32Array.from(q, v => v / 12000); if (shape) warp(f, pos, b, shape); const nor = new Float32Array(n * 3), B = { ...b, pos, nor, j: {}, m: {}, inv: {}, off: {} }, P = k => new V(f[k * 3], f[k * 3 + 1], f[k * 3 + 2]);
   JOINTS.forEach((k, i) => B.j[k] = P(i)); B.grip = { l: P(15), r: P(16) }; B.eye = { l: P(17), r: P(18) }; B.top = f[58]; B.h = f[58];
+  if (fem) drape(b, pos, f[5]);
   const a = new V(), c = new V(), e = new V(), { idx } = b; for (let i = 0; i < idx.length; i += 3) { const [x, y, z] = [idx[i] * 3, idx[i + 1] * 3, idx[i + 2] * 3]; a.fromArray(pos, y).sub(e.fromArray(pos, x)); c.fromArray(pos, z).sub(e); a.cross(c); for (const k of [x, y, z]) { nor[k] += a.x; nor[k + 1] += a.y; nor[k + 2] += a.z; } }
   for (let i = 0; i < n; i++) { const l = Math.hypot(nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2]) || 1; nor[i * 3] /= l; nor[i * 3 + 1] /= l; nor[i * 3 + 2] /= l; }
   for (const k of JOINTS) { const dir = NEXT[k] ? B.j[NEXT[k]].clone().sub(B.j[k]) : k[1] === 'h' ? B.grip[k[0]].clone().sub(B.j[k]) : DOWN.clone(), Q = new THREE.Quaternion().setFromUnitVectors(DOWN, dir.normalize()); B.m[k] = new THREE.Matrix4().compose(B.j[k], Q, new V(1, 1, 1)); B.inv[k] = B.m[k].clone().invert(); }

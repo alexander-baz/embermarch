@@ -8,7 +8,7 @@ export const GRADES = [{ name: 'D', mul: 1.28 }, { name: 'C', mul: 1.66 }, { nam
 export const BAG = 12;
 export const STATS = {
   dmg: { base: 4, unit: '% damage' }, crit: { base: 2.5, unit: '% critical chance' }, critd: { base: 9, unit: '% critical damage' }, cd: { base: 2.4, unit: '% faster skills' }, area: { base: 3.4, unit: '% area' },
-  hp: { base: 9, unit: ' max HP' }, guard: { base: 2.2, unit: '% P. Def.' }, aspd: { base: 4, unit: '% attack speed' }, regen: { base: .22, unit: ' HP per second', dec: 2 }, barrier: { base: 5, unit: ' CP' }, speed: { base: 2, unit: '% move speed' },
+  hp: { base: 9, unit: ' max HP' }, guard: { base: 2.2, unit: '% P. and M. Def.' }, aspd: { base: 4, unit: '% attack speed' }, regen: { base: .22, unit: ' HP per second', dec: 2 }, barrier: { base: 5, unit: ' CP' }, speed: { base: 2, unit: '% move speed' },
   zeal: { base: 5, unit: '% faster ultimate' }, luck: { base: 7, unit: '% better finds' }, xp: { base: 3.5, unit: '% experience' }, pick: { base: 12, unit: '% pickup range' }, silver: { base: 10, unit: '% adena' }, skill: { base: 10, unit: '% ' }, pet: { base: 5, unit: '% servitor damage' }
 };
 export const SETS = { heavy: [['hp', 1.5], ['guard', 2]], light: [['aspd', 1.5], ['crit', 1.2]], robe: [['cd', 1.4], ['dmg', 1.4]], tunic: [['pet', 1.5], ['regen', 1.6]] };

@@ -101,11 +101,11 @@ export function charMat(inst, { rig, rough = .74, fade = false, emis = 1, ts = 1
       varying vec3 vMat; varying vec3 vOn; varying vec4 vFx; varying float vDis; varying vec3 vObj; varying float vWy; varying float vDz;
       uniform sampler2D uNoise; uniform vec3 uRim; uniform float uTime; uniform vec4 uHeroPx; uniform float uEmis; ${SURF}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-      ${fade ? `if(vWy>1.1&&vDz<uHeroPx.w-1.2){float q=length((gl_FragCoord.xy-uHeroPx.xy)*vec2(1.,.8))/uHeroPx.z;float a=smoothstep(.55,1.15,q)*.85+.15;if(fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>a)discard;}` : ''}
+      ${fade ? `if(vWy>${(+fade > 1 ? fade : 1.1).toFixed(2)}&&vDz<uHeroPx.w-1.2){float q=length((gl_FragCoord.xy-uHeroPx.xy)*vec2(1.,.8))/uHeroPx.z;float a=smoothstep(.5,.95,q)*.9+.1;if(fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>a)discard;}` : ''}
       float dn=texture2D(uNoise,vObj.xy*.31+vObj.zz*.19).r*.75+texture2D(uNoise,vObj.zy*.6).a*.25;
       if(vDis>0.&&dn<vDis*1.05)discard;
       vec4 sf=surf(vMat.z,vObj,vOn); if(vMat.x<.05)diffuseColor.rgb*=sf.y;
-      if(vMat.z>15.5){if(vMat.z<16.5){vec2 wv=vObj.xz*vec2(8.,17.);wv+=vec2(vn(wv*.7),vn(wv*.7+4.))*.9;vec2 wl=abs(fract(wv)-.5);float vein=smoothstep(.44,.49,max(wl.x,wl.y));if(vein<.5&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>.4)discard;diffuseColor.rgb*=mix(1.15,.16,vein);}
+      if(vMat.z>15.5){if(vMat.z<16.5){vec2 wv=vObj.xz*vec2(8.,17.);wv+=vec2(vn(wv*.7),vn(wv*.7+4.))*.9;vec2 wl=abs(fract(wv)-.5);float vein=smoothstep(.44,.49,max(wl.x,wl.y));diffuseColor.rgb=mix(diffuseColor.rgb*.55+vec3(.1,.12,.13),diffuseColor.rgb*.16,vein);}
       else{float ra=vn(vObj.xy*8.+vObj.z*6.),rb=vn(vObj.zy*21.+vObj.x*13.),rc=vn(vObj.xy*3.6+vObj.zz*2.9+7.),gore=smoothstep(.6,.7,ra*.72+rb*.28);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.6,.34),smoothstep(.45,.8,rc)*.7);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.05,.04),(1.-smoothstep(.0,.045,abs(vn(vObj.xy*11.+vObj.z*9.)-.5)))*.42);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.17,.022,.016),vec3(.05,.008,.01),rb),gore*.92);}}
       float lum=dot(diffuseColor.rgb,vec3(.3,.6,.1));
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.76,1.)*(.3+lum*1.25),vFx.y*(.16+.42*smoothstep(1.,.05,vWy)));`)

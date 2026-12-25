@@ -34,7 +34,7 @@ Names are taken from Lineage 2, some of them from later chronicles, and a few ar
 |---|---|
 | Move | WASD or arrows |
 | Dash | Space |
-| Ultimate | E |
+| Ultimate, spends all MP | E |
 | Soulshots on or off | R |
 | Equipment | I |
 | Skill book | K |
