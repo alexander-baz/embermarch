@@ -52,6 +52,8 @@ vec3 limbP(vec3 v){float b=bendA(),t=aLimb.w,p=iAnim.x,m=iAnim.y,k=iAnim.z;if(b!
 vec3 limbN(vec3 n){return limbM()*(rX(bendA())*n);}`;
 
 const SURF = `
+float hs(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*17.13);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}
 float etch(vec2 p){vec2 c=floor(p),q=fract(p)-.5;q.x*=mod(c.x+c.y,2.)*2.-1.;float r=length(q),a=atan(q.y,q.x)/6.2832,f=fwidth(p.x)+fwidth(p.y)+.02;float sp=abs(fract(a*2.+log(r+.03)*.95)-.5)*r*1.7;float l=smoothstep(.05+f,.02,sp)*smoothstep(.45,.4,r)*smoothstep(.03,.07,r);float d=abs(abs(q.x)+abs(q.y)-.5);return max(l,smoothstep(.035+f,.01,d)*.9);}
 vec4 tg(vec2 u,vec2 a,vec2 b,vec2 m){return textureGrad(uNoise,u*m,a*m,b*m);}
 uniform sampler2D uDetA,uDetB;vec3 da(vec2 u,vec2 a,vec2 b,float m){return textureGrad(uDetA,u*m,a*m,b*m).rgb;}vec3 db(vec2 u,vec2 a,vec2 b,float m){return textureGrad(uDetB,u*m,a*m,b*m).rgb;}
@@ -60,7 +62,7 @@ uniform float uTs;vec4 surf(float k,vec3 o,vec3 n){o*=uTs;
  if(an.x>an.y&&an.x>an.z){u=o.zy;a=dx.zy;b=dy.zy;}else if(an.y>an.z){u=o.xz;a=dx.xz;b=dy.xz;}else{u=o.xy;a=dx.xy;b=dy.xy;}
  float h=.5,t=1.,r=0.,s=0.;float mx=max(an.x,max(an.y,an.z)),mn=min(an.x,min(an.y,an.z)),sw=smoothstep(.0,.12,mx-(an.x+an.y+an.z-mx-mn));
  if(k<.5){float q=tg(u,a,b,vec2(.7)).r;h=q;t=.88+.24*q;s=.012;}
- else if(k<1.5){float q=tg(u,a,b,vec2(.62,.1)).a,w=tg(u,a,b,vec2(1.3,.5)).r;h=q*.65+w*.5;t=.5+h*.95;r=.12;s=.05;}
+ else if(k<1.5){vec2 v=an.x>an.y&&an.x>an.z?mat2(.9,-.42,.42,.9)*u:u;float fp=length(a)+length(b),c=vn(v*vec2(13.,4.)),e=vn(v*vec2(5.,2.5)+9.);v.x+=(c-.5)*.07;float q=mix(.5,vn(v*vec2(58.,11.)),clamp(1.5-fp*34.,0.,1.)),w=mix(.5,vn(v*vec2(135.,13.)+3.),clamp(1.4-fp*75.,0.,1.));h=q*.25+w*.05+c*.6;t=.36+q*.44+w*.4+c*.36+(e-.5)*.4;r=.1-.16*q;s=.018;}
  else if(k<2.5){float q=da(u,a,b,.9).g,w=tg(u,a,b,vec2(.7)).r;h=q*.6+w*.4;t=(.76+.36*q)*(.7+.54*w);r=-.08-.14*(w-.5);s=.012;}
  else if(k<3.5){float q=tg(u,a,b,vec2(.42,.1)).a,w=tg(u,a,b,vec2(1.4)).g;h=q;t=(.62+.5*smoothstep(.2,.62,q))*(.74+.5*w);r=-.1;s=.028;}
  else if(k<4.5){vec2 p=u*vec2(7.,6.);float o=floor(p.y),y=fract(p.y),d=length(vec2(fract(p.x+.5*mod(o,2.))-.5,1.-y)*vec2(1.05,1.));if(d>.68)d=length(vec2(fract(p.x+.5*mod(o+1.,2.))-.5,y)*vec2(1.05,1.));float fw=clamp(1.-(length(a)+length(b))*5.,0.,1.),w=tg(u,a,b,vec2(.7)).r;float e=smoothstep(.6,.68,d);h=mix(.5,d*(1.-e),fw);t=mix(1.,(.62+.72*d)*(1.-.5*e),fw)*(.72+.5*w);r=-.2;s=.045;}
@@ -68,6 +70,7 @@ uniform float uTs;vec4 surf(float k,vec3 o,vec3 n){o*=uTs;
  else if(k<6.5){float q=da(u,a,b,2.2).b,w=tg(u,a,b,vec2(.45,.2)).r;h=q;t=(.9+.16*q)*(.82+.32*w);r=.16;s=.005;}
  else if(k<7.5){float q=da(u,a,b,.34).r,w=tg(u,a,b,vec2(.21)).g,z=da(u,a,b,1.3).r;h=q*.7+z*.3;t=(.4+.95*q)*(.72+.5*w)*(.8+.4*z);r=.12;s=.09;}
  else if(k<8.5){float q=db(u,a,b,.55).r,w=tg(u,a,b,vec2(.5)).r;h=w*.7+q*.3;t=(.84+.16*q)*(.8+.34*w);r=.18-.2*w-.08*q;s=.0014;}
+ else if(k>15.5){float q=vn(u*vec2(26.,30.)),w=tg(u,a,b,vec2(.7)).r;h=q*.7+w*.3;t=(.74+.4*w)*(.84+.3*q);r=-.18;s=.012;}
  else if(k>13.5){float oy=o.y/uTs,an=atan(o.x,o.z+.06),fd=1.-smoothstep(.45,1.05,oy),fw=textureLod(uNoise,vec2(an*.16,oy*.12),3.).a,fs=sin(an*13.+fw*4.5+sin(an*3.)*1.3);fs=fs*.5+.5;fs=pow(fs,.8);float q=da(u,a,b,2.2).b,w=tg(u,a,b,vec2(.3,.14)).r,l=k>14.5?etch(u*1.9)*clamp(1.15-(length(a)+length(b))*22.,0.,1.):0.;h=q*.2+fs*fd*2.6+l*.5;t=(.88+.2*q)*(.84+.28*w)*(1.+.75*l)*mix(1.,.6+.56*fs,fd);r=.1-.2*l;s=.013;}
  else if(k>12.5){float q=da(u,a,b,.9).g,w=tg(u,a,b,vec2(.7)).r,l=etch(u*2.3)*clamp(1.15-(length(a)+length(b))*22.,0.,1.);h=(q*.6+w*.4)*.4+.6-l*.6;t=(.76+.36*q)*(.7+.54*w)*(1.-.5*l);r=-.08-.14*(w-.5);s=.016;}
  else if(k>11.5){float q=da(u,a,b,.8).b,w=tg(u,a,b,vec2(.45,.2)).r,l=etch(u*1.9)*clamp(1.15-(length(a)+length(b))*22.,0.,1.);h=q*.4+l*.6;t=(.74+.42*q)*(.72+.5*w)*(1.+.75*l);r=.12-.22*l;s=.014;}
@@ -102,6 +105,8 @@ export function charMat(inst, { rig, rough = .74, fade = false, emis = 1, ts = 1
       float dn=texture2D(uNoise,vObj.xy*.31+vObj.zz*.19).r*.75+texture2D(uNoise,vObj.zy*.6).a*.25;
       if(vDis>0.&&dn<vDis*1.05)discard;
       vec4 sf=surf(vMat.z,vObj,vOn); if(vMat.x<.05)diffuseColor.rgb*=sf.y;
+      if(vMat.z>15.5){if(vMat.z<16.5){vec2 wv=vObj.xz*vec2(8.,17.);wv+=vec2(vn(wv*.7),vn(wv*.7+4.))*.9;vec2 wl=abs(fract(wv)-.5);float vein=smoothstep(.44,.49,max(wl.x,wl.y));if(vein<.5&&fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>.4)discard;diffuseColor.rgb*=mix(1.15,.16,vein);}
+      else{float ra=vn(vObj.xy*8.+vObj.z*6.),rb=vn(vObj.zy*21.+vObj.x*13.),rc=vn(vObj.xy*3.6+vObj.zz*2.9+7.),gore=smoothstep(.6,.7,ra*.72+rb*.28);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.6,.34),smoothstep(.45,.8,rc)*.7);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.05,.04),(1.-smoothstep(.0,.045,abs(vn(vObj.xy*11.+vObj.z*9.)-.5)))*.42);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.17,.022,.016),vec3(.05,.008,.01),rb),gore*.92);}}
       float lum=dot(diffuseColor.rgb,vec3(.3,.6,.1));
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.76,1.)*(.3+lum*1.25),vFx.y*(.16+.42*smoothstep(1.,.05,vWy)));`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(mix(mix(roughness,.3,vMat.y)+sf.z,.35,vFx.y*.25*smoothstep(1.,.05,vWy)),.08,1.);')

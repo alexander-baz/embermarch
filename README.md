@@ -12,21 +12,21 @@ An unofficial Lineage 2 fan game: a 3D survivors-like roguelike in the browser. 
 
 - **Five races and class transfers as in Chronicle 1.** Start as a human, elven, dark elven or orcish fighter or mystic, or as a dwarven fighter. Take the first profession at level 20 and the second at level 40: 58 classes in all, 31 of them second professions.
 - **Skills open at their Chronicle 1 levels.** 160 active skills and 141 passives follow the class skill lists, so a Spellhowler gets Hurricane at 40 and a Gladiator gets sonic skills at 40 and later. Stronger versions replace earlier ones.
-- **Looted gear in grades D, C, B, A and S.** Weapon, helmet, armor, gloves, boots, necklace, two earrings and two rings, in four rarities. Epic items carry one of 18 effects, Legendary items one of 22 powers. The weapon and all four armor pieces you put on change how the hero looks.
+- **Looted gear from No Grade to S.** The grade follows your level: D from 20, C from 40, B from 52, A from 61, S from 70. Cards show P. Atk., M. Atk., Atk. Spd., P. Def. or M. Def. of the item. Weapon, helmet, armor, gloves, boots, necklace, two earrings and two rings, in four rarities. Epic items carry one of 18 effects, Legendary items one of 22 powers. The weapon and all four armor pieces you put on change how the hero looks.
 - **Full sets.** A helmet, armor, gloves and boots of one grade give a set bonus that depends on the armor type.
 - **Four hunting grounds**: Talking Island, Ruins of Despair, Cruma Tower and Dragon Valley, each with nine monsters of its own. In Dragon Valley the last boss is always Antharas.
 - **Every race dresses its own way.** Elves wear leaf-shaped pauldrons and greens, dark elves black leather with high collars, orcs furs and tusks, dwarves broad belts and aprons, in every grade.
 - **Player killers.** Twice in a hunt a red-named character of another profession comes for you with skills of that class, and drops loot when beaten.
 - **Field raids** named after Chronicle 1 raid bosses, such as Madness Beast, Patriarch Kuroboros and Stakato Queen Zyrnna, come with a guard and drop a treasure chest.
 - **Raid bosses**: Queen Ant, Core and Orfen on the way, then Antharas or Baium at the end.
-- **The Merchant of Mammon** comes with new goods every two minutes, from D grade early on to S grade late, sells soulshot packs, and packs up when everything is sold.
+- **The Merchant of Mammon** comes with new goods every two minutes, from No Grade early on to S grade late, sells soulshot packs, and packs up when everything is sold.
 - **Hunting quests** named after the Chronicle 1 repeatable ones: bring wolf pelts, skulls or venom sacs for adena, shots and gear.
 - **A town to start from.** Every hunt begins among townsfolk: a gatekeeper or a researcher, seated players with private stores, and guards who cut down monsters that come too close. The chat window has All, Shout, Trade and Party tabs.
 - **A party.** At levels 10 and 30 adventurers offer to hunt with you: healers, tanks, buffers and damage dealers of 18 professions. They fight on their own, fall and get resurrected, and have their own party window.
 - **Newbie Guide and Prophet** bless you with Might, Shield, Wind Walk, Haste, Focus and Death Whisper. Active blessings sit next to the status window.
 - **Champions, trials and altars** that pay out treasure chests during a run, and dyes from the Symbol Maker between runs, kept in the browser's local storage.
 
-Names are taken from Lineage 2, some of them from later chronicles, and a few are made up to fit. Skill levels follow the Chronicle 1 class skill lists on l2hub.info. Damage, effects and all other numbers are this game's own.
+Names are taken from Lineage 2, some of them from later chronicles, and a few are made up to fit. Skill levels follow the Chronicle 1 class skill lists on l2hub.info, and so do P. Atk., P. Def. and M. Def. of items that exist there; items from later chronicles have values of this game's own. An item works through the bonuses on its card. Damage, effects and all other numbers are this game's own.
 
 ## Controls
 

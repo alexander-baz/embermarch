@@ -1,7 +1,7 @@
 import { PK_AT, PKS, PKNAMES, TOWNS, RAIDS, MATES, NICKS, PARTY_AT, HUNTS, BUFFS, BLESS, FOES, BOSSES, AFFIX, RARITY, FINAL_AT } from './data.js';
 import { SK, PS, ALWAYS, stOf, rootOf, COL } from './skills.js';
 import { CLASSES, WEAPONS, RAID, JOB_LV, ACT_SLOTS, PAS_SLOTS, known, lineOf } from './classes.js';
-import { rollItem, refit, suitOf, suitStats, FITS, SLOTS, KIND, BAG } from './items.js';
+import { rollItem, tierAt, refit, suitOf, suitStats, FITS, SLOTS, KIND, BAG } from './items.js';
 const DOTS = [['burn', 'burnD', 'burnT', 'd_burn'], ['bleed', 'bleedD', 'bleedT', 'd_bleed'], ['poison', 'poisonD', 'poisonT', 'd_poison']];
 const TAU = Math.PI * 2, rnd = Math.random, CELL = 2.5, pick = a => a[rnd() * a.length | 0];
 export const MAX_FOES = 360;
@@ -20,7 +20,7 @@ export class Sim {
     this.grid = new Map(); this.boss = null; this.bossN = 0; this.finalDone = false; this.over = false; this.won = false;
     this.spawnAcc = 0; this.dashT = 0; this.dashCd = 0; this.dashMax = 1; this.dashX = 0; this.dashZ = 0; this.inv = 0; this.hurtCd = 0; this.eliteAt = 50; this.eliteN = 0; this.spin = 0;
     this.rerolls = 2 + (meta.reroll || 0); this.revive = meta.wind || 0; this.pending = 0; this.dealt = {}; this.solids = []; this.hitFlash = 0; this.ult = 0; this.ulting = null; this.streak = 0; this.bestStreak = 0; this.lungeT = 0; this.answerCd = 0; this.wardCd = 0; this.tempestCd = 2; this.feastN = 0; this.nearN = 0; this.poiAt = 18; this.poiN = 0; this.guideN = 0; this.party = []; this.asked = 0; this.raidN = 0; this.pkN = 0; this.pk = null; this.guards = TOWNS[zone.id].folk.filter(f => f.guard).map(f => ({ ...f, cd: 1, atk: 0 })); this.urnAt = 6; this.eventN = 0; this.casts = 0; this.webT = 0;
-    for (const slot of ['weapon', 'armor']) this.equip(rollItem(hero, 0, meta.kit ? 1 : 0, { slot, grade: 0, skills: this.skills.map(q => q.id) })); this.recalc(); this.hp = this.maxhp; this.bar = this.barMax;
+    for (const slot of ['weapon', 'armor']) this.equip(rollItem(hero, 0, meta.kit ? 1 : 0, { slot, tier: 0, skills: this.skills.map(q => q.id) })); this.recalc(); this.hp = this.maxhp; this.bar = this.barMax;
   }
   toNext(l) { return l >= 75 ? 1e9 : Math.floor(2 + l + l ** 2 * .17 + l ** 3 * .003); }
   fresh1(id, r, bonus) { return { id, r, cd: .3, max: 1, bonus, units: [] }; }
@@ -46,7 +46,7 @@ export class Sim {
   sell(it) { this.bag = this.bag.filter(i => i !== it); this.silver += it.price; }
   stash(it) { this.bag.push(it); if (this.bag.length > BAG) { const w = this.bag.reduce((a, b) => b.power < a.power ? b : a); this.sell(w); if (this.on.sold) this.on.sold(w); } }
   gain(it) { const free = FITS[it.slot].some(k => !this.gear[k]); if (free) this.equip(it); else this.stash(it); this.on.gear(it, free); }
-  roll(q, o = {}) { return rollItem(this.hero, this.t, q, { ...o, skills: this.skills.map(s => s.id), have: this.legs }); }
+  roll(q, o = {}) { return rollItem(this.hero, this.t, q, { ...o, lvl: this.lvl, skills: this.skills.map(s => s.id), have: this.legs }); }
   loot(min = 0, slot) { return this.roll(Math.max(min, this.rarity()), { slot }); }
   chestItems(tier) { const l = Object.keys(KIND), out = [], n = tier > 1 ? 3 : 2; for (let i = 0; i < n; i++) out.push(this.loot(tier > 2 || (tier > 1 && !i) ? 2 : 1, l.splice(rnd() * l.length | 0, 1)[0])); return out.sort((a, b) => b.q - a.q); }
   heal(n) { this.hp = Math.min(this.maxhp, this.hp + n); }
@@ -269,15 +269,15 @@ export class Sim {
       const q = Math.atan2(g.x - m.x, g.z - m.z), c = P.c || (P.role === 'heal' ? 0xfff0a8 : W.kind === 'shot' ? 0xb8f07a : 0xc8d8ff); this.delayed.push({ t: .2, f: () => { if (m.down > 0) return; if (far) this.shots.push({ k: 'soul', mate: 1, src: 'party', x: m.x + Math.sin(q) * .7, z: m.z + Math.cos(q) * .7, y: 1.5, vx: Math.sin(q) * 17, vz: Math.cos(q) * 17, a: q, life: 1.4, dmg: D * (P.area ? 1.2 : 1), tgt: g, br: P.area ? 1.9 : .7, st: {}, d: {}, B: 1, c, hit: new Set() }); else { this.fx.arc(m.x, m.z, q, R + .4, P.wide ? 1.1 : .8, 0xe8e0d0); this.near(m.x, m.z, R + .4, (e, ex, ez) => { if (Math.abs(wrapA(Math.atan2(ex, ez) - q)) < (P.wide ? 1.3 : .8) || e === g) this.hurt(e, e === g ? D : D * .7, 'party', Math.sin(q) * 3, Math.cos(q) * 3); }); } } }); if (!g.boss && rnd() < .4) m.tgt = null;
     });
   }
-  stage() { return Math.min(4, this.t / 118 | 0); }
+  stage() { return Math.max(0, tierAt(this.lvl) - 1); }
   spot() { const a = this.moving ? Math.atan2(this.mx, this.mz) + (rnd() - .5) * 1.6 : rnd() * TAU, d = 17 + rnd() * 6; return this.clear(this.x + Math.sin(a) * d, this.z + Math.cos(a) * d, 2.4); }
   restock() {
-    const old = this.pois.find(p => p.k === 'merchant' && !p.done), g = this.stage(); if (old?.open) { this.shopAt = this.t + 4; return; } this.shopAt = this.t + 120; this.shopN++; if (old) { old.done = true; old.fade = 1; }
-    const [x, z] = this.spot(); this.pois.push({ k: 'merchant', x, z, r: 2.6, p: 0, done: false, open: false, age: 0, g, stock: this.wares(g) }); this.on.poi('merchant', g);
+    const old = this.pois.find(p => p.k === 'merchant' && !p.done), g = this.stage(), ng = !tierAt(this.lvl); if (old?.open) { this.shopAt = this.t + 4; return; } this.shopAt = this.t + 120; this.shopN++; if (old) { old.done = true; old.fade = 1; }
+    const [x, z] = this.spot(); this.pois.push({ k: 'merchant', x, z, r: 2.6, p: 0, done: false, open: false, age: 0, g, ng, stock: this.wares(g, ng) }); this.on.poi('merchant', g, ng);
   }
-  wares(g) {
+  wares(g, ng) {
     const Q = [[0, 0, 1, 1, 1], [0, 1, 1, 1, 2], [1, 1, 2, 2, 2], [1, 1, 2, 2, rnd() < .5 ? 3 : 2], [1, 2, 2, 2, 3]][g].sort(() => rnd() - .5), first = pick(['weapon', 'armor']), rest = Object.keys(KIND).filter(k => k !== first), cost = { weapon: 1.25, armor: 1.25, neck: 1, ear: 1, ring: 1 };
-    return Q.map((q, i) => { const slot = i ? rest.splice(rnd() * rest.length | 0, 1)[0] : first, item = this.roll(q, { slot, grade: g }); return { item, cost: Math.round([18, 40, 90, 180, 300][g] * [1, 1.6, 2.6, 4.4][q] * (cost[slot] || .9)), sold: false }; });
+    return Q.map((q, i) => { const slot = i ? rest.splice(rnd() * rest.length | 0, 1)[0] : first, item = this.roll(q, { slot, tier: ng ? 0 : g + 1 }); return { item, cost: Math.round((ng ? .7 : 1) * [18, 40, 90, 180, 300][g] * [1, 1.6, 2.6, 4.4][q] * (cost[slot] || .9)), sold: false }; });
   }
   meal() { return 14 + this.stage() * 9; }
   shopDone(p) { p.open = true; p.p = 0; p.cool = this.t + 8; if (p.stock.every(q => q.sold)) { p.done = true; this.on.log(`The Merchant of Mammon is sold out. New goods arrive in ${Math.max(1, Math.round(this.shopAt - this.t))} s.`); } }
