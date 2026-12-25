@@ -11,7 +11,7 @@ export const body = key => done[key];
 export const loadBody = key => store[key] ||= Promise.all([loadBase(), get(key)]).then(([b, d]) => done[key] = make(b, d, SHAPE[key]));
 const SHAPE = {
   'elf-f': { sh: .92, to: .9, tz: .92, li: .89, leg: 1.05 }, 'elf-m': { sh: .97, to: .95, tz: .95, li: .93, leg: 1.04 }, 'dark-f': { sh: .95, to: .92, tz: .94, li: .93, leg: 1.035 }, 'dark-m': { sh: .98, to: .96, tz: .97, li: .96, leg: 1.03 },
-  'orc-f': { sh: 1.13, to: 1.1, tz: 1.12, li: 1.16, leg: .98 }, 'orc-m': { sh: 1.05, to: 1.04, tz: 1.04, li: 1.08, leg: 1 }, 'dwarf-f': { sh: 1.07, to: 1.1, tz: 1.1, li: 1.13, leg: .92 }
+  'orc-f': { sh: 1.13, to: 1.1, tz: 1.12, li: 1.16, leg: .98 }, 'orc-m': { sh: 1.05, to: 1.04, tz: 1.04, li: 1.08, leg: 1 }, 'orc-w': { sh: 1.07, to: 1.0, tz: 1.02, li: 1.08, leg: 1.01 }, 'dwarf-w': { sh: 1.02, to: 1.02, tz: 1.03, li: 1.06, leg: .95 }, 'dwarf-f': { sh: 1.07, to: 1.1, tz: 1.1, li: 1.13, leg: .92 }
 };
 function warp(f, pos, b, { sh, to, tz, li, leg }) {
   const J = i => [f[i * 3], f[i * 3 + 1], f[i * 3 + 2]], hy = f[1], zc = f[5], xs = f[9], ys = f[10], xt = f[27], q = new Float32Array(3), Y = y => y < hy ? y * leg : y + hy * (leg - 1), sm = v => (v = Math.max(0, Math.min(1, v))) * v * (3 - 2 * v), seg = {}, end = { 5: 15, 8: 16 };

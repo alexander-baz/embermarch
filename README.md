@@ -10,7 +10,7 @@ An unofficial Lineage 2 fan game: a 3D survivors-like roguelike in the browser. 
 
 ## The game
 
-- **Five races and class transfers as in Chronicle 1.** Start as a human, elven, dark elven or orcish fighter or mystic, or as a dwarven fighter. Take the first profession at level 20 and the second at level 40: 58 classes in all, 31 of them second professions.
+- **Five races and class transfers as in Chronicle 1.** Start as a human, elven, dark elven or orcish fighter or mystic, or as a dwarven fighter, male or female. Take the first profession at level 20 and the second at level 40: 58 classes in all, 31 of them second professions.
 - **Skills open at their Chronicle 1 levels.** 160 active skills and 141 passives follow the class skill lists, so a Spellhowler gets Hurricane at 40 and a Gladiator gets sonic skills at 40 and later. Stronger versions replace earlier ones.
 - **Looted gear from No Grade to S.** The grade follows your level: D from 20, C from 40, B from 52, A from 61, S from 70. Cards show P. Atk., M. Atk., Atk. Spd., P. Def. or M. Def. of the item. Weapon, helmet, armor, gloves, boots, necklace, two earrings and two rings, in four rarities. Epic items carry one of 18 effects, Legendary items one of 22 powers. The weapon and all four armor pieces you put on change how the hero looks.
 - **Full sets.** A helmet, armor, gloves and boots of one grade give a set bonus that depends on the armor type.
