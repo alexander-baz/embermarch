@@ -25,10 +25,14 @@ function drape(b, pos, zc) {
   for (let p = 0; p < 7; p++) { const q = zm.slice(), w = xm.slice(); for (let k = 0; k < N; k++) { const a = Math.max(0, k - 1), c = Math.min(N - 1, k + 1); q[k] = zm[k] * .5 + (zm[a] + zm[c]) * .25; w[k] = Math.max(xm[k], (xm[a] + xm[c]) / 2); } zm = q; xm = w; }
   for (const i of L) { const t = at(pos[i * 3 + 1]), k = t | 0, f = t - k, z = zm[k] + (zm[k + 1] - zm[k]) * f, p = Math.min(1, Math.abs(pos[i * 3]) / (xm[k] + (xm[k + 1] - xm[k]) * f)), e = zc + (z - zc) * Math.sqrt(1 - p ** 2.6), g = Math.min(1, (1 - p) * 4) * Math.min(1, t / 3) * Math.min(1, (N - 1 - t) / 4) * .92; pos[i * 3 + 2] += (e - pos[i * 3 + 2]) * g; }
 }
+function waist(f, b, pos) {
+  const hy = f[1], H = f[10] - hy, zc = f[5], G = (u, c, w) => Math.exp(-(((u - c) / w) ** 2));
+  for (let i = 0; i < b.n; i++) { let w = 0; for (let k = 0; k < 4; k++) if (b.si[i * 4 + k] < 2) w += b.sw[i * 4 + k] / 255; if (w < .01) continue; const u = (pos[i * 3 + 1] - hy) / H, n = G(u, .38, .2), h = u < 0 ? 1 : G(u, 0, .16); pos[i * 3] *= 1 + w * (.055 * h - .15 * n); pos[i * 3 + 2] = zc + (pos[i * 3 + 2] - zc) * (1 - w * .08 * n); }
+}
 function make(b, d, shape, fem) {
   const f = new Float32Array(d.slice(0, 240)), q = new Int16Array(d, 240), n = b.n, pos = Float32Array.from(q, v => v / 12000); if (shape) warp(f, pos, b, shape); const nor = new Float32Array(n * 3), B = { ...b, pos, nor, j: {}, m: {}, inv: {}, off: {} }, P = k => new V(f[k * 3], f[k * 3 + 1], f[k * 3 + 2]);
   JOINTS.forEach((k, i) => B.j[k] = P(i)); B.grip = { l: P(15), r: P(16) }; B.eye = { l: P(17), r: P(18) }; B.top = f[58]; B.h = f[58];
-  if (fem) drape(b, pos, f[5]);
+  if (fem) { waist(f, b, pos); drape(b, pos, f[5]); }
   const a = new V(), c = new V(), e = new V(), { idx } = b; for (let i = 0; i < idx.length; i += 3) { const [x, y, z] = [idx[i] * 3, idx[i + 1] * 3, idx[i + 2] * 3]; a.fromArray(pos, y).sub(e.fromArray(pos, x)); c.fromArray(pos, z).sub(e); a.cross(c); for (const k of [x, y, z]) { nor[k] += a.x; nor[k + 1] += a.y; nor[k + 2] += a.z; } }
   for (let i = 0; i < n; i++) { const l = Math.hypot(nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2]) || 1; nor[i * 3] /= l; nor[i * 3 + 1] /= l; nor[i * 3 + 2] /= l; }
   for (const k of JOINTS) { const dir = NEXT[k] ? B.j[NEXT[k]].clone().sub(B.j[k]) : k[1] === 'h' ? B.grip[k[0]].clone().sub(B.j[k]) : DOWN.clone(), Q = new THREE.Quaternion().setFromUnitVectors(DOWN, dir.normalize()); B.m[k] = new THREE.Matrix4().compose(B.j[k], Q, new V(1, 1, 1)); B.inv[k] = B.m[k].clone().invert(); }
