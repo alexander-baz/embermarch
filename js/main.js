@@ -1,4 +1,4 @@
-import { AFFIX, BUFFS, ZONES, FORGE, LABELS, RARITY, VIGILS, DEEDS, MATES, ROLES, CHAT, NICKS } from './data.js';
+import { AFFIX, BUFFS, ZONES, FORGE, LABELS, RARITY, VIGILS, DEEDS, MATES, ROLES, CHAT, NICKS, MASTERS } from './data.js';
 import { SK, PS, ALWAYS, UNIT, stOf, rootOf } from './skills.js';
 import { ACT_SLOTS, CLASSES, BASES, WEAPONS, ARMORS, RACE, DASH, ULT, traits, known, lineOf } from './classes.js';
 import { SLOTS, KIND, SUIT, GRADES, LEGENDS, PERKS, BAG, line, effect, suitOf, suitStats, itemIcon } from './items.js';
@@ -80,7 +80,7 @@ function levelUp() {
 }
 function transfer(l) {
   sfx('good'); setTimeout(() => sfx('epic'), 300); deal(l.length); const t = CLASSES[l[0]].tier; current = l.map(id => ({ job: id }));
-  open(`<h2>Class transfer</h2><p>Level ${sim.lvl}. Choose your ${t > 1 ? 'second' : 'first'} profession.</p><div class="cards jobs" style="--n:${l.length}">${l.map((id, i) => { const c = CLASSES[id]; return box(i, t > 1 ? 3 : 2, c.color, ['H_' + id, `W_${c.weapon}_${t * 2}`], c.name, `${WEAPONS[c.weapon].name}, ${ARMORS[c.armor].toLowerCase()}`, `<span>${c.line}</span><span class="hint">${traits(c)}. ${c.to.length ? 'At level 40: ' + c.to.map(q => CLASSES[q].name).join(', ') + '.' : ''}</span><span class="new">${actives(c).slice(0, 8).map(([k]) => `<i title="${sName(k)}">${ic('s_' + k)}</i>`).join('')}</span>`); }).join('')}</div>`, ''); $('sheet').querySelectorAll('.card').forEach(b => b.onclick = () => choose(+b.dataset.i)); if (bot) choose(0);
+  open(`<h2>Class transfer</h2><p><b class="npc">${MASTERS[CLASSES[l[0]].race][/mage$/.test(save.hero) ? 1 : 0][t - 1]}:</b> ${t > 1 ? 'You have proven yourself. Choose the path you will follow to the end.' : `You have reached level ${sim.lvl}, ${sim.hero.name}. It is time to choose your profession.`}</p><div class="cards jobs" style="--n:${l.length}">${l.map((id, i) => { const c = CLASSES[id]; return box(i, t > 1 ? 3 : 2, c.color, ['H_' + id, `W_${c.weapon}_${t * 2}`], c.name, `${WEAPONS[c.weapon].name}, ${ARMORS[c.armor].toLowerCase()}`, `<span>${c.line}</span><span class="hint">${traits(c)}. ${c.to.length ? 'At level 40: ' + c.to.map(q => CLASSES[q].name).join(', ') + '.' : ''}</span><span class="new">${actives(c).slice(0, 8).map(([k]) => `<i title="${sName(k)}">${ic('s_' + k)}</i>`).join('')}</span>`); }).join('')}</div>`, ''); $('sheet').querySelectorAll('.card').forEach(b => b.onclick = () => choose(+b.dataset.i)); if (bot) choose(0);
 }
 function invite() {
   sfx('good'); const l = sim.seekers(); deal(l.length); view.scout(l.map(m => m.cls), sim.lvl); current = l.map(m => ({ mate: m }));

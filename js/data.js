@@ -28,7 +28,10 @@ export const ZONES = [
     cast: { mudling: ['Ruin Imp', 'imp'], bristle: ['Brown Bear', 'bear'], bat: ['Ruin Bat', 'bat', 1], footman: ['Skeleton Infantryman', 'skeleton'], acolyte: ['Wandering Eye', 'wanderEye'], pyre: ['Poison Spider', 'poison'], husk: ['Zombie Warrior', 'zombie'], drummer: ['Undead Priest', 'priest'], knight: ['Veelan Bugbear Warrior', 'bugbear'] } },
   { id: 'citadel', name: 'Cruma Tower', text: 'Marsh below the tower', hard: 1.34, mode: 2, ground: ['#434a38', '#56603f', '#37452f', '#74786f'], tint: [[.62, .95, .86], [.62, 1.3, 1.5], [.55, .72, 1.02]], mist: 0x8fc4cc, air: 0x9fd8ff, foes: ['mudling', 'bat', 'footman', 'acolyte', 'knight', 'bristle', 'pyre', 'husk', 'drummer'], bosses: ['orfen', 'core', 'queenant'], finals: ['antharas', 'baium'],
     calls: { swarm: 'The wasps are coming', ring: 'Stakatos have you surrounded', march: 'The tower guard marches' },
-    cast: { mudling: ['Giant Crimson Ant', 'ant'], bristle: ['Dire Wolf', 'direWolf'], bat: ['Stinger Wasp', 'wasp', 1], footman: ['Marsh Stakato Soldier', 'stakato'], acolyte: ['Monster Eye Gazer', 'gazerEye'], pyre: ['Giant Mist Leech', 'leech'], husk: ['Perum', 'perum'], drummer: ['Toad Lord', 'toadLord'], knight: ['Death Knight', 'deathKnight'] } }
+    cast: { mudling: ['Giant Crimson Ant', 'ant'], bristle: ['Dire Wolf', 'direWolf'], bat: ['Stinger Wasp', 'wasp', 1], footman: ['Marsh Stakato Soldier', 'stakato'], acolyte: ['Monster Eye Gazer', 'gazerEye'], pyre: ['Giant Mist Leech', 'leech'], husk: ['Perum', 'perum'], drummer: ['Toad Lord', 'toadLord'], knight: ['Death Knight', 'deathKnight'] } },
+  { id: 'valley', name: 'Dragon Valley', text: 'Red canyon of the land dragon', hard: 1.36, mode: 3, ground: ['#7a4c32', '#9a6e4c', '#5c3624', '#6e5a4c'], tint: [[.92, .9, .86], [.88, .84, .8], [.8, .76, .74]], mist: 0xd8a888, air: 0xffa05a, foes: ['mudling', 'bat', 'footman', 'bristle', 'acolyte', 'pyre', 'husk', 'drummer', 'knight'], bosses: ['orfen', 'queenant', 'core'], finals: ['antharas'],
+    calls: { swarm: 'Harpies dive from the cliffs', ring: 'Cave Servants have you surrounded', march: 'The guard of Antharas marches' },
+    cast: { mudling: ['Wyrm', 'wyrm'], bristle: ['Windsus', 'windsus'], bat: ['Harpy', 'harpy', 1], footman: ['Cave Servant', 'caveServant'], acolyte: ['Medusa', 'medusa'], pyre: ['Shackle', 'shackle'], husk: ['Hunter Gargoyle', 'gargoyle'], drummer: ['Malruk Succubus', 'succubus'], knight: ['Headless Knight', 'headless'] } }
 ];
 export const BUFFS = {
   might: ['Might', 'p_might', '12% more damage', { dmg: 12 }], shield: ['Shield', 'p_shield', '15% less damage taken', { guard: 18 }], windwalk: ['Wind Walk', 'p_wind_walk', '10% faster feet', { speed: 10 }], empower: ['Empower', 'p_empower', '12% more damage', { dmg: 12 }],
@@ -39,7 +42,8 @@ export const BLESS = [{ body: ['might', 'shield', 'windwalk'], mind: ['empower',
 export const HUNTS = {
   moor: [['Brigands Sweep', 'mudling', 'Goblin Necklace'], ['Bring Wolf Pelts', 'bristle', 'Wolf Pelt'], ['Tarantula\u2019s Spider Silk', 'bat', 'Spider Silk'], ['Hunt the Orcs', 'footman', 'Orc Amulet'], ['Collect Arrowheads', 'acolyte', 'Orcish Arrowhead'], ['Shards of Golem', 'husk', 'Golem Shard'], ['Skirmish with the Werewolves', 'drummer', 'Werewolf Head'], ['Invaders of the Holy Land', 'knight', 'Orc Leader Insignia']],
   quarry: [['Offspring of Nightmares', 'mudling', 'Imp Horn'], ['Grim Collector', 'footman', 'Skeleton Skull'], ['Sweetest Venom', 'pyre', 'Venom Sac'], ['Scent of Death', 'husk', 'Zombie Skin'], ['Dark Winged Spies', 'bat', 'Bat Fang'], ['Rancher\u2019s Plea', 'bristle', 'Bear Hide'], ['Bones Tell the Future', 'drummer', 'Bone Fragment'], ['Vanquish Remnants', 'knight', 'Cross Badge']],
-  citadel: [['Destroy Plague Carriers', 'mudling', 'Ant Mandible'], ['Catch the Wind', 'bat', 'Wasp Wing'], ['Sea of Spores Fever', 'footman', 'Stakato Shell'], ['Trade with the Ivory Tower', 'acolyte', 'Gazer Eye'], ['Reclaim the Land', 'knight', 'Old Crest'], ['Collector\u2019s Dream', 'bristle', 'Dire Wolf Fang'], ['Blood Fiend', 'pyre', 'Leech Blood'], ['Adept of Taste', 'drummer', 'Toad Lord Back Skin']]
+  citadel: [['Destroy Plague Carriers', 'mudling', 'Ant Mandible'], ['Catch the Wind', 'bat', 'Wasp Wing'], ['Sea of Spores Fever', 'footman', 'Stakato Shell'], ['Trade with the Ivory Tower', 'acolyte', 'Gazer Eye'], ['Reclaim the Land', 'knight', 'Old Crest'], ['Collector\u2019s Dream', 'bristle', 'Dire Wolf Fang'], ['Blood Fiend', 'pyre', 'Leech Blood'], ['Adept of Taste', 'drummer', 'Toad Lord Back Skin']],
+  valley: [['Trial of the Seeker', 'acolyte', 'Medusa Scale'], ['Test of the Summoner', 'mudling', 'Wyrm Talon'], ['Testimony of Trust', 'bristle', 'Windsus Mane'], ['Arrow of Vengeance', 'bat', 'Harpy Feather'], ['Trial of the Scholar', 'pyre', 'Shackle Scalp'], ['Coin of Magic', 'knight', 'Blood Dragon Coin'], ['Song of the Hunter', 'footman', 'Cave Servant Mark'], ['Audience with the Land Dragon', 'husk', 'Gargoyle Fragment']]
 };
 export const VIGILS = ['Harbingers of War', 'Age of Splendor', 'Rise of Darkness', 'Scions of Destiny', 'Oath of Blood'];
 export const FORGE = {
@@ -67,6 +71,10 @@ export const TOWNS = {
   citadel: {
     props: [['portal', 9.6, -12, -.4], ['brazier', -4.4, -6.2, 0], ['brazier', 4.6, -6.6, 0], ['brazier', -9, 3.8, 0], ['brazier', 9.4, 3.6, 0], ['gwall', 15.4, -2.6, 1.4], ['gcol2', 1.4, -13, 0]],
     guide: [-3.4, -3.8], folk: [{ name: 'Baldur', shop: 'Soulshot: C Grade', cls: 'bounty_hunter', g: 2, x: -4.4, z: 3.9, a: 2.4, sit: 2 }, { name: 'Ossian', shop: 'WTB Mithril Ore', buy: 1, cls: 'gladiator', g: 2, x: 4.4, z: 4.1, a: -2.5, sit: 1 }, { name: 'Mozella', title: 'Gatekeeper', cls: 'elder', g: 3, x: 5.4, z: -5.6, a: -.4, bare: 1 }, { name: 'Lorain', title: 'Researcher', cls: 'warsmith', g: 0, x: -6.8, z: .8, a: .9 }]
+  },
+  valley: {
+    props: [['camp', 11, -11.5, -.5], ['brazier', -4.4, -6.2, 0], ['brazier', 4.6, -6.6, 0], ['brazier', -9, 3.8, 0], ['brazier', 9.4, 3.6, 0], ['tusks', -7.2, -7.4, .4], ['tusks', 14.6, 1.6, 2.6]],
+    guide: [-3.4, -3.8], folk: [{ name: 'Dunning', shop: 'Soulshot: B Grade', cls: 'warsmith', g: 3, x: -4.4, z: 3.9, a: 2.4, sit: 1 }, { name: 'Velthas', shop: 'WTB Stone of Purity', buy: 1, cls: 'abyss_walker', g: 3, x: 4.4, z: 4.1, a: -2.5, sit: 2 }, { name: 'Theodric', title: 'Eternal Watchman of Antharas', cls: 'paladin', g: 0, x: 5.4, z: -4.6, a: -.4, bare: 1 }, { name: 'Clarissa', title: 'Gatekeeper', cls: 'spellsinger', g: 2, x: -6.8, z: .4, a: .9, bare: 1 }]
   }
 };
 export const PARTY_AT = [10, 30], ROLES = { heal: 'Healer', tank: 'Tank', buff: 'Buffer', deal: 'Damage dealer' };
@@ -100,5 +108,10 @@ export const CHAT = {
 export const RAIDS = {
   moor: [{ type: 'drummer', as: 'bristle', name: 'Madness Beast', scale: 2.3, cry: 'The Madness Beast is hunting nearby' }, { type: 'knight', as: 'footman', name: 'Patriarch Kuroboros', scale: 2.3, cry: 'Patriarch Kuroboros leads his guard' }],
   quarry: [{ type: 'husk', as: 'husk', name: 'Zombie Lord Farakelsus', scale: 2.3, cry: 'Zombie Lord Farakelsus walks again' }, { type: 'drummer', as: 'footman', name: 'Soul Scavenger', scale: 2.3, cry: 'The Soul Scavenger is collecting souls' }],
+  valley: [{ type: 'husk', as: 'footman', name: 'Gargoyle Lord Sirocco', scale: 2.4, cry: 'Gargoyle Lord Sirocco descends' }, { type: 'footman', as: 'footman', name: 'Cave Servant Lord Ishka', scale: 2.3, cry: 'Cave Servant Lord Ishka calls the guard' }],
   citadel: [{ type: 'bat', as: 'bat', name: 'Tiger Hornet', scale: 3, cry: 'The Tiger Hornet leaves its nest' }, { type: 'footman', as: 'footman', name: 'Stakato Queen Zyrnna', scale: 2.7, cry: 'Stakato Queen Zyrnna is near' }]
+};
+export const MASTERS = {
+  human: [['Grand Master Roien', 'Grand Master Sedrick'], ['Grand Magister Gallint', 'Grand Magister Jurek']], elf: [['Sentinel Rayen', 'Master Cobendell'], ['Magister Greenis', 'Grand Magister Arkenias']],
+  dark: [['Grand Master Tronix', 'Grand Master Brecson'], ['Magister Harne', 'Grand Magister Karmiell']], orc: [['High Prefect Osborn', 'High Prefect Penatus'], ['Seer Livina', 'High Prefect Ladanza']], dwarf: [['Head Blacksmith Mendio', 'Head Blacksmith Kusto'], ['Warehouse Chief Reed', 'Warehouse Chief Gesto']]
 };

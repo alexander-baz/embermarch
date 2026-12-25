@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const [src, out, pw] = process.argv.slice(2), { chromium } = createRequire(pw + '/')('playwright');
-export const GROUND = { moor: ['leafy_grass', 'brown_mud_dry', 'mossy_cobblestone'], quarry: ['grass_path_3', 'brown_mud_rocks_01', 'rock_tile_floor'], citadel: ['brown_mud_03', 'sparse_grass', 'large_sandstone_blocks_01'] };
+export const GROUND = { moor: ['leafy_grass', 'brown_mud_dry', 'mossy_cobblestone'], quarry: ['grass_path_3', 'brown_mud_rocks_01', 'rock_tile_floor'], citadel: ['brown_mud_03', 'sparse_grass', 'large_sandstone_blocks_01'], valley: ['red_mud_stones', 'rocky_trail_02', 'dry_riverbed_rock'] };
 export const DETAIL = { a: ['rock_boulder_dry-d', 'brown_leather-h', 'rough_linen-d'], b: ['rusty_metal_04-d', 'bark_brown_02-d', 'hessian_230-d'] };
 const uri = n => 'data:image/jpeg;base64,' + readFileSync(`${src}/${n}.jpg`).toString('base64'), b = await chromium.launch({ channel: 'chrome' }), p = await b.newPage(); mkdirSync(out, { recursive: true });
 await p.evaluate(() => {

@@ -65,9 +65,10 @@ uniform float uTs;vec4 surf(float k,vec3 o,vec3 n){o*=uTs;
  else if(k<3.5){float q=tg(u,a,b,vec2(.42,.1)).a,w=tg(u,a,b,vec2(1.4)).g;h=q;t=(.62+.5*smoothstep(.2,.62,q))*(.74+.5*w);r=-.1;s=.028;}
  else if(k<4.5){vec2 p=u*vec2(7.,6.);float o=floor(p.y),y=fract(p.y),d=length(vec2(fract(p.x+.5*mod(o,2.))-.5,1.-y)*vec2(1.05,1.));if(d>.68)d=length(vec2(fract(p.x+.5*mod(o+1.,2.))-.5,y)*vec2(1.05,1.));float fw=clamp(1.-(length(a)+length(b))*5.,0.,1.),w=tg(u,a,b,vec2(.7)).r;float e=smoothstep(.6,.68,d);h=mix(.5,d*(1.-e),fw);t=mix(1.,(.62+.72*d)*(1.-.5*e),fw)*(.72+.5*w);r=-.2;s=.045;}
  else if(k<5.5){float q=tg(u,a,b,vec2(.7)).b,w=tg(u,a,b,vec2(.5,2.2)).r;h=smoothstep(0.,.5,q)*.4+w*.6;t=.62+.55*w+.18*smoothstep(.25,.0,q);r=-.36;s=.026;}
- else if(k<6.5){float q=da(u,a,b,.8).b,w=tg(u,a,b,vec2(.45,.2)).r;h=q;t=(.74+.42*q)*(.72+.5*w);r=.16;s=.014;}
+ else if(k<6.5){float q=da(u,a,b,2.2).b,w=tg(u,a,b,vec2(.45,.2)).r;h=q;t=(.9+.16*q)*(.82+.32*w);r=.16;s=.005;}
  else if(k<7.5){float q=da(u,a,b,.34).r,w=tg(u,a,b,vec2(.21)).g,z=da(u,a,b,1.3).r;h=q*.7+z*.3;t=(.4+.95*q)*(.72+.5*w)*(.8+.4*z);r=.12;s=.09;}
  else if(k<8.5){float q=db(u,a,b,.55).r,w=tg(u,a,b,vec2(.5)).r;h=w*.7+q*.3;t=(.84+.16*q)*(.8+.34*w);r=.18-.2*w-.08*q;s=.0014;}
+ else if(k>13.5){float oy=o.y/uTs,an=atan(o.x,o.z+.06),fd=1.-smoothstep(.45,1.05,oy),fw=textureLod(uNoise,vec2(an*.16,oy*.12),3.).a,fs=sin(an*13.+fw*4.5+sin(an*3.)*1.3);fs=fs*.5+.5;fs=pow(fs,.8);float q=da(u,a,b,2.2).b,w=tg(u,a,b,vec2(.3,.14)).r,l=k>14.5?etch(u*1.9)*clamp(1.15-(length(a)+length(b))*22.,0.,1.):0.;h=q*.2+fs*fd*2.6+l*.5;t=(.88+.2*q)*(.84+.28*w)*(1.+.75*l)*mix(1.,.6+.56*fs,fd);r=.1-.2*l;s=.013;}
  else if(k>12.5){float q=da(u,a,b,.9).g,w=tg(u,a,b,vec2(.7)).r,l=etch(u*2.3)*clamp(1.15-(length(a)+length(b))*22.,0.,1.);h=(q*.6+w*.4)*.4+.6-l*.6;t=(.76+.36*q)*(.7+.54*w)*(1.-.5*l);r=-.08-.14*(w-.5);s=.016;}
  else if(k>11.5){float q=da(u,a,b,.8).b,w=tg(u,a,b,vec2(.45,.2)).r,l=etch(u*1.9)*clamp(1.15-(length(a)+length(b))*22.,0.,1.);h=q*.4+l*.6;t=(.74+.42*q)*(.72+.5*w)*(1.+.75*l);r=.12-.22*l;s=.014;}
  else if(k>10.5){float q=db(u,a,b,.55).r,w=tg(u,a,b,vec2(.5)).r,l=etch(u*2.6)*clamp(1.15-(length(a)+length(b))*22.,0.,1.);h=(w*.7+q*.3)*.3+.7-l*.7;t=(.84+.16*q)*(.8+.34*w)*(1.-.62*l);r=.14-.2*w-.08*q+.2*l;s=.012;}

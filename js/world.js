@@ -6,7 +6,7 @@ const HP = Math.PI / 2;
 const COMMON = `
 uniform sampler2D uNoise;uniform float uTime,uMode,uWet;uniform vec3 uG0,uG1,uG2,uG3;
 float pathM(vec2 p){float a=textureLod(uNoise,p*.0045+.13,1.).g;float w=textureLod(uNoise,p*.05,2.).r*.05;return 1.-smoothstep(.012,.105,abs(a-.5)+w-.02);}
-float paveM(vec2 p){float a=pathM(p);if(uMode<.5)return a;float q=textureLod(uNoise,p*.0165+.21,0.).r;return max(a*(uMode<1.5?.0:1.),uMode<1.5?smoothstep(.44,.64,q):smoothstep(.36,.56,q));}
+float paveM(vec2 p){float a=pathM(p);if(uMode<.5)return a;float q=textureLod(uNoise,p*.0165+.21,0.).r;return max(a*(uMode<1.5?.0:1.),uMode<1.5?smoothstep(.44,.64,q):uMode<2.5?smoothstep(.36,.56,q):smoothstep(.52,.68,q));}
 float dirtM(vec2 p){return smoothstep(.44,.66,textureLod(uNoise,p*.031+.3,0.).g);}
 float wetM(vec2 p){return smoothstep(.6,.72,textureLod(uNoise,p*.017+.4,1.).r)*uWet;}
 vec3 groundC(vec2 p){float a=textureLod(uNoise,p*.011,0.).r,b=textureLod(uNoise,p*.047+.3,0.).g,c=textureLod(uNoise,p*.19,0.).r;
@@ -76,6 +76,7 @@ function ridgeMat(k) { const u = { color: { value: new THREE.Color() }, fogC: { 
 function skyline(mode) {
   const B = (w, h, d, x, y, z, r = 0, t = 1) => { const g = new THREE.CylinderGeometry(w * t, w, h, d); g.rotateY(r); g.translate(x, y + h / 2, z); return g; }, Z = -66;
   if (mode === 2) return [B(6.6, 6, 8, -11, -1, Z, .2, .86), B(5, 10, 8, -11, 5, Z, .2, .84), B(4.6, 1.4, 8, -11, 15, Z, .2, 1.08), B(3.7, 8, 8, -11, 16.4, Z, .2, .84), B(3.5, 1.2, 8, -11, 24.4, Z, .2, 1.1), B(2.4, 5, 8, -11, 25.6, Z, .2, .5), B(.5, 5, 4, -11, 30.4, Z, 0, .05), ...[-6.4, 6.4].flatMap(x => [B(1.3, 12, 6, -11 + x, -1, Z + 2, 0, .8), B(1.5, 3.4, 6, -11 + x, 11, Z + 2, 0, .02)])];
+  if (mode === 3) return [[-26, 20, 6, .7], [-17, 27, 4.6, .55], [-10, 17, 3.4, .72], [3, 13, 5, .8], [13, 22, 4.4, .6], [23, 16, 6, .78]].flatMap(([x, h, w, t], i) => [B(w, h, 7, x, -1, Z, i * 1.3, t), B(w * t * 1.12, h * .16, 6, x + .3, h - 1.6, Z, i, .86), B(w * .5, h * .55, 5, x + w * .95, -1, Z + 2, i * 2, .5)]);
   if (mode === 1) return [[-22, 13, 2.2], [-15, 9, 1.8], [-9, 15, 2.4], [2, 7, 1.6], [16, 11, 2]].flatMap(([x, h, w], i) => [B(w, h, 7, x, -1, Z, i, .88), B(w * 1.05, .9, 7, x, h - 1, Z, i), B(w * .5, 1.8 + i % 2, 4, x + w * .4, h - .2, Z, i, .3)]);
   return [B(2.4, 2, 4, -13, 2, Z, .8, .9), B(1.7, 17, 4, -13, 3.5, Z, .8, .62), B(1.05, 2.6, 4, -13, 20.5, Z, .8, .02)];
 }
@@ -112,14 +113,15 @@ export class World {
     if (M === 0) { add(tuft(12, .56, .017, ['#b4c060', '#93a848', '#c8c080']), 15000 * K | 0, S, { min: .2, wind: .42 }); add(tuft(12, .9, .016, ['#cdc27a', '#aa9a58']), 2600 * K | 0, S, { min: .56, wind: .6, cluster: .06 }); add(flower(['#d85a86', '#ffc2d4']), 1500 * K | 0, S, { min: .5, wind: .3, tint: 0, cluster: .05 }); add(flower(['#6a6ad8', '#d5d2ff']), 1000 * K | 0, S, { min: .6, wind: .3, tint: 0, cluster: .043 }); }
     if (M === 1) { add(tuft(12, .5, .015, ['#e0b070', '#c98d50']), 5200 * K | 0, S, { min: .52, wind: .5, cluster: .07 }); add(tuft(9, .32, .017, ['#8d9a4c', '#c9a85c']), 3000 * K | 0, S, { min: .55, wind: .4, tint: 0 }); }
     if (M === 2) { add(tuft(11, .46, .018, ['#8aa870', '#5f8a60']), 12000 * K | 0, S, { min: .3, wind: .3, path: .4 }); add(tuft(11, 1.15, .02, ['#7fc49a', '#b9d89a']), 1200 * K | 0, S, { min: .62, wind: .5, cluster: .05 }); add(flower(['#3fb0c4', '#d8fbff']), 900 * K | 0, S, { min: .52, wind: .3, tint: 0, cluster: .05 }); }
-    const peb = build([sto(stone(3, 0, 2), M === 1 ? ['#6e624a', '#b8a882'] : M === 2 ? ['#52666a', '#a3b5ab'] : ['#5a5f55', '#a2a695'], [0, .06, 0], [.34, .22, .28]), sto(stone(4, 0, 1), M === 1 ? '#94866a' : '#7f867b', [.26, .04, .1], [.18, .12, .16])], { ao: 0 }); add(peb, (M === 1 ? 2600 : 900) * K | 0, S, { min: .3, wind: 0, tint: 0, path: -.4, scale: [.25, M === 1 ? 1.15 : 1] });
+    if (M === 3) { add(tuft(10, .42, .015, ['#d8a860', '#b8804a']), 4200 * K | 0, S, { min: .55, wind: .5, cluster: .07 }); add(tuft(8, .7, .014, ['#c89858', '#8a5a38']), 900 * K | 0, S, { min: .62, wind: .6, cluster: .06 }); }
+    const peb = build([sto(stone(3, 0, 2), M === 1 ? ['#6e624a', '#b8a882'] : M === 3 ? ['#6a4434', '#b8866a'] : M === 2 ? ['#52666a', '#a3b5ab'] : ['#5a5f55', '#a2a695'], [0, .06, 0], [.34, .22, .28]), sto(stone(4, 0, 1), M === 1 ? '#94866a' : M === 3 ? '#9a6a50' : '#7f867b', [.26, .04, .1], [.18, .12, .16])], { ao: 0 }); add(peb, (M % 2 ? 2600 : 900) * K | 0, S, { min: .3, wind: 0, tint: 0, path: -.4, scale: [.25, M % 2 ? 1.15 : 1] });
     const set = SETS[zone.id]; this.mat = propMat(); this.dep = propDepth(); this.total = set.props.reduce((a, b) => a + b[1], 0); this.markSum = set.marks.reduce((a, b) => a + b[1], 0); moss(set.moss[0], set.moss[1], set.wet); this.cap = {};
     for (const [src, l, n] of [[PROPS, set.props, 70], [MARKS, set.marks, 9]]) for (const [k] of l) { const m = new THREE.InstancedMesh(src[k].g(), this.mat, n); this.cap[k] = n; m.customDepthMaterial = this.dep; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; this.group.add(m); this.props[k] = m; }
     this.ridge.traverse(o => o.isMesh && (o.geometry.dispose(), o.material.dispose())); this.ridge.clear(); this.ridges = [[70, 9, .12], [98, 19, .3]].map(([R, H, seed], k) => {
-      const p = [], ix = [], N = 220, hh = i => { const t = i / N * 40; let h = (.35 + .3 * Math.sin(t * 1.1 + seed * 9) + .2 * Math.sin(t * 2.7 + seed * 31) + .12 * Math.sin(t * 6.3)) * H; const c = Math.floor(i / 5) * 7919 % 23; if (k === 0 && zone.mode === 2 && c < 9) h = H * (.5 + c * .07) + (i % 2) * .7; if (zone.mode === 1) h *= .75; return Math.max(.4, h); };
+      const p = [], ix = [], N = 220, hh = i => { const t = i / N * 40; let h = (.35 + .3 * Math.sin(t * 1.1 + seed * 9) + .2 * Math.sin(t * 2.7 + seed * 31) + .12 * Math.sin(t * 6.3)) * H; const c = Math.floor(i / 5) * 7919 % 23; if (k === 0 && zone.mode === 2 && c < 9) h = H * (.5 + c * .07) + (i % 2) * .7; if (zone.mode === 1) h *= .75; if (zone.mode === 3) h = H * (.55 + .28 * Math.sin(Math.floor(i / 7) * 2.3 + seed * 20) + .12 * Math.sin(i * 1.9) * (i % 7 > 4 ? 1 : .2)) * 1.25; return Math.max(.4, h); };
       for (let i = 0; i <= N; i++) { const a = i / N * 6.2832, i2 = i % N; p.push(Math.sin(a) * R, -2, Math.cos(a) * R, Math.sin(a) * R, hh(i2), Math.cos(a) * R); if (i < N) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); const m = new THREE.Mesh(g, ridgeMat(k)); m.frustumCulled = false; m.renderOrder = -4 + (1 - k) * .5; m.material.depthWrite = false; this.ridge.add(m); return m; }); this.ridge.add(...skyline(zone.mode).map(g => { const m = new THREE.Mesh(g, this.ridges[0].material); m.frustumCulled = false; m.renderOrder = -3.4; return m; }));
-    this.air.material.uniforms.mode.value = zone.mode;
+    this.air.material.uniforms.mode.value = zone.mode === 3 ? 1 : zone.mode;
   }
   lay(px, pz) {
     const G = 7.2, L = 44, ci = Math.round(px / G), cj = Math.round(pz / G), k = ci + ',' + cj; if (k === this.cell) return; this.cell = k;

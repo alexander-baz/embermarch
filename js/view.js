@@ -1,6 +1,7 @@
 import { THREE, U, P, build, charMat, charDepth, xray, ball, rock, details } from './gfx.js';
 import { extraGeo } from './models.js';
 import { FOE, ready } from './foes.js';
+import './valley.js';
 import { ALLY, make, ready as called } from './pets.js';
 import { thin } from './flesh.js';
 import { bossModel, raise, drive } from './bosses.js';
@@ -29,7 +30,8 @@ const DAY = [
 const MOOD = [
   { hor: { .52: 0xe6a05e, 1: 0xe89a62 }, top: { .52: 0x4a5c84, 1: 0x4c5a80 } },
   { top: { 0: 0x7c8590, .34: 0x7a7868, .52: 0x5a5148, .68: 0x1c2628, .9: 0x242e2e, 1: 0x5a5048, 1.2: 0x8f9a9c }, hor: { 0: 0xd8cba8, .34: 0xd6bf8c, .52: 0xc99a5c, .68: 0x46564e, .9: 0x5c6a5a, 1: 0xc48e58, 1.2: 0xffe2a8 }, sun: { 0: 0xfff0d6, .34: 0xffe4bc, .52: 0xffbe84, .68: 0xa9cbb8, .9: 0xb4d2bc }, hemi: { 0: 0xd2cdb8, .34: 0xccbf9c, .52: 0xb8a284, .68: 0x7f9a90, .9: 0x88a294, 1: 0xaa9680 }, tint: { 0: [1.01, 1, .97], .34: [1.02, 1, .95], .52: [1.04, .99, .93], .68: [.97, 1.03, .98], .9: [.98, 1.03, .96] } },
-  { top: { 0: 0x3c6a78, .34: 0x2f5a6a, .52: 0x2a4658, .68: 0x0e2430, .9: 0x122a34, 1: 0x2c4a58, 1.2: 0x5c9aa8 }, hor: { 0: 0xa9cfc8, .34: 0x92bab2, .52: 0x86a08e, .68: 0x2c5a62, .9: 0x3c6a6c, 1: 0x9a9c84, 1.2: 0xd8f0d8 }, sun: { 0: 0xf0f4dc, .34: 0xe8ecc8, .52: 0xf0cc94, .68: 0x90d8dc, .9: 0x9cdcd8 }, hemi: { 0: 0xb4d4d4, .34: 0xa4c8c6, .52: 0x94b0ac, .68: 0x64a0aa, .9: 0x6ca8ac, 1: 0x90aca4 }, tint: { 0: [.97, 1.02, 1.01], .34: [.96, 1.02, 1.01], .52: [.99, 1.01, .98], .68: [.92, 1.02, 1.06], .9: [.93, 1.02, 1.05] } }
+  { top: { 0: 0x3c6a78, .34: 0x2f5a6a, .52: 0x2a4658, .68: 0x0e2430, .9: 0x122a34, 1: 0x2c4a58, 1.2: 0x5c9aa8 }, hor: { 0: 0xa9cfc8, .34: 0x92bab2, .52: 0x86a08e, .68: 0x2c5a62, .9: 0x3c6a6c, 1: 0x9a9c84, 1.2: 0xd8f0d8 }, sun: { 0: 0xf0f4dc, .34: 0xe8ecc8, .52: 0xf0cc94, .68: 0x90d8dc, .9: 0x9cdcd8 }, hemi: { 0: 0xb4d4d4, .34: 0xa4c8c6, .52: 0x94b0ac, .68: 0x64a0aa, .9: 0x6ca8ac, 1: 0x90aca4 }, tint: { 0: [.97, 1.02, 1.01], .34: [.96, 1.02, 1.01], .52: [.99, 1.01, .98], .68: [.92, 1.02, 1.06], .9: [.93, 1.02, 1.05] } },
+  { top: { 0: 0x6a7c96, .34: 0x74708a, .52: 0x5a3e4a, .68: 0x281c30, .9: 0x34222e, 1: 0x6a3a38, 1.2: 0xa09aa8 }, hor: { 0: 0xe8c4a0, .34: 0xe8b088, .52: 0xe0804c, .68: 0x6a4450, .9: 0x8a5048, 1: 0xe87a48, 1.2: 0xffd8a8 }, sun: { 0: 0xffeccc, .34: 0xffdcb0, .52: 0xffa868, .68: 0xc8b0d8, .9: 0xe0a898, 1: 0xff9058 }, hemi: { 0: 0xe0ccbc, .34: 0xd8bca4, .52: 0xc49a8c, .68: 0x9484a8, .9: 0xa88a90, 1: 0xb48a7c }, tint: { 0: [1.03, 1, .96], .34: [1.04, .99, .94], .52: [1.05, .98, .93], .68: [1.02, .98, 1.02], .9: [1.04, .98, .98] } }
 ];
 const DAYS = MOOD.map(m => DAY.map(d => K({ ...d, ...Object.fromEntries(Object.entries(m).filter(([, t]) => t[d.at] !== undefined).map(([k, t]) => [k, t[d.at]])) })));
 
@@ -192,7 +194,7 @@ export class View {
     if (a.cape) moveCape(a.cape, sim?.dashT > 0 ? 1.4 : v * .95, T, d); const fx = a.mat.userData.u.uFx.value; fx.x = sim ? sim.hitFlash ** 2 * .06 : 0; fx.w = this.sparkT * .12 + (sim?.inv > .2 ? .35 : 0); fx.y = sim?.webT > 0 ? .5 : 0; if (sim?.bar > 1) { this.halo(px, 1.3, pz, 3.6, 0x6fb8ff, .1 + .16 * Math.min(1, sim.bar / 40)); }
     this.sparkT = Math.max(0, this.sparkT - dt); const wq = sim ? sim.gear.weapon?.q || 0 : 1, tm = [1, 3, 6, 9][wq]; a.weapon.getWorldPosition(V); V2.set(0, a.spec.glowAt, 0).applyQuaternion(a.weapon.getWorldQuaternion(D.quaternion)).multiplyScalar(a.ws * h.scale.x).add(V); const gc = [0xffe0b0, 0x5cc4ff, 0xd583ff, 0xffb52e][wq]; if (tm) this.halo(V2.x, V2.y, V2.z, .8 + tm * .1, gc, .07 + tm * .022); if (this.sparkT > 0) this.halo(V2.x, V2.y, V2.z, 2.8, 0xa8d8ff, this.sparkT * 3.4); if (tm > 5 && rnd() < .3) this.fx.burst(V2.x, V2.y, V2.z, gc, 1, 1, { size: .12, life: .6, grav: -1, hdr: 3 });
     if (this.ghostN > 0 && (this.ghostT -= dt) <= 0) { this.ghostT = .045; this.ghostN--; const g = this.ghosts[this.ghostN], src = [], dst = []; h.traverse(o => o.userData.x || src.push(o)); g.traverse(o => dst.push(o)); src.forEach((o, i) => { dst[i].position.copy(o.position); dst[i].quaternion.copy(o.quaternion); }); g.scale.copy(h.scale); g.visible = true; g.t = .34; g.gm.color.set(this.gc); } for (const g of this.ghosts) if (g.t > 0) { g.t -= dt; g.visible = g.t > 0; g.gm.opacity = g.t * .8; }
-    if (v > .7 && live && s * (this.ls || 0) < 0) this.fx.smoke(px, .1, pz, 1, .8, this.zone.mode === 1 ? 0xb08060 : 0x7a7460, .5, .22); this.ls = s;
+    if (v > .7 && live && s * (this.ls || 0) < 0) this.fx.smoke(px, .1, pz, 1, .8, this.zone.mode % 2 ? 0xb08060 : 0x7a7460, .5, .22); this.ls = s;
   }
 
   drawSim(sim, dt) {

@@ -14,7 +14,7 @@ An unofficial Lineage 2 fan game: a 3D survivors-like roguelike in the browser. 
 - **Skills open at their Chronicle 1 levels.** 160 active skills and 141 passives follow the class skill lists, so a Spellhowler gets Hurricane at 40 and a Gladiator gets sonic skills at 40 and later. Stronger versions replace earlier ones.
 - **Looted gear in grades D, C, B, A and S.** Weapon, helmet, armor, gloves, boots, necklace, two earrings and two rings, in four rarities. Epic items carry one of 18 effects, Legendary items one of 22 powers. The weapon and all four armor pieces you put on change how the hero looks.
 - **Full sets.** A helmet, armor, gloves and boots of one grade give a set bonus that depends on the armor type.
-- **Three hunting grounds**: Talking Island, Ruins of Despair and Cruma Tower, each with nine monsters of its own.
+- **Four hunting grounds**: Talking Island, Ruins of Despair, Cruma Tower and Dragon Valley, each with nine monsters of its own. In Dragon Valley the last boss is always Antharas.
 - **Field raids** named after Chronicle 1 raid bosses, such as Madness Beast, Patriarch Kuroboros and Stakato Queen Zyrnna, come with a guard and drop a treasure chest.
 - **Raid bosses**: Queen Ant, Core and Orfen on the way, then Antharas or Baium at the end.
 - **The Merchant of Mammon** comes with new goods every two minutes, from D grade early on to S grade late, sells soulshot packs, and packs up when everything is sold.
@@ -60,7 +60,7 @@ Then open http://127.0.0.1:8791. An internet connection is needed for Three.js a
 | `js/items.js` | Gear generation, item effects, set bonuses and legendary powers |
 | `js/heroes.js`, `js/arms.js` | Hair, armor and weapon models by class and grade |
 | `js/rig.js` | Body loader, skeleton and the armor that is shaped from the body surface |
-| `js/foes.js` | The 27 monsters of the three locations |
+| `js/foes.js`, `js/valley.js` | The 36 monsters of the four locations |
 | `js/flesh.js` | Builds monster bodies: smooth creature shapes, dressed and posed humanoids, fur, light versions for crowds |
 | `js/pets.js`, `js/bosses.js` | Servitor and raid boss models |
 | `js/moves.js`, `js/crowd.js` | Motion clips on the hero skeleton, weapon kits, and the same clips baked for crowds of humanoid monsters |
@@ -83,5 +83,5 @@ Armor, weapons, monsters, props and sound are generated in code; bodies and grou
 - Fonts: Alegreya Sans and Marcellus SC from Google Fonts.
 - Hero and humanoid monster bodies: the [MakeHuman](https://github.com/makehumancommunity/makehuman) base mesh and body targets (CC0), reshaped for each race.
 - Human motion clips from [Mesh2Motion](https://github.com/Mesh2Motion/mesh2motion-app) (animations are CC0), transferred onto the game skeleton.
-- Ground and material textures from [Poly Haven](https://polyhaven.com/) (CC0): leafy_grass, brown_mud_dry, mossy_cobblestone, grass_path_3, brown_mud_rocks_01, rock_tile_floor, brown_mud_03, sparse_grass, large_sandstone_blocks_01, rock_boulder_dry, brown_leather, rough_linen, rusty_metal_04, bark_brown_02, hessian_230.
+- Ground and material textures from [Poly Haven](https://polyhaven.com/) (CC0): leafy_grass, brown_mud_dry, mossy_cobblestone, grass_path_3, brown_mud_rocks_01, rock_tile_floor, brown_mud_03, sparse_grass, large_sandstone_blocks_01, red_mud_stones, rocky_trail_02, dry_riverbed_rock, rock_boulder_dry, brown_leather, rough_linen, rusty_metal_04, bark_brown_02, hessian_230.
 - Scenery textures from [Poly Haven](https://polyhaven.com/) (CC0): bark_brown_02, rough_block_wall, yellow_stone_wall, rock_face_03, grey_roof_tiles_02, weathered_planks, worn_plaster_wall, stone_brick_wall_001, rusty_metal_grid, thatch_roof_angled, white_plaster_rough_01, and leaf atlases of the models island_tree_01, fir_sapling_medium and jacaranda_tree.
