@@ -150,7 +150,7 @@ add('requiem', 'Requiem', 'nova', 'holy', 'A prayer for the dead. Foes around yo
 add('repose', 'Repose', 'area', 'holy', 'Peace settles on a crowd. It slows and weakens.', { dmg: 46, r: 4, weak: 32, slow: 40, dur: 4, cd: 4 });
 add('hold_undead', 'Hold Undead', 'area', 'holy', 'Light holds a crowd still.', { dmg: 56, r: 3.8, stun: 1.6, cd: 4.4 });
 
-add('chill_flame', 'Chill Flame', 'bolt', 'ice', 'A cold flame that keeps burning.', { dmg: 32, n: 1, gn: .5, r: 2.1, cd: 1.3, burn: 9 });
+add('chill_flame', 'Chill Flame', 'bolt', 'ice', 'A cold flame that keeps burning.', { dmg: 28, n: 1, gn: .5, r: 2.1, cd: 1.3, burn: 9 });
 add('frost_flame', 'Frost Flame', 'bolt', 'ice', 'A colder flame. It slows as it burns.', { dmg: 44, n: 1, gn: .5, r: 2.3, cd: 1.3, burn: 14, slow: 25, dur: 2 }, 'chill_flame');
 add('freezing_flame', 'Freezing Flame', 'bolt', 'ice', 'Frozen fire that spreads over the ground.', { dmg: 60, n: 2, gn: .5, r: 2.4, cd: 1.5, burn: 22, slow: 35, dur: 2.2, ground: 1 }, 'frost_flame');
 add('life_drain', 'Life Drain', 'drain', 'blood', 'Pulls life out of a foe.', { dmg: 26, n: 1, leech: 1.6, cd: 2.2 });

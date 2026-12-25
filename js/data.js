@@ -50,6 +50,43 @@ export const FORGE = {
 };
 export const DEEDS = {
   boss: { name: 'Raid boss slayer', text: 'Bring down any raid boss', gain: 60 }, dawn: { name: 'Dragon slayer', text: 'Beat a final boss', gain: 200 }, job1: { name: 'First class transfer', text: 'Reach level 20 and take a profession', gain: 60 }, job2: { name: 'Second class transfer', text: 'Reach level 40 and take the second profession', gain: 150 }, jobs9: { name: 'Path of many', text: 'Take nine different second professions', gain: 400 }, legend: { name: 'Epic drop', text: 'Wear a legendary item', gain: 120 },
+  party: { name: 'Looking for party', text: 'Take a companion into your party', gain: 60 },
   hunt8: { name: 'Quest journal', text: 'Finish 8 hunting quests in one run', gain: 80 },
   kills2k: { name: 'Grinder', text: 'Fell 2,000 foes in one run', gain: 100 }, streak: { name: 'Full buff', text: 'Fell 300 foes without being hurt', gain: 100 }, suit: { name: 'Full set', text: 'Wear a helmet, armor, gloves and boots of one grade', gain: 100 }, dressed: { name: 'Fully dressed', text: 'Fill all ten gear slots', gain: 60 }, trial: { name: 'Trial of the Challenger', text: 'Finish a trial circle', gain: 50 }, alldawn: { name: 'Hero of Aden', text: 'Win in every land', gain: 400 }
 };
+export const TOWNS = {
+  moor: {
+    props: [['house', 9.8, -12.6, -.38], ['house', -18.5, -2, 1.35], ['house', 19, -3.5, -1.3], ['shrine', .4, -21, 0], ['well', 6.4, 2.6, .4], ['cart', 12.2, -5.6, 1.9], ['lantern', -4.9, -7.4, .4], ['lantern', 5.2, -7.8, 2.6], ['lantern', -9.6, 3.4, 0], ['lantern', 10.4, 4.6, 3], ['fence', -12.6, 6.6, .5], ['fence', 13.8, 7.2, -.5], ['bloom', -6.6, -5, 1], ['bloom', 14.6, -8.4, 2]],
+    guide: [-3.4, -3.8], folk: [{ name: 'Roxxy', title: 'Gatekeeper', cls: 'elder', g: 1, x: 3.6, z: -5.2, a: -.35, bare: 1 }, { name: 'Leon', title: 'Guard', cls: 'warlord', g: 1, x: -7.4, z: 1.2, a: -.9, guard: 1 }, { name: 'Arnold', title: 'Guard', cls: 'warlord', g: 1, x: 8.2, z: -1.4, a: .8, guard: 1 }]
+  },
+  quarry: {
+    props: [['brazier', -4.6, -6, 0], ['brazier', 5.4, -6.4, 0], ['brazier', -8.8, 3.6, 0], ['brazier', 9, 4, 0], ['swall', 11.6, -9.6, -.7], ['swall', 14.6, -1.6, 1.4], ['pillar2', 3.2, -12, 0], ['pillar', 8.4, -12.4, 0]],
+    guide: [-3.4, -3.8], folk: [{ name: 'Praga', title: 'Guard', cls: 'warlord', g: 1, x: -7.2, z: 1.4, a: -.9, guard: 1 }, { name: 'Curtis', title: 'Guard', cls: 'warlord', g: 1, x: 7.8, z: -2, a: .8, guard: 1 }]
+  },
+  citadel: {
+    props: [['portal', 9.6, -12, -.4], ['brazier', -4.4, -6.2, 0], ['brazier', 4.6, -6.6, 0], ['brazier', -9, 3.8, 0], ['brazier', 9.4, 3.6, 0], ['gwall', 15.4, -2.6, 1.4], ['gcol2', 1.4, -13, 0]],
+    guide: [-3.4, -3.8], folk: [{ name: 'Mozella', title: 'Gatekeeper', cls: 'elder', g: 3, x: 5.4, z: -5.6, a: -.4, bare: 1 }, { name: 'Lorain', title: 'Researcher', cls: 'warsmith', g: 0, x: -6.8, z: .8, a: .9 }]
+  }
+};
+export const PARTY_AT = [10, 30], ROLES = { heal: 'Healer', tank: 'Tank', buff: 'Buffer', deal: 'Damage dealer' };
+export const MATES = {
+  bishop: { role: 'heal', heal: .12, does: 'Heals you when you are hurt and raises fallen party members twice as fast.' },
+  elder: { role: 'heal', heal: .09, mods: { zeal: 25 }, does: 'Heals you when you are hurt. Recharge fills your MP faster.' },
+  shillien_elder: { role: 'heal', heal: .09, mods: { leech: .3 }, does: 'Heals you when you are hurt. Vampiric Rage gives life back for every kill.' },
+  paladin: { role: 'tank', mods: { guard: 12 }, does: 'Aggression pulls foes away from you. Holds the front line.' },
+  temple_knight: { role: 'tank', mods: { guard: 12 }, does: 'Aggression pulls foes away from you. Holds the front line.' },
+  dark_avenger: { role: 'tank', mods: { guard: 12 }, does: 'Aggression pulls foes away from you. Holds the front line.' },
+  shillien_knight: { role: 'tank', mods: { guard: 12 }, does: 'Aggression pulls foes away from you. Holds the front line.' },
+  prophet: { role: 'buff', mods: { dmg: 7, guard: 14, speed: 4 }, does: 'Might, Shield and Wind Walk stay on you while the Prophet stands.' },
+  swordsinger: { role: 'buff', mods: { guard: 12, crit: 6, speed: 4 }, does: 'Song of Earth, Song of Hunter and Song of Wind stay on you while the Swordsinger stands.' },
+  bladedancer: { role: 'buff', mods: { dmg: 7, critd: 25, aspd: 6 }, does: 'Dance of Warrior, Dance of Fire and Dance of Fury stay on you while the Bladedancer stands.' },
+  warcryer: { role: 'buff', mods: { dmg: 6, aspd: 12 }, does: 'Chant of Battle and Chant of Fury stay on you while the Warcryer stands.' },
+  hawkeye: { role: 'deal', does: 'Shoots from afar. Hits bosses hard.', raid: 1.5 },
+  silver_ranger: { role: 'deal', does: 'Shoots from afar. Hits bosses hard.', raid: 1.5 },
+  sorcerer: { role: 'deal', area: 1, does: 'Throws fire into the thick of the crowd.', c: 0xff7a33 },
+  spellsinger: { role: 'deal', area: 1, does: 'Throws ice into the thick of the crowd.', c: 0x8fdcff },
+  treasure_hunter: { role: 'deal', does: 'Backstabs whatever comes close. Hits bosses hard.', raid: 1.5 },
+  destroyer: { role: 'deal', wide: 1, does: 'Wide blows with a two-handed sword.' },
+  bounty_hunter: { role: 'deal', wide: 1, mods: { silver: 15 }, does: 'Fights beside you and spoils foes for extra adena.' }
+};
+export const NICKS = [['Aldren', 'Sylvain', 'Toral', 'Varek', 'Doriath', 'Gromkar', 'Orsted', 'Rurik', 'Calder', 'Theron'], ['Mirelle', 'Nerissa', 'Kessa', 'Ilmara', 'Ysolde', 'Nymeth', 'Selka', 'Thessaly', 'Liriel', 'Amarys']];

@@ -18,7 +18,9 @@ An unofficial Lineage 2 fan game: a 3D survivors-like roguelike in the browser. 
 - **Raid bosses**: Queen Ant, Core and Orfen on the way, then Antharas or Baium at the end.
 - **The Merchant of Mammon** comes with new goods every two minutes, from D grade early on to S grade late, sells soulshot packs, and packs up when everything is sold.
 - **Hunting quests** named after the Chronicle 1 repeatable ones: bring wolf pelts, skulls or venom sacs for adena, shots and gear.
-- **Newbie Guide and Prophet** wait on the field with Might, Shield, Wind Walk, Haste, Focus and Death Whisper. Active blessings sit next to the status window.
+- **A town to start from.** Every hunt begins among townsfolk: a gatekeeper or a researcher, and guards who cut down monsters that come too close.
+- **A party.** At levels 10 and 30 adventurers offer to hunt with you: healers, tanks, buffers and damage dealers of 18 professions. They fight on their own, fall and get resurrected, and have their own party window.
+- **Newbie Guide and Prophet** bless you with Might, Shield, Wind Walk, Haste, Focus and Death Whisper. Active blessings sit next to the status window.
 - **Champions, trials and altars** that pay out treasure chests during a run, and dyes from the Symbol Maker between runs, kept in the browser's local storage.
 
 Names are taken from Lineage 2, some of them from later chronicles, and a few are made up to fit. Skill levels follow the Chronicle 1 class skill lists on l2hub.info. Damage, effects and all other numbers are this game's own.

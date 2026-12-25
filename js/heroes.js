@@ -88,32 +88,32 @@ const SHIELD = [
   () => [kite({ c: ['#7a8ab8', '#ffffff'], rim: '#ffe8a8', mark: '#3a5ab0', s: .96 }), gem('#8ae8ff', [0, .1, .1], [.18, .22, .08], 4)], () => [kite({ c: ['#1a0408', '#8a2a2a'], rim: '#d84a4a', mark: '#14080a', s: .96 }), both(bon(cone(5), ['#2a0a0e', '#c84a4a'], [.34, .3, .02], [.1, .3, .08], [0, 0, -.9])), gem('#ff2a3a', [0, .1, .1], [.18, .22, .08], 4)]
 ];
 const heavy = [
-  { p: ['#3a3632', '#8c847a'], t: ['#5a4628', '#a88a56'], a: '#4e201c', c: ['#33241a', '#6a4a32'] },
-  { p: ['#50565f', '#c4cad2'], t: ['#6a5024', '#c49c54'], a: '#22335c', c: ['#18223e', '#3c4f7c'] },
-  { p: ['#222738', '#66708e'], t: ['#66696f', '#c6cad2'], a: '#4a1a22', c: ['#2a1016', '#6a2630'], s: 1 },
-  { p: ['#1a282e', '#4c7884'], t: ['#7a8088', '#dce2e6'], a: '#123a44', c: ['#0c2028', '#27545f'], g: '#5af0ff', s: 2 },
-  { p: ['#6e6a60', '#e4decf'], t: ['#84601e', '#e6ba58'], a: '#64140f', c: ['#3e0c0a', '#8c2a20'], g: '#ffb03a', s: 3 }
+  { n: 0, k: 2, p: ['#2c1b12', '#6a4830'], t: ['#5a4e3c', '#b8a98a'], a: '#4e201c', c: ['#33241a', '#6a4a32'] },
+  { n: 1, p: ['#50565f', '#c4cad2'], t: ['#6a5024', '#c49c54'], a: '#22335c', c: ['#18223e', '#3c4f7c'] },
+  { n: 2, p: ['#1c1f2c', '#59617c'], t: ['#66696f', '#c6cad2'], a: '#4a1a22', c: ['#2a1016', '#6a2630'], s: 1 },
+  { n: 3, p: ['#1a282e', '#4c7884'], t: ['#7a8088', '#dce2e6'], a: '#123a44', c: ['#0c2028', '#27545f'], g: '#5af0ff', s: 2 },
+  { n: 4, k: 4, p: ['#561a0c', '#c05a2c'], t: ['#84601e', '#f0c868'], a: '#7a1814', c: ['#3e0c0a', '#8c2a20'], g: '#ffb03a', s: 3 }
 ];
 const lite = [
   { p: ['#3a2a1a', '#7e6242'], t: ['#4e4030', '#967c56'], a: '#3a4426', c: ['#6e6048', '#c4b698'] },
   { p: ['#2c2a2c', '#6a645f'], t: ['#565c62', '#a8aeb4'], a: '#2a4a5a', c: ['#20303a', '#4c6674'], s: 1 },
   { p: ['#22304a', '#5a74a0'], t: ['#70767e', '#c6ccd2'], a: '#c0c6d0', c: ['#1c2536', '#465a7c'], f: 1, s: 1 },
-  { p: ['#2a1e24', '#6e4a54'], t: ['#76602e', '#cfae68'], a: '#5a1c30', c: ['#281820', '#563040'], g: '#ffa0d8', s: 2 },
+  { p: ['#5c5060', '#c8bac8'], t: ['#7a5c1e', '#dcb45c'], a: '#5a1c50', c: ['#2c1630', '#643a6c'], g: '#ffa0d8', s: 2 },
   { p: ['#1c2c22', '#50785c'], t: ['#80652c', '#d6b468'], a: '#5a1610', c: ['#18261e', '#3c6048'], g: '#ffd23a', s: 3, k: 4 }
 ];
 const robeM = [
-  { p: ['#22283e', '#586590'], t: ['#5a4e38', '#a08a60'], c: ['#1a1e30', '#3e486c'] },
-  { p: ['#3e1418', '#90403a'], t: ['#6c5024', '#c09a54'], c: ['#2a0e12', '#682824'], s: 1 },
-  { p: ['#8a8478', '#e0dacb'], t: ['#7c5c20', '#cfa04c'], c: ['#5a1e16', '#a8442e'], g: '#ff9a4a', s: 1, u: 1 },
-  { p: ['#1a1e34', '#48547f'], t: ['#7a8a94', '#ccd8de'], c: ['#101424', '#2c3862'], g: '#6ae8ff', s: 2 },
-  { p: ['#a09070', '#eee4ca'], t: ['#8a661c', '#e6be5c'], c: ['#501420', '#98303c'], g: '#ffe060', s: 3, u: 1 }
+  { n: 0, p: ['#22283e', '#586590'], t: ['#5a4e38', '#a08a60'], c: ['#1a1e30', '#3e486c'] },
+  { n: 1, p: ['#3e1418', '#90403a'], t: ['#6c5024', '#c09a54'], c: ['#2a0e12', '#682824'], s: 1 },
+  { n: 2, p: ['#8a8478', '#e0dacb'], t: ['#7c5c20', '#cfa04c'], c: ['#5a1e16', '#a8442e'], g: '#ff9a4a', s: 1, u: 1 },
+  { n: 3, p: ['#1a1e34', '#48547f'], t: ['#7a8a94', '#ccd8de'], c: ['#101424', '#2c3862'], g: '#6ae8ff', s: 2 },
+  { n: 4, p: ['#a09070', '#eee4ca'], t: ['#8a661c', '#e6be5c'], c: ['#501420', '#98303c'], g: '#ffe060', s: 3, u: 1 }
 ];
 const robeW = [
-  { p: ['#2a3a36', '#64827c'], t: ['#5a4e38', '#a08a60'], c: ['#3e3a30', '#827a66'] },
-  { p: ['#2c1a34', '#6a4c7a'], t: ['#5e646c', '#b0b6bc'], c: ['#1e1226', '#4a3056'], s: 1 },
-  { p: ['#24344e', '#6884a4'], t: ['#787e88', '#ccd2d8'], c: ['#80868e', '#d2d6dc'], g: '#8ac8ff', s: 1 },
-  { p: ['#162822', '#3e6e5c'], t: ['#7c622c', '#d0ae64'], c: ['#10201c', '#2a5044'], g: '#7affc0', s: 2, u: 1 },
-  { p: ['#868a9e', '#e0e3ee'], t: ['#5a648c', '#b2bcdc'], c: ['#464e72', '#8a94be'], g: '#a8c8ff', s: 3, u: 1 }
+  { n: 0, p: ['#2a3a36', '#64827c'], t: ['#5a4e38', '#a08a60'], c: ['#3e3a30', '#827a66'] },
+  { n: 1, p: ['#2c1a34', '#6a4c7a'], t: ['#5e646c', '#b0b6bc'], c: ['#1e1226', '#4a3056'], s: 1 },
+  { n: 2, p: ['#24344e', '#6884a4'], t: ['#787e88', '#ccd2d8'], c: ['#80868e', '#d2d6dc'], g: '#8ac8ff', s: 1 },
+  { n: 3, p: ['#162822', '#3e6e5c'], t: ['#7c622c', '#d0ae64'], c: ['#10201c', '#2a5044'], g: '#7affc0', s: 2, u: 1 },
+  { n: 4, p: ['#868a9e', '#e0e3ee'], t: ['#5a648c', '#b2bcdc'], c: ['#464e72', '#8a94be'], g: '#a8c8ff', s: 3, u: 1 }
 ];
 const LEG_A = { thorns: { heavy: { p: ['#16101c', '#54406a'], t: ['#4e1220', '#c23048'], a: '#280a14', c: ['#14080c', '#5a1622'], g: '#ff2a4a', s: 3 } }, martyr: { heavy: { p: ['#8c887c', '#f4f0e6'], t: ['#947018', '#f0ca5c'], a: '#7c1616', c: ['#661212', '#b43a30'], g: '#ffffff', s: 3 } } };
 LEG_A.thorns.lite = LEG_A.thorns.robe = { ...LEG_A.thorns.heavy, f: 0 }; LEG_A.martyr.lite = LEG_A.martyr.robe = LEG_A.martyr.heavy;
@@ -174,7 +174,7 @@ export const headParts = (B, race, m, q, k, bare) => {
   const w = B.hd.w, R = RACES[race], e = B.eye.l, o = B.j.head, hat = k && !bare, hood = hat && k === 'tunic', top = { heavy: 'crown', light: 'band' }[k] || k, out = [], fx = (parts, s = w) => grp(parts, [0, B.hd.y - o.y, B.hd.z - o.z], [0, 0, 0], s);
   const er = (B.top - B.hd.y) / .115 * .0125; for (const s of [1, -1]) { const p = [s * B.ec[0], B.ec[1] - o.y, B.ef - o.z - er * .12]; out.push((R.glow ? (g, c, p, s) => glo(g, c, p, s, 1) : P)(ball(2), R.eye, p, [er * 1.3, er * 1.3, er * .42]), P(ball(2), '#060406', [p[0], p[1], p[2] + er * .13], [er * .58, er * .58, er * .22]), grp([P(cup(0, 1.22, 16), R.skin, [0, 0, 0], 1, [0, 0, 0], { k: 10 }), P(torus(.05, 20), m ? '#120a0c' : '#2a1a14', [0, .34, 0], [1.9, 1.9, 2.4], [HP, 0, 0])], [p[0], p[1], B.ef - o.z - er * 1.02], [.86, 0, -s * .08], er * 1.1)); }
   if (!hood) out.push(fx(hairdo(race, m, hood))); if (race === 'orc') out.push(fx(both(bon(cone(6, true), ['#b8a67c', '#fff4d8'], [.3, -.78, 1.42], [.14, .46, .14], [.12, 0, -.12]))));
-  if ((race === 'elf' || race === 'dark') && !hood) out.push(fx(both(P(cone(12, true), R.skin, [1.22, .34, -.42], [.44, 1.35, .15], [-.62, .2, -.88], { k: 10 }))));
+  if ((race === 'elf' || race === 'dark') && !hood) out.push(fx(both(P(cone(12, true), R.skin, [1.42, .5, -.52], [.46, 1.95, .16], [-.66, .2, -.98], { k: 10 }))));
   if (hat) out.push(!m && (top === 'crown' || top === 'band') ? grp(HELM[top](q), [0, B.hd.y - o.y + .13 * w, B.hd.z - o.z - .01 * w], [-.05, 0, 0], w * 1.045) : fx(HELM[top](q)));
   return out;
 };
@@ -183,20 +183,32 @@ export const skinStyle = (B, race, m) => { const h = B.hd, br = new THREE.Color(
   if (x < .36 && Math.abs(y + .93) < .15 && z > .95) { A.r *= m ? .98 : .9; A.g *= m ? .58 : .72; A.b *= m ? .62 : .72; }
   const by = .3 + x * .12; if (x > .14 && x < .72 && Math.abs(y - by) < .085) A.lerp(br, race === 'elf' ? .6 : .8); if (x > .15 && x < .62 && Math.abs(y) < .24) A.multiplyScalar(m ? .84 : .82);
   if (!m && !pale && race !== 'elf' && y < -.55 && race === 'human') A.multiplyScalar(.86); if (m && x > .35 && y < -.2 && y > -.6) { A.r *= 1.05; A.g *= .93; } } }; };
+const SHOULDER = (q, R, U, tame) => {
+  const z = R * 1.72;
+  if (q.n === 2) return [0, 1, 2].slice(0, tame ? 2 : 3).map(i => met(plate([[-.075, 0], [.075, 0], [.06, .1], [.012, .2 - i * .02], [-.05, .1]], .016, .006), i % 2 ? q.t : q.p, [.028 * U + i * .03 * U, z * (.62 - i * .24), 0], U, [0, HP, -.5 - i * .34]));
+  if (q.n === 3) return [[0, 0, 1], [.5, .24, .72], [-.5, .2, .66], [.12, .5, .58]].slice(0, tame ? 2 : 4).map(([a, r, k]) => glo(lathe([[0, -.03], [.034, .03], [.024, .15], [0, .235]], 5, false), '#3ac8dc', [.02 * U + r * .06 * U, z * (.72 - r * .4), a * .1 * U], [U * k, U * k, U * k], .75, [a * .9, 0, -.3 - r * 1.2]));
+  if (q.n === 4) return [0, 1, 2, 3].slice(0, tame ? 2 : 4).map(i => met(plate([[-.03, 0], [.035, 0], [.075, .12], [.06, .25 - i * .03], [0, .16], [-.03, .09]], .014, .005), i % 2 ? q.p : q.t, [-.012 * U + i * .022 * U, z * (.56 - i * .14), -.05 * U], [U, U * (1.1 - i * .12), U], [-.34 - i * .12, HP, -.42 - i * .24]));
+  return [];
+};
 const wear = {
   heavy(B, q, f) {
-    const s = q.s || 0, U = B.h / 1.84, sy = B.j.lu.y, dk = ['#1c1a1e', '#4a4750'], plateS = (th, trim = 1) => ({ c: q.p, m: q.k === 4 ? .75 : q.k === 2 ? .15 : 1, k: q.k === 4 ? 4 : q.k === 2 ? 2 : s ? 11 : 8, th, ...(trim ? { trim: { c: q.t, m: 1, k: 8 } } : {}) }), mail = q.k === 2 ? { c: ['#6e6048', '#c4b698'], k: 6, th: .007 } : { c: ['#3a3c44', '#9a9ea8'], m: .8, k: 4, th: .004 };
+    const s = q.s || 0, U = B.h / 1.84, sy = B.j.lu.y, dk = ['#1c1a1e', '#4a4750'], plateS = (th, trim = 1) => ({ c: q.p, m: q.k === 4 ? .75 : q.k === 2 ? .15 : 1, k: q.k === 4 ? 4 : q.k === 2 ? 2 : s ? 11 : 8, th, ...(trim ? { trim: { c: q.t, m: 1, k: 8 } } : {}) }), mail = q.n === 0 ? { c: ['#2c2620', '#6e604c'], k: 6, th: .009 } : q.k === 2 ? { c: ['#6e6048', '#c4b698'], k: 6, th: .007 } : { c: ['#3a3c44', '#9a9ea8'], m: .8, k: 4, th: .004 };
     return { map: o => { switch (o.c) {
       case C.NECK: return o.y < B.j.head.y - .01 * U ? 'gorget' : 'skin'; case C.COLLAR: case C.CHEST: return 'plate'; case C.BELLY: return o.y > B.j.torso.y + .09 * U ? 'plate' : 'mail'; case C.PELVIS: return 'hose';
       case C.UARM: return o.t < .46 ? 'mail' : o.t < .9 ? 'rere' : 'mail'; case C.FARM: return f.g ? o.t < .1 ? 'mail' : 'vamb' : o.t < .2 ? 'cloth' : 'skin'; case C.HAND: case C.FINGER: return f.g ? 'gaunt' : 'skin';
       case C.THIGH: return o.t > .2 && o.t < .84 && (o.nz > -.45 || o.nx > .3) ? 'cuisse' : 'hose'; case C.SHIN: return f.b ? o.t < .07 ? 'hose' : 'greave' : 'hose'; case C.FOOT: case C.TOE: return null;
-      case C.SKIRT: return o.t < .56 && (o.a < .5 || o.a > 2.62) ? 'tab' : null; } },
-      st: { plate: plateS(.02), gorget: plateS(.014), mail, hose: { c: dk, k: 6, th: .006 }, cloth: { c: [q.a, q.a], k: 6, th: .008 }, rere: plateS(.015), vamb: plateS(.015), gaunt: { ...plateS(.007, 0) }, cuisse: plateS(.017), greave: plateS(.016), tab: { c: [q.a, q.a], k: 6, th: .012, trim: { c: q.t, m: .8, k: 8 }, f: 1 } },
+      case C.SKIRT: return q.n !== 0 && o.t < (q.n === 4 ? .8 : .56) && (o.a < .5 || o.a > 2.62) ? 'tab' : null; } },
+      st: { plate: plateS(.02), gorget: plateS(.014), mail, hose: { c: dk, k: 6, th: .006 }, cloth: { c: [q.a, q.a], k: 6, th: .008 }, rere: plateS(.015), vamb: plateS(.015), gaunt: { ...plateS(.007, 0) }, cuisse: plateS(.017), greave: plateS(.016), tab: { c: [q.a, q.a], k: q.n === 4 ? 12 : 6, th: .012, trim: { c: q.t, m: .8, k: 8 }, f: 1 } },
       parts: () => { const w = B.ring(B.j.hips.y + .03 * U), n = B.ring(B.j.torso.y + .1 * U), cy = sy - .11 * U, R = B.rad('u', .25), hy = B.j.hips.y, ty = B.j.torso.y, kn = B.rad('s', .05), el = B.rad('f', .05), cz = B.front(0, cy); return {
-        torso: [met(plate([[-.05, 0], [.05, 0], [.016, .3], [-.016, .3]], .02, .006), s ? q.t : q.p, [0, cy - ty - .2 * U, B.front(0, cy - .1 * U) + .02], U, [-.12, 0, 0]), ...(q.g ? [met(rhomb(.055, .04), q.t, [0, cy - ty, cz + .022], U), gem(q.g, [0, cy - ty, cz + .042], [.04 * U, .058 * U, .03])] : [met(rhomb(.042, .032), q.t, [0, cy - ty, cz + .022], U)]), ...mantle(B, q, U, met, q.p, .84), ...(s > 1 ? both(met(plate([[0, 0], [.09, .03], [.13, .17], [.03, .12]], .015, .005), q.t, [.04 * U, cy - ty + .01, B.front(.07 * U, cy) + .018], U, [-.05, .3, 0])) : [])],
-        hips: [skin(torus(.05, 26), HIDE, [0, hy + .03 * U - hy, w.c], [w.x * 2 + .035, w.z * 2 + .035, .5], [HP, 0, 0]), met(rhomb(.05, .055), q.t, [0, .03 * U, w.front + .03], U)],
+        torso: [...(q.n === 0 ? [] : [met(plate([[-.05, 0], [.05, 0], [.016, .3], [-.016, .3]], .02, .006), s ? q.t : q.p, [0, cy - ty - .2 * U, B.front(0, cy - .1 * U) + .02], U, [-.12, 0, 0])]), ...(q.g ? [met(rhomb(.055, .04), q.t, [0, cy - ty, cz + .022], U), gem(q.g, [0, cy - ty, cz + .042], [.04 * U, .058 * U, .03])] : [met(rhomb(.042, .032), q.t, [0, cy - ty, cz + .022], U)]), ...mantle(B, q, U, met, q.p, .84), ...(s > 1 ? both(met(plate([[0, 0], [.09, .03], [.13, .17], [.03, .12]], .015, .005), q.t, [.04 * U, cy - ty + .01, B.front(.07 * U, cy) + .018], U, [-.05, .3, 0])) : []),
+          ...(q.n === 0 ? [-1, 0, 1].flatMap(r => [-2, -1, 1, 2].map(i => { const x = i * .052, y = cy + (r * .062 - .03) * U; return met(ball(1), q.t, [x * U, y - ty, B.front(x * U, y) + .022], .0125 * U); })) : []),
+          ...(q.n === 2 ? [met(band(1, 1.32, .13, 3.9, .06), q.p, [0, B.j.head.y - ty + .012 * U, B.j.head.z - .02], [.098 * U, U, .1 * U], [-.16, Math.PI, 0]), met(band(1.32, 1.36, .014, 3.9), q.t, [0, B.j.head.y - ty + .078 * U, B.j.head.z - .032], [.098 * U, U, .1 * U], [-.16, Math.PI, 0])] : [])],
+        hips: [...(q.n === 0 ? [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6].map(i => { const a = i * .47; return grp([skin(plate([[-.034, 0], [.034, 0], [.032, -.2], [0, -.245], [-.032, -.2]], .014, .004), i % 2 ? q.p : q.c, [0, 0, 0]), met(ball(1), q.t, [0, -.18, .012], .014), met(ball(1), q.t, [0, -.05, .012], .011)], [Math.sin(a) * (w.x + .012), .005 * U, w.c + Math.cos(a) * (w.z + .014)], [-.16, a, 0], U); }) : []),
+          ...(q.n === 1 ? [0, 1].flatMap(i => [met(band(1 + i * .035, 1.05 + i * .035, .062, 6.2832, .02, 34), q.p, [0, -.028 * U - i * .05 * U, w.c], [w.x + .026, U, w.z + .028]), met(torus(.008, 34), q.t, [0, -.056 * U - i * .05 * U, w.c], [(w.x + .03) * 2 * (1.055 + i * .035), (w.z + .032) * 2 * (1.055 + i * .035), 1], [HP, 0, 0])]) : []),
+          ...(q.n === 3 ? both(...[0, 1, 2].map(i => glo(lathe([[0, -.02], [.028, .03], [.02, .13], [0, .2]], 5, false), '#3ac8dc', [w.x + .03 + i * .006, -.03 * U, w.c + (i - 1) * .055 * U], [U, U * (1.1 - Math.abs(i - 1) * .3), U], .7, [(i - 1) * -.5, 0, Math.PI - .32]))) : []),
+          ...(q.n === 4 ? both(...[0, 1, 2].map(i => met(plate([[-.05, 0], [.05, 0], [.045, -.16], [0, -.27], [-.045, -.16]], .016, .006), i % 2 ? q.t : q.p, [Math.sin(1 + i * .42) * (w.x + .03), .01 * U, w.c + Math.cos(1 + i * .42) * (w.z + .035)], [U, U * (1.15 - i * .1), U], [-.2, 1 + i * .42, 0]))) : []),skin(torus(.05, 26), HIDE, [0, hy + .03 * U - hy, w.c], [w.x * 2 + .035, w.z * 2 + .035, .5], [HP, 0, 0]), met(rhomb(.05, .055), q.t, [0, .03 * U, w.front + .03], U)],
         lt: [met(band(.125, .16, .17, 1.5, .03), q.p, [-.035 * U, -.035 * U, .0], [U, U, U * 1.05], [0, HP - .1, .12]), met(band(.158, .162, .018, 1.5), q.t, [-.026 * U, -.118 * U, 0], [U, U, U * 1.06], [0, HP - .1, .12]), ...(s ? [met(band(.13, .165, .15, 1.35, .03), q.p, [-.015 * U, -.15 * U, 0], [U, U, U * 1.05], [0, HP - .1, .16]), met(band(.166, .17, .016, 1.35), q.t, [-.003 * U, -.225 * U, 0], [U, U, U * 1.05], [0, HP - .1, .16])] : []), met(band(.1, .14, .13, 1, .03), q.p, [.01 * U, -.05 * U, .005], [U, U, U * 1.1], [-.1, .45, .06])],
-        lu: paul(q, s, R, U), lf: [met(ball(2), q.t, [0, -.005, -.012], [el * 2.5, el * 2.3, el * 2.6]), ...(f.g ? [met(band(el * 1.5, el * 1.22, .05 * U, 6.2832, .03), q.t, [0, -.05 * U, 0], 1), ...(s > 1 ? [met(plate([[0, 0], [.06, .02], [.13, .2], [.02, .12]], .016, .006), q.t, [el * .9, -.08 * U, 0], U)] : [])] : [])],
+        lu: [paul(q, s, R, U), ...SHOULDER(q, R, U, 0)], lus: [paul(q, Math.min(s, 1), R, U), ...SHOULDER(q, R, U, 1)], lf: [met(ball(2), q.t, [0, -.005, -.012], [el * 2.5, el * 2.3, el * 2.6]), ...(f.g ? [met(band(el * 1.5, el * 1.22, .05 * U, 6.2832, .03), q.t, [0, -.05 * U, 0], 1), ...(s > 1 ? [met(plate([[0, 0], [.06, .02], [.13, .2], [.02, .12]], .016, .006), q.t, [el * .9, -.08 * U, 0], U)] : [])] : [])],
         ls: [...(f.b ? [met(cup(0, 1.5), q.t, [0, -.005, kn * .35], [kn * 1.18, kn * .85, kn * 1.3], [1.25, 0, 0]), ...(s ? [met(plate([[-.02, 0], [.02, 0], [.008, .13 + s * .02], [0, .16 + s * .025], [-.008, .13 + s * .02]], .015, .005), q.t, [0, .02 * U, kn * 1.28], U, [.12, 0, 0])] : [])] : [])] }; } };
   },
   light(B, q, f) {
@@ -220,8 +232,10 @@ const wear = {
       case C.SKIRT: return w && o.t > .74 ? null : o.a < .42 ? 'panel' : 'skirt'; } },
       st: { robe: cl(q.p, .012), collar: cl(q.t, .012), sleeve: cl(q.p, g => .012 + Math.max(0, g.t) * .012), fore: { ...cl(q.p, .024), move: flare }, cuff: { ...cl(q.t, .027), m: .5, move: flare }, glove: { c: q.c, k: 2, th: .006 }, hose: { c: ['#1c1a20', '#4a4652'], k: 6, th: .004 }, boot: { c: q.c, k: 2, th: .012, trim: { c: q.t, m: .8, k: 8 } }, skirt: { ...cl(q.p, .014, 1), f: 1, sway: 1, move: (x, y, z, g) => { const k = Math.max(0, (B.j.lt.y - y) / B.j.lt.y); return [x * (1 + k * .14), y, z * (1 + k * .16)]; } }, panel: { ...cl(s && !q.u ? q.t : q.c, .026, 0, s ? 12 : 6), f: 1, sway: 1, m: s && !q.u ? .35 : 0, move: (x, y, z) => { const k = Math.max(0, (B.j.lt.y - y) / B.j.lt.y); return [x, y, z * (1 + k * .16)]; } } },
       parts: () => { const wr = B.ring(B.j.torso.y + .02 * U), ty = B.j.torso.y, cy = sy - .085 * U, cz = B.front(0, cy), R = B.rad('u', .25); return {
-        torso: [...mantle(B, q, U), met(torus(.045, 28), q.t, [0, .02 * U, wr.c], [wr.x * 2 + .04, wr.z * 2 + .04, .7], [HP, 0, 0]), met(rhomb(.045, .05), q.t, [0, .02 * U, wr.front + .025], U), ...(q.g ? [met(rhomb(.045, .036), q.t, [0, cy - ty, cz + .024], U), gem(q.g, [0, cy - ty, cz + .042], [.036, .052, .03])] : [met(rhomb(.034, .028), q.t, [0, cy - ty, cz + .022], U)]), ...(s > 1 ? both(spike(q.t, .11 * U + s * .02, .017 * U, .4, [.13 * U, sy - ty + .02 * U, -.045], [0, .35, .1])) : [])],
-        lu: [...(s ? [clo(cup(0, 1.4), q.c, [.012, -.012, 0], [R * 1.75, R * 1.4, R * 1.75], [0, 0, -.35]), met(torus(.04, 22), q.t, [.04, -.03, 0], [R * 3.5, R * 3.5, R * 3], [HP, .35, 0])] : []), ...(s === 3 ? [spike(q.t, .16 * U, .02 * U, .7, [.03, .035, 0])] : [])] }; } };
+        torso: [...mantle(B, q, U), ...(q.n === 2 ? mantle(B, q, U, clo, q.p, 1.34) : []),
+          ...(q.n >= 3 ? [clo(band(1, 1.5, .17, 2.7, .1), q.c, [0, B.j.head.y - ty + .045 * U, B.j.head.z - .035], [.1 * U, U, .105 * U], [-.3, Math.PI, 0]), met(band(1.5, 1.55, .014, 2.7), q.t, [0, B.j.head.y - ty + .125 * U, B.j.head.z - .062], [.1 * U, U, .105 * U], [-.3, Math.PI, 0])] : []),
+          met(torus(.045, 28), q.t, [0, .02 * U, wr.c], [wr.x * 2 + .04, wr.z * 2 + .04, .7], [HP, 0, 0]), met(rhomb(.045, .05), q.t, [0, .02 * U, wr.front + .025], U), ...(q.g ? [met(rhomb(.045, .036), q.t, [0, cy - ty, cz + .024], U), gem(q.g, [0, cy - ty, cz + .042], [.036, .052, .03])] : [met(rhomb(.034, .028), q.t, [0, cy - ty, cz + .022], U)]), ...(s > 1 ? both(spike(q.t, .11 * U + s * .02, .017 * U, .4, [.13 * U, sy - ty + .02 * U, -.045], [0, .35, .1])) : [])],
+        lu: [...(s ? [clo(cup(0, 1.4), q.c, [.012, -.012, 0], [R * 1.75, R * 1.4, R * 1.75], [0, 0, -.35]), met(torus(.04, 22), q.t, [.04, -.03, 0], [R * 3.5, R * 3.5, R * 3], [HP, .35, 0])] : []), ...(s === 3 ? [spike(q.t, .16 * U, .02 * U, .7, [.03, .035, 0])] : []), ...(q.n === 3 ? [0, 1, 2].map(i => glo(lathe([[0, -.02], [.024, .03], [.017, .11], [0, .17]], 5, false), q.g || '#8ac8ff', [.05 * U, .02 * U, (i - 1) * .05 * U], [U, U * (1 - Math.abs(i - 1) * .28), U], .7, [(i - 1) * .5, 0, -.75])) : [])] }; } };
   }
 };
 wear.tunic = (B, q, f) => wear.robe(B, q, f, 1);
@@ -247,11 +261,11 @@ export function heroModel(id, look = {}) {
   const g0 = look.a ?? 0, hg = look.h ?? g0, gg = look.g ?? g0, bg = look.b ?? g0, q = armorLook(k, g0, look.al), f = { g: gg >= 0, b: bg >= 0, quiver: cls.weapon === 'bow' }, W = wear[k](B, q, f), rig = W.parts(), st = { ...W.st, skin: skinStyle(B, cls.race, m), hair: { c: [HAIR[cls.race][m ? 'm' : 'f'][0], HAIR[cls.race][m ? 'm' : 'f'][1]], k: 1, open: 1, th: hg >= 0 && k === 'tunic' ? .001 : .012 * U }, eye: { c: ['#b8b0a8', '#f4f0ea'] } };
   if (f.g && gg !== g0 || look.gl) { const q2 = armorLook(k, Math.max(0, gg), look.gl), w2 = wear[k](B, q2, f); for (const n of ['vamb', 'gaunt', 'brace', 'glove']) if (w2.st[n]) st[n] = w2.st[n]; rig.lf = w2.parts().lf || []; } if (f.b && bg !== g0 || look.bl) { const q2 = armorLook(k, Math.max(0, bg), look.bl), w2 = wear[k](B, q2, f); for (const n of ['greave', 'sab', 'boot', 'boot2']) if (w2.st[n]) st[n] = w2.st[n]; rig.ls = w2.parts().ls || []; }
   const bq = armorLook(k, Math.max(0, bg), look.bl); rig.lk = f.b ? [k === 'heavy' ? met(boot(B, (bq.s || 0) / 2), bq.p) : skin(boot(B, (bq.s || 0) / 3), k === 'light' ? bq.p : bq.c)] : [skin(boot(B), ['#2a1a10', '#6a4830'])];
-  const hq = armorLook(k, Math.max(0, hg), look.hl), hd = B.hd; rig.head = headParts(B, cls.race, m, hq, k, hg < 0); for (const n of ['u', 'f', 'h', 't', 's', 'k']) if (rig['l' + n]) rig['r' + n] = mirror([rig['l' + n]]);
+  const hq = armorLook(k, Math.max(0, hg), look.hl), hd = B.hd; rig.head = headParts(B, cls.race, m, hq, k, hg < 0); for (const n of ['u', 'f', 'h', 't', 's', 'k']) if (rig['l' + n]) rig['r' + n] = mirror([rig['l' + n]]); if (spec.shield && rig.lus) rig.lu = rig.lus; delete rig.lus;
   const map = o => { if (o.c === C.EYE) return 'eye'; if (o.c === C.HEAD || o.c === C.NECK && o.y > B.j.head.y) { const x = o.x / hd.w, y = (o.y - hd.y) / hd.w, z = (o.z - hd.z) / hd.w; if (x > .98 && y > -.75 && y < 1 && z > -.6 && z < .45) return 'skin'; return y > lineAt(z) ? 'hair' : o.c === C.NECK ? W.map(o) : 'skin'; } return W.map(o); };
   const bones = skeleton(B, root, a.robe), mesh = dressMesh(B, map, st, rig, mat); root.add(mesh); bindTo(mesh, B, bones); Object.assign(a, bones, { mesh, hy: B.off.hips.y });
   const thin = ['staff', 'rod', 'bow', 'fist'].includes(cls.weapon) ? 1 : .7, ws = .8 * (.55 + .45 * U), mount = s => { const o = new G3(), p = B.grip[s].clone().applyMatrix4(B.inv[s + 'h']); o.position.set((s === 'l' ? -1 : 1) * .022 * U, p.y * .92, .01); o.rotation.x = HP; a[s + 'h'].add(o); return o; }, prop = (parent, parts, s = ws) => { const o = new G3(), w = new THREE.Mesh(build(parts.flat(9), { ao: 0 }), mat); w.castShadow = true; o.add(w); o.scale.set(s * thin, s, s * thin); parent.add(o); return o; };
-  const lm = a.lm = mount('l'), rm = a.rm = mount('r'), wp = weaponParts(cls.weapon, look.w ?? 0, look.wl); a.ws = ws; const cord = spec.left && wp.flat(9).find(x => x.cord); a.weapon = prop(spec.left ? lm : rm, cord ? wp.flat(9).filter(x => x !== cord) : wp); if (cord) a.cord = string(a, cord.cord, mat); if (spec.dual) { a.off = prop(lm, wp); } if (spec.shield) { a.shield = prop(a.lf, shieldParts(look.w ?? 0, look.wl), ws * .92); a.shield.scale.setScalar(ws * .92); a.shield.position.set(.075 * U, -.13 * U, .02); a.shield.rotation.set(.35, 1.2, 0); }
+  const lm = a.lm = mount('l'), rm = a.rm = mount('r'), wp = weaponParts(cls.weapon, look.w ?? 0, look.wl); a.ws = ws; const cord = spec.left && wp.flat(9).find(x => x.cord); a.weapon = prop(spec.left ? lm : rm, cord ? wp.flat(9).filter(x => x !== cord) : wp); if (cord) a.cord = string(a, cord.cord, mat); if (spec.dual) { a.off = prop(lm, wp); } if (spec.shield) { a.shield = prop(a.lf, shieldParts(look.w ?? 0, look.wl), ws * .92); a.shield.scale.setScalar(ws * .92); a.shield.position.set(.1 * U, -.15 * U, .03); a.shield.rotation.set(.35, 1.2, 0); }
   if (g0 > 1 || look.al) { const n = 9 * 7, g = new THREE.PlaneGeometry(1, 1, 6, 8), c = [], X = new THREE.Color(q.c[0]), Y = new THREE.Color(q.c[1]), t = new THREE.Color(), K = new Float32Array(n * 3); for (let i = 0; i < n; i++) { t.copy(X).lerp(Y, g.attributes.uv.getY(i)); c.push(t.r, t.g, t.b); K[i * 3 + 2] = 6; } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('aMat', new THREE.BufferAttribute(K, 3));
     const cm = charMat(false, { rough: .85 }), sy = B.j.lu.y, rg = B.ring(sy - .04 * U, [2, 15]); cm.side = THREE.DoubleSide; cm.userData.u.uFx = mat.userData.u.uFx; cm.userData.u.uDis = mat.userData.u.uDis; a.cape = new THREE.Mesh(g, cm); a.cape.castShadow = true; a.cape.frustumCulled = false; a.cape.position.set(0, sy - B.j.torso.y + .035 * U, rg.back - .012); a.cape.userData.len = sy - .3 * U; a.cape.userData.w = B.j.lu.x * 1.75; a.torso.add(a.cape); }
   root.scale.setScalar(1.36 * RACES[cls.race].grow); a.h = B.h * root.scale.x; root.userData = a; if (a.cape) moveCape(a.cape, 0, 0, 0); return root;

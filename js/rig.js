@@ -8,9 +8,19 @@ let base; const store = {}, done = {};
 const loadBase = () => base ||= get('base').then(b => { const [n, m] = new Uint32Array(b, 0, 2); let o = 8; const cut = (T, k) => { const a = new T(b.slice(o, o + k * T.BYTES_PER_ELEMENT)); o += k * T.BYTES_PER_ELEMENT; return a; }; return { n, idx: cut(Uint16Array, m), si: cut(Uint8Array, n * 4), sw: cut(Uint8Array, n * 4), cls: cut(Uint8Array, n) }; });
 let low; export const loadLow = () => low ||= get('low').then(b => { const a = new Uint16Array(b); return loadLow.faces = Array.from({ length: a.length / 3 }, (_, i) => [a[i * 3], a[i * 3 + 1], a[i * 3 + 2]]); });
 export const body = key => done[key];
-export const loadBody = key => store[key] ||= Promise.all([loadBase(), get(key)]).then(([b, d]) => done[key] = make(b, d));
-function make(b, d) {
-  const f = new Float32Array(d, 0, 60), q = new Int16Array(d, 240), n = b.n, pos = Float32Array.from(q, v => v / 12000), nor = new Float32Array(n * 3), B = { ...b, pos, nor, j: {}, m: {}, inv: {}, off: {} }, P = k => new V(f[k * 3], f[k * 3 + 1], f[k * 3 + 2]);
+export const loadBody = key => store[key] ||= Promise.all([loadBase(), get(key)]).then(([b, d]) => done[key] = make(b, d, SHAPE[key]));
+const SHAPE = {
+  'elf-f': { sh: .92, to: .9, tz: .92, li: .89, leg: 1.05 }, 'elf-m': { sh: .97, to: .95, tz: .95, li: .93, leg: 1.04 }, 'dark-f': { sh: .95, to: .92, tz: .94, li: .93, leg: 1.035 }, 'dark-m': { sh: .98, to: .96, tz: .97, li: .96, leg: 1.03 },
+  'orc-f': { sh: 1.13, to: 1.1, tz: 1.12, li: 1.16, leg: .98 }, 'orc-m': { sh: 1.05, to: 1.04, tz: 1.04, li: 1.08, leg: 1 }, 'dwarf-f': { sh: 1.07, to: 1.1, tz: 1.1, li: 1.13, leg: .92 }
+};
+function warp(f, pos, b, { sh, to, tz, li, leg }) {
+  const J = i => [f[i * 3], f[i * 3 + 1], f[i * 3 + 2]], hy = f[1], zc = f[5], xs = f[9], ys = f[10], xt = f[27], q = new Float32Array(3), Y = y => y < hy ? y * leg : y + hy * (leg - 1), sm = v => (v = Math.max(0, Math.min(1, v))) * v * (3 - 2 * v), seg = {}, end = { 5: 15, 8: 16 };
+  for (const [a, e] of [[3, 4], [4, 5], [5, 15], [6, 7], [7, 8], [8, 16], [9, 10], [10, 11], [11, 11], [12, 13], [13, 14], [14, 14]]) { const A = J(a), E = J(e), d = E.map((v, k) => v - A[k]), l = Math.hypot(...d) || 1; seg[a] = { A, d: d.map(v => v / l), k: a === 5 || a === 8 ? 1 + (li - 1) * .4 : a === 11 || a === 14 ? 1 : li, dx: Math.sign(A[0]) * (a < 9 ? xs * (sh - 1) : xt * (to - 1)) }; }
+  for (let i = 0; i < b.n; i++) { const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2]; q.fill(0); for (let k = 0; k < 4; k++) { const w = b.sw[i * 4 + k] / 255, j = b.si[i * 4 + k], s = seg[j]; if (!w) continue; if (s) { const r = [x - s.A[0], y - s.A[1], z - s.A[2]], t = r[0] * s.d[0] + r[1] * s.d[1] + r[2] * s.d[2]; q[0] += w * (s.A[0] + s.dx + s.d[0] * t + (r[0] - s.d[0] * t) * s.k); q[1] += w * (s.A[1] + s.d[1] * t + (r[1] - s.d[1] * t) * s.k); q[2] += w * (s.A[2] + s.d[2] * t + (r[2] - s.d[2] * t) * s.k); } else if (j === 2) { q[0] += w * x; q[1] += w * y; q[2] += w * z; } else { const h = sm((ys + .1 - y) / .1), c = 1 + (to + (sh - to) * sm((y - hy) / (ys - hy)) - 1) * h; q[0] += w * x * c; q[1] += w * y; q[2] += w * (zc + (z - zc) * (1 + (tz - 1) * h)); } } pos[i * 3] = q[0]; pos[i * 3 + 1] = Y(q[1]); pos[i * 3 + 2] = q[2]; }
+  for (let i = 0; i < 20; i++) { const s = i > 2 && i < 15 ? i : end[i === 15 ? 5 : i === 16 ? 8 : -1] ? (i === 15 ? 5 : 8) : 0; if (s) f[i * 3] += seg[s].dx; f[i * 3 + 1] = Y(f[i * 3 + 1]); }
+}
+function make(b, d, shape) {
+  const f = new Float32Array(d.slice(0, 240)), q = new Int16Array(d, 240), n = b.n, pos = Float32Array.from(q, v => v / 12000); if (shape) warp(f, pos, b, shape); const nor = new Float32Array(n * 3), B = { ...b, pos, nor, j: {}, m: {}, inv: {}, off: {} }, P = k => new V(f[k * 3], f[k * 3 + 1], f[k * 3 + 2]);
   JOINTS.forEach((k, i) => B.j[k] = P(i)); B.grip = { l: P(15), r: P(16) }; B.eye = { l: P(17), r: P(18) }; B.top = f[58]; B.h = f[58];
   const a = new V(), c = new V(), e = new V(), { idx } = b; for (let i = 0; i < idx.length; i += 3) { const [x, y, z] = [idx[i] * 3, idx[i + 1] * 3, idx[i + 2] * 3]; a.fromArray(pos, y).sub(e.fromArray(pos, x)); c.fromArray(pos, z).sub(e); a.cross(c); for (const k of [x, y, z]) { nor[k] += a.x; nor[k + 1] += a.y; nor[k + 2] += a.z; } }
   for (let i = 0; i < n; i++) { const l = Math.hypot(nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2]) || 1; nor[i * 3] /= l; nor[i * 3 + 1] /= l; nor[i * 3 + 2] /= l; }

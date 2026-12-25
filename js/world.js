@@ -1,4 +1,5 @@
 import { PROPS, MARKS, SETS, propMat, propDepth, loadScenery, moss } from './scenery.js';
+import { TOWNS } from './data.js';
 import { THREE, U, tex, P, both, build, charMat, box, rbox, ball, cone, cyl, torus, lathe, tube, plate, leaves, stone, sto, woo } from './gfx.js';
 const HP = Math.PI / 2;
 
@@ -129,6 +130,7 @@ export class World {
       for (const [u, y, v, col, f] of d.lits || []) this.lits.push({ x: x + (u * c + v * e) * s, y: y * s, z: z + (v * c - u * e) * s, c: col, f });
     };
     const pick = (l, sum) => { let w = R() * sum, t = l[0][0]; for (const [q, v] of l) { t = q; if ((w -= v) <= 0) break; } return t; }, mi = Math.round(px / L), mj = Math.round(pz / L);
+    if (Math.abs(px) < 62 && Math.abs(pz) < 62) { near.push([0, 0, 13]); for (const [t, x, z, a] of TOWNS[this.zone].props) { const m = MARKS[t] || PROPS[t]; if (this.props[t]) { near.push([x, z, m.R || 1.6]); put(m, t, x, z, 1, a); } } }
     for (let i = mi - 2; i <= mi + 2; i++) for (let j = mj - 2; j <= mj + 1; j++) { seed(i, j, 31337); let t = pick(set.marks, this.markSum), x = i * L + (R() - .5) * 18, z = j * L + (R() - .5) * 18, a = (R() - .5) * 1.5; if (!i && !j) { t = set.first; x = -9.5; z = -11; a = .42; } else if (R() > .86) continue; const m = MARKS[t]; near.push([x, z, m.R]); put(m, t, x, z, 1, a); }
     for (let i = ci - 7; i <= ci + 7; i++) for (let j = cj - 8; j <= cj + 6; j++) {
       seed(i, j, 0); if (R() > set.density || Math.abs(i) + Math.abs(j) < 2) continue; const t = pick(set.props, this.total), x = (i + R() * .72 - .36) * G, z = (j + R() * .72 - .36) * G, s = .85 + R() * .4, a = R() * 6.283, d = PROPS[t], w = d.r || (d.solids ? 2.2 : .8); if (near.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < (q[2] + w) ** 2)) continue; put(d, t, x, z, s, a);
