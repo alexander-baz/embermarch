@@ -86,7 +86,7 @@ function transfer(l) {
 }
 function invite() {
   sfx('good'); const l = sim.seekers(); deal(l.length); view.scout(l.map(m => m.cls), sim.lvl); current = l.map(m => ({ mate: m }));
-  open(`<h2>Looking for party</h2><p>${l.length} adventurers want to hunt with you. Choose one.</p><div class="cards jobs" style="--n:${l.length}">${l.map((m, i) => { const c = CLASSES[m.cls], q = MATES[m.cls]; return box(i, 1, c.color, [(passerby(m.cls) ? 'X_' : 'H_') + m.cls, `W_${c.weapon}_2`], m.nick, `${c.name}, ${ROLES[q.role].toLowerCase()}`, `<span>${q.does}</span>`); }).join('')}</div>`, ''); $('sheet').querySelectorAll('.card').forEach(b => b.onclick = () => choose(+b.dataset.i)); if (bot) choose(0);
+  open(`<h2>Looking for party</h2><p>${l.length} adventurers want to hunt with you. Choose one.</p><div class="cards jobs" style="--n:${l.length}">${l.map((m, i) => { const c = CLASSES[m.cls], q = MATES[m.cls]; return box(i, 1, c.color, c.tier ? [(passerby(m.cls) ? 'K_' : 'J_') + m.cls] : [(passerby(m.cls) ? 'X_' : 'H_') + m.cls, `W_${c.weapon}_2`], m.nick, `${c.name}, ${ROLES[q.role].toLowerCase()}`, `<span>${q.does}</span>`); }).join('')}</div>`, ''); $('sheet').querySelectorAll('.card').forEach(b => b.onclick = () => choose(+b.dataset.i)); if (bot) choose(0);
 }
 function choose(i) { const c = current[i]; if (!c) return; sfx('pick'); current = []; if (c.mate) { sim.join(c.mate); return resume(); } if (c.job) { sim.transfer(c.job); return resume(); } if (c.item) { sim.equip(c.item); for (const o of c.all) if (o !== c.item) sim.silver += o.price; on.log(c.item.name + ' is on.', 'q' + c.item.q); } else sim.apply(c); view.levelUp(sim.x, sim.z, 0xffe0a0); resume(); }
 const setLine = (k, g) => suitStats(k, g).map(line).join(', ');
