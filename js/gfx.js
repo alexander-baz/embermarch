@@ -34,17 +34,21 @@ mat3 rX(float a){float s=sin(a),c=cos(a);return mat3(1.,0.,0.,0.,c,s,0.,-s,c);}
 mat3 rY(float a){float s=sin(a),c=cos(a);return mat3(c,0.,-s,0.,1.,0.,s,0.,c);}
 mat3 rZ(float a){float s=sin(a),c=cos(a);return mat3(c,s,0.,-s,c,0.,0.,0.,1.);}`;
 const LIMB = `
-attribute vec4 aLimb; attribute vec4 aLimb2; attribute vec4 iAnim; ${ROT}
+attribute vec4 aLimb; attribute vec4 aLimb2; attribute vec4 iAnim; uniform float uTime; ${ROT}
 float bendA(){float t=aLimb.w,p=iAnim.x,m=iAnim.y,k=iAnim.z,w=aLimb2.w;
- if(t<.5||t>4.5)return 0.; if(t<1.5)return max(0.,sin(p-.9))*1.15*m*w; if(t<2.5)return max(0.,-sin(p-.9))*1.15*m*w;
+ if(t<.5||t>4.5)return 0.; if(t<1.5)return(pow(max(0.,sin(p-.9)),1.4)*1.35*m+max(0.,-k)*.5)*w; if(t<2.5)return(pow(max(0.,-sin(p-.9)),1.4)*1.35*m+max(0.,-k)*.5)*w;
  if(t<3.5)return(k*.55-m*.2)*w; return(k*.2-m*.2)*w;}
+float stride(float p){return sin(p)*.6+sin(p*2.+.5)*.1;}
 mat3 limbM(){float t=aLimb.w,p=iAnim.x,m=iAnim.y,k=iAnim.z,w=aLimb2.z;
- if(t<.5)return mat3(1.); if(t<1.5)return rX((sin(p)*.62-.08)*m*w); if(t<2.5)return rX((-sin(p)*.62-.08)*m*w);
+ if(t<.5)return mat3(1.); if(t<1.5)return rX((stride(p)-.08)*m*w); if(t<2.5)return rX((stride(p+3.14159)-.08)*m*w);
  if(t<3.5)return rX((-sin(p)*.36*m-k*1.7)*w); if(t<4.5)return rX((sin(p)*.36*m-k*.6)*w);
  if(t<5.5)return rZ((sin(p*1.7)*.75+.1)*w); if(t<6.5)return rZ((-sin(p*1.7)*.75-.1)*w);
- if(t<7.5)return rX((sin(p*2.)*.06*m+k*.35)*w); if(t<8.5)return rY(sin(p*.5)*.5*w);
- return rX((.12+.3*m+sin(p*.9)*.1)*w);}
-vec3 limbP(vec3 v){float b=bendA();if(b!=0.){vec3 o=vec3(0.,aLimb2.xy);v=rX(b)*(v-o)+o;}return limbM()*(v-aLimb.xyz)+aLimb.xyz;}
+ if(t<7.5)return rY(sin(uTime*1.3+p*.2)*.14*(1.-m)*w)*rX((sin(p*2.+.8)*.09*m+k*.42+sin(uTime*2.1)*.03)*w); if(t<8.5)return rY(sin(p*.5)*.5*w);
+ if(t<9.5)return rY((sin(p-1.)*.16*m+sin(uTime*2.7)*.2*(1.-m*.6))*w)*rX((.12+.26*m+sin(p*2.-1.2)*.08)*w);
+ float s=aLimb.x>0.?1.:-1.,q=t<10.5?p:p+3.14159;return rZ(s*(max(0.,cos(q))*.26*m+max(0.,-k)*.18+sin(uTime*2.+aLimb.z*9.)*.015)*w)*rY(-s*(sin(q)*.34*m+max(0.,k)*.3)*w);}
+vec3 limbP(vec3 v){float b=bendA(),t=aLimb.w,p=iAnim.x,m=iAnim.y,k=iAnim.z;if(b!=0.){vec3 o=vec3(0.,aLimb2.xy);v=rX(b)*(v-o)+o;}
+ if(t>4.5&&t<6.5){vec3 d=v-aLimb.xyz;float a=(sin(p*1.7-length(d.xy)*1.1)*.75+.1)*aLimb2.z;v=rZ(t<5.5?a:-a)*d+aLimb.xyz;}else v=limbM()*(v-aLimb.xyz)+aLimb.xyz;
+ float z=v.z*1.5;v.x+=sin(p+z)*.045*min(m,1.);v.y+=(sin(p*2.+z)*.035*min(m,1.)+sin(uTime*2.3+z)*.012)*smoothstep(.1,.7,v.y);return v;}
 vec3 limbN(vec3 n){return limbM()*(rX(bendA())*n);}`;
 
 const SURF = `
@@ -67,18 +71,18 @@ uniform float uTs;vec4 surf(float k,vec3 o,vec3 n){o*=uTs;
  else{float q=db(u,a,b,.5).g,w=tg(u,a,b,vec2(1.8,.35)).r;h=q;t=(.45+.9*q)*(.8+.35*w);r=.1;s=.06;}
  float far=clamp((length(a)+length(b))*14.-.35,0.,1.);return vec4(h,mix(t,1.,far*.35),r,s*(1.-far)*sw);}`;
 
-export function charMat(inst, { rough = .74, fade = false, emis = 1, ts = 1 } = {}) {
+export function charMat(inst, { rig, rough = .74, fade = false, emis = 1, ts = 1 } = {}) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: 0 });
   const own = { uFx: { value: new THREE.Vector4(0, 0, 0, 0) }, uDis: { value: 0 }, uEmis: { value: emis }, uTs: { value: ts } }; m.userData.u = own;
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, own, { uTime: U.uTime, uNoise: U.uNoise, uDetA: U.uDetA, uDetB: U.uDetB, uRim: U.uRim, uHeroPx: U.uHeroPx });
+    Object.assign(s.uniforms, own, { uTime: U.uTime, uNoise: U.uNoise, uDetA: U.uDetA, uDetB: U.uDetB, uRim: U.uRim, uHeroPx: U.uHeroPx }); if (rig) { s.uniforms.uRig = { value: rig.t }; s.uniforms.uPin = { value: rig.pin }; }
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       attribute vec3 aMat; varying vec3 vMat; varying vec3 vOn; varying vec4 vFx; varying float vDis; varying vec3 vObj; varying float vWy; varying float vDz;
-      ${inst ? LIMB + 'attribute vec4 iFx;' : 'uniform vec4 uFx; uniform float uDis;'}`)
+      ${inst ? (rig ? rig.src : LIMB) + 'attribute vec4 iFx;' : 'uniform vec4 uFx; uniform float uDis;'}`)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
-      ${inst ? 'objectNormal=limbN(objectNormal);' : ''}`)
+      ${inst ? (rig ? 'rigSet();' : '') + 'objectNormal=limbN(objectNormal);' : ''}`)
       .replace('#include <begin_vertex>', `vec3 transformed=${inst ? 'limbP(position)' : 'position'}; vMat=aMat; vObj=position; vOn=normal;
-      ${inst ? 'vFx=iFx; vDis=iAnim.w;' : 'vFx=uFx; vDis=uDis;'}`)
+      ${inst ? rig ? 'vFx=iFx; vDis=max(0.,iAnim.w-1.);' : 'vFx=iFx; vDis=iAnim.w;' : 'vFx=uFx; vDis=uDis;'}`)
       .replace('#include <project_vertex>', `#include <project_vertex>
       vec4 wq=vec4(transformed,1.);
       #ifdef USE_INSTANCING
@@ -106,17 +110,17 @@ export function charMat(inst, { rough = .74, fade = false, emis = 1, ts = 1 } = 
       totalEmissiveRadiance+=vec3(2.4,.62,.08)*vFx.z*smoothstep(.35,.9,texture2D(uNoise,vObj.xy*.5+vec2(0.,-uTime*.7)).r)*1.4;
       if(vDis>0.)totalEmissiveRadiance+=vec3(5.,1.5,.25)*(1.-smoothstep(0.,.1,dn-vDis*1.05));`);
   };
-  m.customProgramCacheKey = () => 'char' + inst + fade;
+  m.customProgramCacheKey = () => 'char' + inst + fade + !!rig;
   return m;
 }
-export function charDepth() {
+export function charDepth(rig) {
   const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + LIMB).replace('#include <begin_vertex>', 'vec3 transformed=limbP(position); if(iAnim.w>.35)transformed*=0.;'); };
+  m.onBeforeCompile = s => { if (rig) { s.uniforms.uRig = { value: rig.t }; s.uniforms.uPin = { value: rig.pin }; } s.uniforms.uTime = U.uTime; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + (rig ? rig.src : LIMB)).replace('#include <begin_vertex>', `${rig ? 'rigSet();' : ''}vec3 transformed=limbP(position); if(iAnim.w>${rig ? '1.35' : '.35'})transformed*=0.;`); }; m.customProgramCacheKey = () => 'depth' + !!rig;
   return m;
 }
 
 const M = new THREE.Matrix4(), FL = new THREE.Matrix4().makeScale(-1, 1, 1), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), W = new THREE.Vector3(), CA = new THREE.Color(), CB = new THREE.Color(), CC = new THREE.Color();
-const SW = { 1: 2, 2: 1, 3: 4, 4: 3, 5: 6, 6: 5 };
+const SW = { 1: 2, 2: 1, 3: 4, 4: 3, 5: 6, 6: 5, 10: 11, 11: 10 };
 export const P = (g, c, p = [0, 0, 0], s = 1, r = [0, 0, 0], o = {}) => ({ g, c, p, s: typeof s === 'number' ? [s, s, s] : s, r, ...o });
 export const both = (...a) => a.flat().flatMap(q => [q, { ...q, mx: true }]);
 const kind = k => (g, c, p, s, r, o) => P(g, c, p, s, r, { k, ...o });

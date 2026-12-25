@@ -7,6 +7,7 @@ import { initAudio, setMuted, setVols, setMusic, sfx } from './audio.js';
 import { Sim } from './sim.js';
 import { details } from './gfx.js';
 import { loadBody, hasBody, bodyOf } from './heroes.js';
+import { loadMoves } from './moves.js';
 import { View } from './view.js';
 
 const $ = id => document.getElementById(id), hex = c => typeof c === 'string' ? c : '#' + c.toString(16).padStart(6, '0'), RC = ['#c9d3c4', '#5cc4ff', '#d583ff', '#ffb52e'], RN = ['Common', 'Rare', 'Epic', 'Legendary'];
@@ -33,7 +34,7 @@ function menu() {
   $('vigil').hidden = !mx; $('vigil').innerHTML = `<button data-v="-1" aria-label="Easier" ${save.vig ? '' : 'disabled'}>−</button><span>${VIGILS[save.vig]}${save.vig ? ': foes +' + save.vig * 24 + '%, adena +' + save.vig * 25 + '%' : ''}</span><button data-v="1" aria-label="Harder" ${save.vig < mx ? '' : 'disabled'}>+</button>`;
   $('purse').textContent = Math.floor(save.silver); view.setZone(z);
 }
-const fetched = async id => { try { await loadBody(bodyOf(id)); return true; } catch { return lost(); } };
+const fetched = async id => { try { await Promise.all([loadBody(bodyOf(id)), loadMoves()]); return true; } catch { return lost(); } };
 const lost = () => { $('load')?.remove(); $('menu').innerHTML = '<p id="fail">Some game files did not load. Check the connection and reload the page.</p>'; return false; };
 const look = async (id, w) => { if (!hasBody(id) && !await fetched(id)) return; if (state !== 'menu') return; peek = id; tip = ''; view.setHero(id, { w, a: w }); const c = CLASSES[id].color; view.fx.ring(0, 0, 2.6, c, 1.2, 3); view.fx.burst(0, .2, 0, c, 34, 3, { up: 2.2, grav: -1, life: 1.2, hdr: 2.4, size: .07 }); menu(); };
 $('heroes').onclick = e => { const b = e.target.closest('button'); if (!b) return; initAudio(); sfx('ui'); seen = save.hero = b.dataset.h; store(); look(seen, 1).then(() => $('heroes').querySelector('[aria-checked=true]')?.focus({ preventScroll: true })); };

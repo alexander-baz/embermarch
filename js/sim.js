@@ -274,9 +274,11 @@ export class Sim {
       let sp = e.speed * (e.slow > 0 ? 1 - e.slowAmt : 1) * (e.hyped > 0 ? 1.45 : 1); if (e.stun > 0) sp = 0; let vx = dx / d * sp, vz = dz / d * sp;
       if (e.boss) [vx, vz] = this.bossAct(e, dt, dx, dz, d, vx, vz); else if (d > 38) { const a = Math.atan2(this.mx, this.mz) + (rnd() - .5) * 2.4; e.x = px + Math.sin(a) * 26; e.z = pz + Math.cos(a) * 26; continue; } else if (e.stun <= 0) [vx, vz] = this.brain(e, dt, dx, dz, d, vx, vz); if (e.dead) continue; if (e.fear > 0 && !e.boss && e.rush <= 0) { vx = -dx / d * sp * .9; vz = -dz / d * sp * .9; } else if (e.taunt > 0 && !e.boss && e.rush <= 0 && e.tg) { const gx = e.tg.x - e.x, gz = e.tg.z - e.z, gd = Math.hypot(gx, gz) || 1, q = gd > e.r + 1 ? sp / gd : 0; vx = gx * q; vz = gz * q; }
       if (!e.boss) { const c = this.grid.get(key(e.x, e.z)); if (c) for (let i = 0, n = 0; i < c.length && n < 7; i++) { const o = c[i]; if (o === e || o.dead) continue; n++; const ox = e.x - o.x, oz = e.z - o.z, m = e.r + o.r, q = ox * ox + oz * oz; if (q < m * m && q > .0001) { const s = Math.sqrt(q), f = (m - s) * 5 / s; vx += ox * f; vz += oz * f; } } }
+      const hold = e.r + .74; if (!e.boss && d < hold + .14 && !(e.rush > 0) && !(e.air > 0) && !(e.fear > 0)) { const q = (vx * dx + vz * dz) / d, back = d < hold ? (d - hold) * 7 : 0, f = (q > 0 ? -q : 0) + back; vx += dx / d * f; vz += dz / d * f; }
       e.x += (vx + e.kx) * dt; e.z += (vz + e.kz) * dt; const k = Math.exp(-7 * dt); e.kx *= k; e.kz *= k; e.spd = Math.hypot(vx, vz); e.walk += e.spd * dt * (e.boss ? 1.5 : 3.1) / (e.scale || 1);
       if (sp > 0 && e.rush <= 0 && !(e.breath > 0)) e.ang += wrapA((e.fear > 0 ? Math.atan2(-dx, -dz) : Math.atan2(dx, dz)) - e.ang) * Math.min(1, dt * (e.boss ? 4 : 8));
-      if (d < e.r + .5 && e.hitAt <= 0 && e.stun <= 0 && !(e.air > 0)) { e.hitAt = .8; e.atk = 1; this.damage(e.dmg, e); }
+      if (e.boss || e.rush > 0) { if (d < e.r + .6 && e.hitAt <= 0 && e.stun <= 0 && !(e.air > 0)) { e.hitAt = .8; e.atk = 1; this.damage(e.dmg, e); } }
+      else if (e.stun > 0 || e.air > 0) e.pre = 0; else if (e.pre) { if (e.hitAt <= 0) { e.pre = 0; e.hitAt = .8; e.atk = 1; if (d < e.r + 1.2) this.damage(e.dmg, e); } } else if (d < e.r + .95 && e.hitAt < .26) { e.pre = 1; e.hitAt = .26; }
     }
   }
   brain(e, dt, dx, dz, d, vx, vz) {
